@@ -1080,6 +1080,11 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		screenMenu.setIcons(ids);
 	}
 
+	@Override
+	public void screenIcons(int... ids) {
+		icons(ids);
+	}
+
 	private void askPermission(String perm, Runnable granted) {
 		if (androidx.core.content.ContextCompat.checkSelfPermission(this, perm)
 				== android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -2162,17 +2167,10 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 						screenToast(R.string.phone_name_invalid);
 						return;
 					}
-					final Profile created = PhoneProfiles.create(this, n);
+					PhoneProfiles.create(this, n);
 					PhoneProfiles.setActive(this, n);
 					applyHomeStyle();
 					refreshGames();
-					new AlertDialog.Builder(this)
-							.setTitle(R.string.phone_preset_title)
-							.setItems(R.array.phone_preset_entries, (d2, which) -> {
-								PhoneProfiles.applyPreset(created, which);
-								applyHomeStyle();
-							})
-							.show();
 				}).create());
 	}
 

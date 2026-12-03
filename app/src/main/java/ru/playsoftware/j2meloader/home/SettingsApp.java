@@ -1171,10 +1171,28 @@ final class SettingsApp extends MiniApps.App {
 					return;
 				}
 				act.screenConfirm("Delete this phone", "Delete this phone and its settings?", () -> {
-					ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext()).delete();
-					ru.playsoftware.j2meloader.config.PhoneProfiles.setActive(getContext(), "");
-					ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext());
-					act.recreate();
+					final String gone = ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext()).getName();
+					String other = null;
+					for (ru.playsoftware.j2meloader.config.Profile p : ru.playsoftware.j2meloader.config.PhoneProfiles.list()) {
+						if (!p.getName().equals(gone)) {
+							other = p.getName();
+							break;
+						}
+					}
+					if (other == null) {
+						act.screenToast(ru.playsoftware.j2meloader.R.string.phone_delete_last);
+						return;
+					}
+					act.turnOffPhone(gone);
+					java.io.File dir = new java.io.File(Config.getProfilesDir(), gone);
+					ru.playsoftware.j2meloader.util.FileUtils.deleteDirectory(dir);
+					if (dir.exists()) {
+						host.toast("Couldn't delete it. Turn the phone off and try again");
+						return;
+					}
+					act.switchPhone(other);
+					MiniApps.reopenPage = null;
+					host.toast("Phone deleted");
 				});
 			}));
 			return l;

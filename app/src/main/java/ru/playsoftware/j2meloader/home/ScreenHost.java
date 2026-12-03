@@ -8,6 +8,9 @@ public interface ScreenHost {
 	default void screenLeftAction(String label, java.util.function.IntConsumer act) {
 	}
 
+	default void screenIcons(int... ids) {
+	}
+
 	void screenConfirm(String title, String message, Runnable onYes);
 
 	void screenMessage(String title, String message);

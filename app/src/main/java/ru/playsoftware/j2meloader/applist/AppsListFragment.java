@@ -476,10 +476,47 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		});
 		names.add(getString(R.string.manage_move));
 		acts.add(() -> chooseOtherPhone(new AppItem[]{item}));
-		if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
-			((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenMenu(item.getTitle(),
-					names.toArray(new String[0]), 0, which -> acts.get(which).run());
+		if (ShortcutManagerCompat.isRequestPinShortcutSupported(requireContext())) {
+			names.add(getString(R.string.action_context_shortcut));
+			acts.add(() -> requestAddShortcut(item));
 		}
+		names.add(getString(R.string.action_context_rename));
+		acts.add(() -> alertRename(item));
+		names.add(getString(R.string.game_category));
+		acts.add(() -> alertCategory(item));
+		if (new File(item.getPathExt() + Config.MIDLET_RES_FILE).exists()) {
+			names.add(getString(R.string.action_reinstall));
+			acts.add(() -> InstallerDialog.newInstance(item.getId()).show(getParentFragmentManager(), "installer"));
+		}
+		names.add(getString(R.string.action_context_delete));
+		acts.add(() -> alertDelete(item));
+		if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
+			ru.playsoftware.j2meloader.home.ScreenHost host = (ru.playsoftware.j2meloader.home.ScreenHost) getActivity();
+			int[] ic = new int[names.size()];
+			for (int i = 0; i < ic.length; i++) ic[i] = optionIcon(names.get(i));
+			host.screenIcons(ic);
+			host.screenMenu(item.getTitle(), names.toArray(new String[0]), 0, which -> acts.get(which).run());
+		}
+	}
+
+	private static int optionIcon(String n) {
+		String l = n.toLowerCase();
+		if (l.contains("resolution")) return R.drawable.ic_set_screen;
+		if (l.contains("favo")) return R.drawable.ic_menu_bookmarks;
+		if (l.contains("earlier") || l.contains("later")) return R.drawable.ic_opt_arrange;
+		if (l.contains("mark")) return R.drawable.ic_menu_folder_apps;
+		if (l.contains("info")) return R.drawable.ic_menu_memo;
+		if (l.contains("compat")) return R.drawable.ic_menu_enhance;
+		if (l.contains("report")) return R.drawable.ic_menu_log;
+		if (l.contains("restore")) return R.drawable.ic_menu_restore;
+		if (l.contains("back up") || l.contains("backup") || l.contains("share")) return R.drawable.ic_setting_backup;
+		if (l.contains("move")) return R.drawable.ic_menu_phone;
+		if (l.contains("shortcut")) return R.drawable.ic_menu_shortcuts;
+		if (l.contains("rename")) return R.drawable.ic_set_text;
+		if (l.contains("categ")) return R.drawable.ic_menu_folder_organiser;
+		if (l.contains("install")) return R.drawable.ic_menu_sync;
+		if (l.contains("delete")) return R.drawable.ic_set_delete;
+		return R.drawable.ic_menu_applications;
 	}
 
 	/** Filters the list by name (empty = show all). */
@@ -839,6 +876,10 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 	@Override
 	public void onCreateContextMenu(@NonNull ContextMenu menu, @NonNull View v,
 									ContextMenu.ContextMenuInfo menuInfo) {
+		if (true) {
+			menu.clear();
+			return;
+		}
 		MenuInflater inflater = requireActivity().getMenuInflater();
 		inflater.inflate(R.menu.context_main, menu);
 		if (!ShortcutManagerCompat.isRequestPinShortcutSupported(requireContext())) {

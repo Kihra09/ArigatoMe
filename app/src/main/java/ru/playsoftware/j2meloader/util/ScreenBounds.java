@@ -44,6 +44,17 @@ public final class ScreenBounds {
 			p.height = screen.getHeight();
 			p.y = loc[1];
 			w.setAttributes(p);
+			try {
+				View pp = w.findViewById(androidx.appcompat.R.id.parentPanel);
+				if (pp != null) {
+					android.view.ViewGroup.LayoutParams lp2 = pp.getLayoutParams();
+					if (lp2 != null) {
+						lp2.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+						pp.setLayoutParams(lp2);
+					}
+				}
+			} catch (Throwable ignored) {
+			}
 		});
 	}
 

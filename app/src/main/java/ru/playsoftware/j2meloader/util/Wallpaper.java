@@ -118,6 +118,18 @@ public final class Wallpaper {
 
 	/** Wallpaper for the active phone: own image, else chosen preset, else the brand default. */
 	public static Drawable resolve(Context c) {
+		try {
+			ru.playsoftware.j2meloader.config.ProfileModel own = ru.playsoftware.j2meloader.config.PhoneProfiles
+					.loadModel(ru.playsoftware.j2meloader.config.PhoneProfiles.active(c));
+			if ("custom".equals(own.wallpaper)) {
+				Drawable mineFirst = load(c);
+				if (mineFirst != null) {
+					everywhere = load(c);
+					return mineFirst;
+				}
+			}
+		} catch (Throwable ignored) {
+		}
 		MyTheme.ensure(c);
 		Drawable mine = MyTheme.get(MyTheme.WALLPAPER);
 		if (mine != null) {
