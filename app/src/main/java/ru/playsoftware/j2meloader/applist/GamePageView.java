@@ -110,6 +110,27 @@ public class GamePageView extends LinearLayout {
 		return getContext().getSharedPreferences("card_page", Context.MODE_PRIVATE);
 	}
 
+	public Runnable onSwipeLeft;
+	private android.view.GestureDetector swipeGd;
+
+	@Override
+	public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+		if (swipeGd == null) {
+			swipeGd = new android.view.GestureDetector(getContext(), new android.view.GestureDetector.SimpleOnGestureListener() {
+				@Override
+				public boolean onFling(android.view.MotionEvent a, android.view.MotionEvent b, float vx, float vy) {
+					if (vx < -900 && Math.abs(vx) > Math.abs(vy) * 2f && onSwipeLeft != null) {
+						onSwipeLeft.run();
+						return true;
+					}
+					return false;
+				}
+			});
+		}
+		swipeGd.onTouchEvent(e);
+		return super.dispatchTouchEvent(e);
+	}
+
 	/** D-pad left/right: previous/next game, wrapping around. */
 	public void step(int d) {
 		if (items.size() < 2) return;

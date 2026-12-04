@@ -51,12 +51,32 @@ jobs:
       # Unit tests (streak rules etc.). They report problems but never block the APK.
       - name: Run unit tests
         continue-on-error: true
-        run: bash ./gradlew --no-daemon testOpenDebugUnitTest
+        run: bash ./gradlew --no-daemon testOpenDebugUnitTest 2>&1 | tee "$GITHUB_WORKSPACE/test.log"
 
       - name: Build release APK
-        run: bash ./gradlew --no-daemon assembleOpenRelease
+        shell: bash
+        run: |
+          set -o pipefail
+          bash ./gradlew --no-daemon assembleOpenRelease 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - uses: actions/upload-artifact@v4
         with:
           name: arigatoMe-apk
           path: app/build/outputs/apk/open/release/*.apk
+
+      # Downloadable log, also when the build fails: Actions run page > Artifacts > build-log
+      - name: Collect errors
+        if: always()
+        run: |
+          grep -E "error:|warning: \[|FAILED|What went wrong|symbol:|location:" -A2 build.log > errors.txt 2>/dev/null || true
+          [ -s errors.txt ] || echo "No errors found" > errors.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: |
+            build.log
+            test.log
+            errors.txt
+          if-no-files-found: ignore

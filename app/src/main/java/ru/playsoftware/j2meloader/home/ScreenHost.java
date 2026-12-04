@@ -15,6 +15,9 @@ public interface ScreenHost {
 
 	void screenMessage(String title, String message);
 
+	default void screenToast(String text) {
+	}
+
 	/** Shows a short notice inside the phone screen; false if this host cannot. */
 	default boolean toast(CharSequence text) {
 		return false;

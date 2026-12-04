@@ -96,7 +96,7 @@ final class GameApps {
 			col = new LinearLayout(c);
 			col.setOrientation(LinearLayout.VERTICAL);
 			int p = Fonts.f(8);
-			col.setPadding(p, p, p, p);
+			col.setPadding(p, 0, p, p);
 			sv.addView(col, new FrameLayout.LayoutParams(-1, -2));
 			addView(sv, new FrameLayout.LayoutParams(-1, -1));
 			gd = new android.view.GestureDetector(c, new android.view.GestureDetector.SimpleOnGestureListener() {
@@ -675,10 +675,14 @@ final class GameApps {
 			back.setTextColor(Brand.fg2());
 			back.setOnClickListener(v -> host.openApp(MenuGridView.GAMES));
 			LinearLayout top = new LinearLayout(c);
+			top.setGravity(Gravity.CENTER_VERTICAL);
+			top.setMinimumHeight(Math.round(34 * c.getResources().getDisplayMetrics().density));
 			top.addView(back, new LinearLayout.LayoutParams(0, -2, 1f));
 			TextView dots = tv("\u25CB \u25CF", 0.9f, false);
 			dots.setTextColor(Brand.fg2());
-			top.addView(dots);
+			dots.setGravity(Gravity.CENTER);
+			top.addView(dots, new LinearLayout.LayoutParams(-2, -2));
+			top.addView(new android.view.View(c), new LinearLayout.LayoutParams(0, 1, 1f));
 			col.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
 			LinearLayout hero = new LinearLayout(c);

@@ -604,6 +604,20 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		ru.playsoftware.j2meloader.util.Fonts.applyFixed(binding.gamesTitle, 1.15f);
 		binding.gamesTitle.setTextColor(fg);
 		binding.gamesDots.setTextColor(ru.playsoftware.j2meloader.home.Brand.fg2());
+		ru.playsoftware.j2meloader.util.Fonts.applyFixed(binding.gamesDots, 0.9f);
+		hint(binding.gamesInstall, "Add game");
+		hint(binding.gamesToggle, "Change view: list, grid, card");
+		hint(binding.gamesGallery, "Screenshot album");
+		hint(binding.gamesAssist, "Game assistant: stats, streaks, arcade");
+		if (page != null) page.onSwipeLeft = this::openAssistant;
+		if (!preferences.getBoolean("tut_assist_seen", false)) {
+			binding.getRoot().postDelayed(() -> {
+				if (binding == null || !isAdded() || !(getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost)) return;
+				preferences.edit().putBoolean("tut_assist_seen", true).apply();
+				((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenMessage("Game assistant",
+						"Swipe from right to left, or tap the gamepad icon at the top right, to open the Game assistant: playtime, streaks and the arcade.\n\nSwipe from left to right to come back.\n\nHold any top icon to see what it does.");
+			}, 600);
+		}
 		binding.gamesToggle.setTextColor(fg);
 		binding.gamesInstall.setTextColor(fg);
 		binding.gamesInstall.setOnClickListener(v -> installGame());
@@ -661,6 +675,15 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 			}
 		});
 		binding.gamesHeader.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
+	}
+
+	private void hint(View v, String text) {
+		v.setOnLongClickListener(x -> {
+			if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
+				((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenToast(text);
+			}
+			return true;
+		});
 	}
 
 	/** Page to the right of the game list: the Game assistant. */
@@ -768,6 +791,18 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		preferences.edit()
 				.putString(PREF_LAST_PATH, uris.get(0).getPath())
 				.apply();
+		ru.playsoftware.j2meloader.util.ZipSort.Result zr = ru.playsoftware.j2meloader.util.ZipSort.expand(
+				requireContext(), uris, ru.playsoftware.j2meloader.util.ZipSort.GAMES,
+				new java.io.File(requireContext().getCacheDir(), "zipgames"));
+		if (zr.fromZips > 0 || zr.skipped > 0) {
+			if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
+				((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenToast(zr.summary("game files"));
+			}
+		}
+		uris = zr.files;
+		if (uris.isEmpty()) {
+			return;
+		}
 		if (uris.size() == 1) {
 			InstallerDialog.newInstance(uris.get(0)).show(getParentFragmentManager(), "installer");
 		} else {

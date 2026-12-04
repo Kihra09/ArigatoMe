@@ -172,7 +172,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			if (state == APP && currentApp != null) currentApp.onTab(dir);
 			else if (state == LIST && f != null) f.cycleCategory(dir);
 			else if (state == MUSIC) {
-				if (dir < 0) musicPicker.launch("audio/*");
+				if (dir < 0) musicPicker.launch(MUSIC_TYPES);
 				else musicView.deleteSelected();
 			} else if (state == GALLERY && dir > 0) {
 				galleryView.deleteCurrent();
@@ -212,10 +212,15 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 				imageCb = null;
 				if (uri != null && cb != null) cb.accept(uri);
 			});
-	private final ActivityResultLauncher<String> musicPicker = registerForActivityResult(
-			new ActivityResultContracts.GetMultipleContents(), uris -> {
-				if (musicView != null) musicView.addUris(uris);
+	private final ActivityResultLauncher<String[]> musicPicker = registerForActivityResult(
+			new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
+				if (musicView == null || uris == null || uris.isEmpty()) return;
+				ru.playsoftware.j2meloader.util.ZipSort.Result zr = ru.playsoftware.j2meloader.util.ZipSort.expand(
+						this, uris, ru.playsoftware.j2meloader.util.ZipSort.MUSIC, new java.io.File(getCacheDir(), "zipmusic"));
+				if (zr.fromZips > 0 || zr.skipped > 0) screenToast(zr.summary("songs"));
+				musicView.addUris(zr.files);
 			});
+	private static final String[] MUSIC_TYPES = {"audio/*", "application/zip", "application/x-zip-compressed"};
 	private int state = HOME;
 	private java.util.List<ru.playsoftware.j2meloader.applist.AppItem> favs = new java.util.ArrayList<>();
 	/** Recently played games shown in the bottom row of the home screen (not favourites). */
@@ -287,7 +292,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		musicView.setHost(new MusicPlayerView.Host() {
 			@Override
 			public void addSongs() {
-				musicPicker.launch("audio/*");
+				musicPicker.launch(MUSIC_TYPES);
 			}
 
 			@Override
