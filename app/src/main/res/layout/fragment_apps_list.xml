@@ -10,6 +10,7 @@
         android:id="@+id/games_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="34dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
@@ -23,12 +24,10 @@
             android:text="Games"
             android:textStyle="bold" />
 
-        <TextView
+        <ru.playsoftware.j2meloader.home.PageDots
             android:id="@+id/games_dots"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="● ○" />
+            android:layout_height="wrap_content" />
 
         <LinearLayout
             android:layout_width="0dp"

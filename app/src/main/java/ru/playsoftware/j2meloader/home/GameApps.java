@@ -567,41 +567,10 @@ final class GameApps {
 			if (meta != null && !meta.optBoolean("none")) {
 				col.addView(head("About"));
 				LinearLayout mr = wrapRow();
-				File cv = GameMeta.cover(c, key);
-				if (cv.isFile()) {
-					Bitmap cb = BitmapFactory.decodeFile(cv.getAbsolutePath());
-					if (cb != null) {
-						ImageView civ = new ImageView(c);
-						civ.setImageBitmap(cb);
-						civ.setAdjustViewBounds(true);
-						LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Fonts.f(70), -2);
-						cl.rightMargin = Ui.m();
-						mr.addView(civ, cl);
-					}
-				}
 				String info = (meta.optString("year").isEmpty() ? "" : meta.optString("year") + "  ")
 						+ meta.optString("genres") + "\n" + meta.optString("description");
 				mr.addView(tv(info.trim(), 0.75f, false), new LinearLayout.LayoutParams(0, -2, 1f));
 				col.addView(mr, new LinearLayout.LayoutParams(-1, -2));
-				List<File> shots = GameMeta.shots(c, key);
-				if (!shots.isEmpty()) {
-					LinearLayout strip = new LinearLayout(c);
-					strip.setPadding(0, Ui.m(), 0, 0);
-					for (File sf : shots) {
-						Bitmap sb = BitmapFactory.decodeFile(sf.getAbsolutePath());
-						if (sb == null) continue;
-						ImageView siv = new ImageView(c);
-						siv.setImageBitmap(sb);
-						siv.setAdjustViewBounds(true);
-						LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, Fonts.f(110));
-						sl.rightMargin = Ui.m();
-						strip.addView(siv, sl);
-					}
-					android.widget.HorizontalScrollView sh = new android.widget.HorizontalScrollView(c);
-					sh.setHorizontalScrollBarEnabled(false);
-					sh.addView(strip);
-					col.addView(sh, new LinearLayout.LayoutParams(-1, -2));
-				}
 			}
 			LinearLayout fetchRow = wrapRow();
 			fetchRow.addView(btn(meta == null ? "Get game info" : "Refresh info", () -> GameMeta.fetch(c, key,
@@ -678,10 +647,7 @@ final class GameApps {
 			top.setGravity(Gravity.CENTER_VERTICAL);
 			top.setMinimumHeight(Math.round(34 * c.getResources().getDisplayMetrics().density));
 			top.addView(back, new LinearLayout.LayoutParams(0, -2, 1f));
-			TextView dots = tv("\u25CB \u25CF", 0.9f, false);
-			dots.setTextColor(Brand.fg2());
-			dots.setGravity(Gravity.CENTER);
-			top.addView(dots, new LinearLayout.LayoutParams(-2, -2));
+			top.addView(new PageDots(c).page(1), new LinearLayout.LayoutParams(-2, -2));
 			top.addView(new android.view.View(c), new LinearLayout.LayoutParams(0, 1, 1f));
 			col.addView(top, new LinearLayout.LayoutParams(-1, -2));
 

@@ -86,7 +86,6 @@ public final class MenuModel {
 		i(MenuGridView.TONES, "Tones", R.drawable.ic_menu_tones, "");
 		i(MenuGridView.RECORDINGS, "Recordings", R.drawable.ic_menu_voice_recorder, "");
 		i(MenuGridView.GRAPHICS, "Graphics", R.drawable.ic_menu_graphics, "");
-		i(MenuGridView.THEMEFILES, "Theme files", R.drawable.ic_menu_themes, "");
 		i(MenuGridView.PHONESET, "Phone settings", R.drawable.ic_menu_phone, "");
 		i(MenuGridView.BACKUP, "Backup phone data", R.drawable.ic_setting_backup, "");
 		i(MenuGridView.RESUME, "Resume game", R.drawable.ic_menu_games, "");

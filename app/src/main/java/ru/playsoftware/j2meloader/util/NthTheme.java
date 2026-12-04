@@ -239,7 +239,7 @@ public final class NthTheme {
 	}
 
 	private static String add(Context c, byte[] data, String fileName) {
-		String id = fileName.replaceAll("(?i)\\.nth$", "").replaceAll("[^A-Za-z0-9_.-]", "_");
+		String id = fileName.replaceAll("(?i)\\.nth$", "").replaceAll("\\s*\\(\\d+\\)$", "").replaceAll("[^A-Za-z0-9_.-]", "_");
 		if (id.isEmpty()) return null;
 		File dir = new File(root(c), id);
 		try {

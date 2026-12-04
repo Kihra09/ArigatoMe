@@ -603,8 +603,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		int fg = ru.playsoftware.j2meloader.home.Brand.fg();
 		ru.playsoftware.j2meloader.util.Fonts.applyFixed(binding.gamesTitle, 1.15f);
 		binding.gamesTitle.setTextColor(fg);
-		binding.gamesDots.setTextColor(ru.playsoftware.j2meloader.home.Brand.fg2());
-		ru.playsoftware.j2meloader.util.Fonts.applyFixed(binding.gamesDots, 0.9f);
+		binding.gamesDots.page(0);
 		hint(binding.gamesInstall, "Add game");
 		hint(binding.gamesToggle, "Change view: list, grid, card");
 		hint(binding.gamesGallery, "Screenshot album");
@@ -622,7 +621,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		binding.gamesInstall.setTextColor(fg);
 		binding.gamesInstall.setOnClickListener(v -> installGame());
 		binding.gamesGallery.setColorFilter(fg);
-		binding.gamesAssist.setColorFilter(fg);
+		binding.gamesAssist.setColorFilter(0xFFFFB300); // coloured so the assistant is easy to spot
 		binding.gamesAssist.setOnClickListener(v -> openAssistant());
 		final Runnable glyph = () -> binding.gamesToggle.setText(isListMode() ? "\u25A6"
 				: savedViewType() == AppsListAdapter.LAYOUT_TYPE_CARD ? "\u2630" : "\u25AD");

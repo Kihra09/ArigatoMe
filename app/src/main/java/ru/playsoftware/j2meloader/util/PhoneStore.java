@@ -233,7 +233,7 @@ public final class PhoneStore {
 					lastSkipped++;
 					continue;
 				}
-				File out = unique(dir(f), name);
+				File out = new File(dir(f), name); // same name = replace, never "name (2)"
 				try (InputStream in = c.getContentResolver().openInputStream(u);
 					 OutputStream os = new FileOutputStream(out)) {
 					copy(in, os);
@@ -259,7 +259,7 @@ public final class PhoneStore {
 					lastSkipped++;
 					continue;
 				}
-				File out = unique(dir(f), name);
+				File out = new File(dir(f), name); // same name = replace, never "name (2)"
 				try (OutputStream os = new FileOutputStream(out)) {
 					copy(z, os);
 				}

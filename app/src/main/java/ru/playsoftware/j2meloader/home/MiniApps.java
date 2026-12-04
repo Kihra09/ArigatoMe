@@ -76,6 +76,16 @@ public final class MiniApps {
 		default void renameGame(String key) {
 		}
 
+		default void importThemes() {
+		}
+
+		default void downloadThemes(Runnable done) {
+		}
+
+		/** A theme was applied or removed: restyle the phone. */
+		default void themeApplied() {
+		}
+
 		default void deleteGame(String key) {
 		}
 
@@ -204,6 +214,7 @@ public final class MiniApps {
 			case MenuGridView.MAPS: return new OviMapsApp(c, h);
 			case MenuGridView.SETTINGS: return new SettingsApp(c, h);
 			case MenuGridView.CALENDAR: return new CalendarApp(c, h);
+			case MenuGridView.THEMES: return new ThemesApp(c, h);
 			case MenuGridView.ARCADE: return new ArcadeApp(c, h);
 			case MenuGridView.DLSTORE: return new GameStoreApp(c, h);
 			default: return MoreApps.create(id, c, h);

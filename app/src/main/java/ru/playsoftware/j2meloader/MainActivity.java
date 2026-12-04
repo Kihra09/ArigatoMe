@@ -974,8 +974,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 				openFilesFolder(ru.playsoftware.j2meloader.util.PhoneStore.IMAGES);
 				break;
 			case MenuGridView.THEMES:
-			case MenuGridView.THEMEFILES:
-				openFilesFolder(ru.playsoftware.j2meloader.util.PhoneStore.THEMES);
+				openMini(MenuGridView.THEMES);
 				break;
 			case MenuGridView.PROFILES:
 				ru.playsoftware.j2meloader.home.MiniApps.pendingPage = "Profiles";
@@ -1158,6 +1157,21 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 							}
 						}
 						return null;
+					}
+
+					@Override
+					public void importThemes() {
+						MainActivity.this.importThemes();
+					}
+
+					@Override
+					public void downloadThemes(Runnable done) {
+						ru.playsoftware.j2meloader.util.NthTheme.downloadFlow(MainActivity.this, MainActivity.this, done);
+					}
+
+					@Override
+					public void themeApplied() {
+						settingsRestyle();
 					}
 
 					@Override

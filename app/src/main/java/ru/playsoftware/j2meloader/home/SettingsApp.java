@@ -443,7 +443,7 @@ final class SettingsApp extends MiniApps.App {
 		return new Page("Phone settings", () -> {
 			List<Row> l = new ArrayList<>();
 			l.add(sub("Phone", this::phoneDetails));
-			l.add(sub("Look and feel", () -> new Page("Look and feel", () -> only("Fullscreen", "Theme", "Accent colour",
+			l.add(sub("Look and feel", () -> new Page("Look and feel", () -> only("Fullscreen", "Accent colour",
 					"AMOLED black", "High contrast", "Font size", "Font outline", "Menu icons"))));
 			l.add(sub("Home and menu", () -> new Page("Home and menu", () -> only("Wallpaper", "Weather", "Main menu view",
 					"Recent games on home screen", "Games bar on home screen"))));
@@ -579,26 +579,7 @@ final class SettingsApp extends MiniApps.App {
 					})));
 			l.add(choice("Menu icons", "icon_style", new String[]{"On a theme tile", "Original colours"},
 					new String[]{"tile", "plain"}, "tile"));
-			l.add(row("Theme", () -> {
-				String id = ru.playsoftware.j2meloader.util.NthTheme.activeId(getContext());
-				return id == null ? "Default" : id;
-			}, () -> {
-				final List<String> ids = ru.playsoftware.j2meloader.util.NthTheme.all(getContext());
-				String[] names = new String[ids.size() + 2];
-				names[0] = "Default";
-				for (int i = 0; i < ids.size(); i++) names[i + 1] = ids.get(i);
-				names[names.length - 1] = "Download more themes...";
-				host.pick("Theme", names, i -> {
-					if (i == names.length - 1) {
-						ru.playsoftware.j2meloader.util.NthTheme.downloadFlow(getContext(), act, this::refresh);
-						return;
-					}
-					ru.playsoftware.j2meloader.util.NthTheme.select(getContext(), i == 0 ? null : ids.get(i - 1));
-					act.settingsRestyle();
-					refresh();
-				});
-			}));
-			final String[] fnames = {"Very small", "Small", "Medium", "Large", "Very large"};
+						final String[] fnames = {"Very small", "Small", "Medium", "Large", "Very large"};
 			final String[] fvals = {"very_small", "small", "medium", "large", "very_large"};
 			l.add(row("Font size", () -> {
 				String cur = sp.getString("pref_font_size", "medium");
@@ -1109,36 +1090,7 @@ final class SettingsApp extends MiniApps.App {
 			l.add(lookChoice("Phone look", r.getStringArray(ru.playsoftware.j2meloader.R.array.ui_theme_entries),
 					r.getStringArray(ru.playsoftware.j2meloader.R.array.ui_theme_values),
 					m -> m.uiTheme == null ? "dark" : m.uiTheme, (m, v) -> m.uiTheme = v));
-			l.add(row("Theme", () -> {
-				String id = ru.playsoftware.j2meloader.util.NthTheme.activeId(getContext());
-				return id == null ? "Default" : id.replace('_', ' ');
-			}, () -> {
-				final List<String> ids = ru.playsoftware.j2meloader.util.NthTheme.all(getContext());
-				String[] names = new String[ids.size() + 3];
-				names[0] = "Default";
-				for (int i = 0; i < ids.size(); i++) names[i + 1] = ids.get(i).replace('_', ' ');
-				names[names.length - 2] = "Download more themes...";
-				names[names.length - 1] = "Import themes (.nth / .zip)...";
-				host.pick("Theme", names, i -> {
-					if (i == names.length - 1) {
-						act.importThemes();
-						return;
-					}
-					if (i == names.length - 2) {
-						ru.playsoftware.j2meloader.util.NthTheme.downloadFlow(getContext(), act, this::refresh);
-						return;
-					}
-					if (ru.playsoftware.j2meloader.util.NthTheme.select(getContext(), i == 0 ? null : ids.get(i - 1))) {
-						act.settingsRestyle();
-						refresh();
-						MiniApps.reopenPage = "Phone settings";
-			postDelayed(act::recreate, 250);
-					} else {
-						act.screenToast(ru.playsoftware.j2meloader.R.string.nth_bad);
-					}
-				});
-			}));
-			final String[] tn = r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_type_entries);
+						final String[] tn = r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_type_entries);
 			final String[] tv = r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_type_values);
 			l.add(modelChoice("Phone type", tn, tv,
 					m -> !m.phoneTouch ? "keypad" : (m.phoneLandscape ? "touch_landscape" : "touch"), (m, v) -> {

@@ -14,13 +14,17 @@ System requirements: Android 5.0+
 - Keypad styles: classic T9 keypad or gamepad (analog stick and face buttons), a full-width landscape gamepad overlay, adjustable keypad size, opacity, left/right-handed layout and a layout editor with saved layouts per game.
 - Slide the keypad away for full-screen play and slide it back with a tap or swipe.
 
-### Themes
-- Built-in **Nokia Series 40 `.nth` themes** (20 included) that restyle the whole phone: wallpaper, menus, lists, highlights, soft keys, menu icons and the startup sound. They also apply to the in-game menus.
-- Import your own `.nth` themes, one by one or many at once from a `.zip`.
+### Themes (standalone Themes app)
+- Built-in **Nokia Series 40 `.nth` themes** that restyle the whole phone: wallpaper, menus, lists, highlights, soft keys, menu icons and the startup sound. They also apply to the in-game menus.
+- One **Themes** app on the main menu: apply, delete (Options), **download more** from the theme library in this repo, or **import** `.nth` files / `.zip` packs. Importing the same file again replaces it, no duplicates.
 
 ### Games and apps
 - Install `.jar` / `.jad` files, or install many `.jar` files at once from a `.zip` in the Files app.
-- Game list as grid or list with icons, play statistics, back up / restore / share saves.
+- Game list as **list, grid or card view**. List and grid show the game's own icon; **card view** shows the cover art, screenshots, total playtime, and lets you flip games with left/right and press OK to play.
+- **Game assistant** (swipe right-to-left or tap the gamepad icon): playtime, streaks, achievements, arcade and game info. Screenshot album built in.
+- Offline game database (covers, screenshots, year, genre, description) matched by file hash or title, synced from a metadata repo.
+- Import games, music and themes from `.zip`: only files that belong in that place are accepted.
+- Play statistics, back up / restore / share saves.
 - Per-game settings for scaling, rotation, frame limit, battery saver and speed (slow-down and fast-forward).
 - In-game 3-bar menu: screenshot, keypad type, screen layout, rotation and Game tools. Screen recording is built in.
 - **HD resolution** (2x / 3x internal resolution) for 2D and Micro3D games, plus sprite upscaling filters.
@@ -40,6 +44,7 @@ The project builds with Gradle (`./gradlew assembleOpenRelease`) and through the
  - Lists of tested games are kept by the original project: [touchscreen](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Touchscreen)), [non-touchscreen](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Non-Touchscreen)), [games with bugs](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Java-Games-with-Bugs).
 
 ## Screenshots
+Screenshots of the emulator live in [`screenshots/`](screenshots). Replace them with your own captures any time (same file names).
 
 <img src="/screenshots/screen.jpg" width="288" height="512"> <img src="/screenshots/screen2.jpg" width="288" height="512">
 <img src="/screenshots/screen3.jpg" width="288" height="512"> <img src="/screenshots/screen4.jpg" width="288" height="512">

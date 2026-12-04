@@ -524,20 +524,7 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 		}
 
 		void onBind(AppItem item) {
-			Drawable icon = null;
-			if (!item.isBuiltin()) {
-				try {
-					java.io.File cf = ru.playsoftware.j2meloader.home.GameMeta.cover(itemView.getContext(),
-							new java.io.File(item.getPathExt()).getName());
-					if (cf.isFile()) {
-						android.graphics.Bitmap cb = coverBitmap(cf);
-						if (cb != null) {
-							icon = new android.graphics.drawable.BitmapDrawable(itemView.getResources(), cb);
-						}
-					}
-				} catch (Throwable ignored) {
-				}
-			}
+			Drawable icon = null; // always the game icon; covers live in card view only
 			if (icon == null) icon = Drawable.createFromPath(item.getImagePathExt());
 			if (icon == null && !item.isBuiltin()) {
 				icon = androidx.core.content.ContextCompat.getDrawable(itemView.getContext(), R.mipmap.ic_launcher);
