@@ -43,8 +43,11 @@ public class AppClassLoader extends DexClassLoader {
 	private static String dataDir;
 	private static File oldResDir;
 
+	private final String dexPath;
+
 	AppClassLoader(String paths, String tmpDir, ClassLoader parent, File appDir) {
 		super(paths, tmpDir, null, parent);
+		dexPath = paths;
 		if (appDir == null)
 			throw new NullPointerException("App path is null");
 		oldResDir = new File(appDir, Config.MIDLET_RES_DIR);
@@ -158,6 +161,36 @@ public class AppClassLoader extends DexClassLoader {
 			}
 		}
 		return null;
+	}
+
+	/** Names of every class inside the game's dex (read from its class table). */
+	public java.util.List<String> classNames() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(dexPath, "r")) {
+			byte[] all = new byte[(int) f.length()];
+			f.readFully(all);
+			java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(all).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			int strOff = b.getInt(0x3C), typeOff = b.getInt(0x44), clsSize = b.getInt(0x60), clsOff = b.getInt(0x64);
+			for (int i = 0; i < clsSize; i++) {
+				int typeIdx = b.getInt(clsOff + i * 32);
+				int strIdx = b.getInt(typeOff + typeIdx * 4);
+				int p = b.getInt(strOff + strIdx * 4);
+				while ((all[p] & 0x80) != 0) p++; // skip the utf16 length (uleb128)
+				p++;
+				int e = p;
+				while (all[e] != 0) e++;
+				String d = new String(all, p, e - p, java.nio.charset.StandardCharsets.UTF_8);
+				if (d.length() > 2 && d.charAt(0) == 'L' && d.endsWith(";")) out.add(d.substring(1, d.length() - 1).replace('/', '.'));
+			}
+		} catch (Throwable t) {
+			Log.w(TAG, "classNames", t);
+		}
+		return out;
+	}
+
+	/** The class if the game already loaded it, otherwise null (never loads anything). */
+	public Class<?> peek(String name) {
+		return findLoadedClass(name);
 	}
 
 	public static AppClassLoader getInstance() {

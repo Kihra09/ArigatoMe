@@ -281,6 +281,7 @@ public abstract class Canvas extends Displayable {
 	}
 
 	public void postKeyPressed(int keyCode) {
+		StateHook.recordKey(0, keyCode);
 		if (keyCode == KEY_SOFT_LEFT && softBar.fireLeftSoft()) {
 			skipLeftSoft = true;
 			return;
@@ -294,6 +295,7 @@ public abstract class Canvas extends Displayable {
 	}
 
 	public void postKeyReleased(int keyCode) {
+		StateHook.recordKey(2, keyCode);
 		if (keyCode == KEY_SOFT_LEFT && skipLeftSoft) {
 			skipLeftSoft = false;
 			return;
@@ -307,6 +309,7 @@ public abstract class Canvas extends Displayable {
 	}
 
 	public void postKeyRepeated(int keyCode) {
+		StateHook.recordKey(1, keyCode);
 		if (keyCode == KEY_SOFT_LEFT && skipLeftSoft) {
 			return;
 		} else if (keyCode == KEY_SOFT_RIGHT && skipRightSoft) {
@@ -714,6 +717,7 @@ public abstract class Canvas extends Displayable {
 
 	/** Holds the game to its frame limit without drifting: each frame is timed from the planned moment, not from when it woke up. */
 	private void limitFps() {
+		StateHook.frameGate();
 		final int lim = javax.microedition.util.GameFx.fps > 0 ? javax.microedition.util.GameFx.fps : fpsLimit;
 		if (lim <= 0) return;
 		final long interval = 1000 / lim;

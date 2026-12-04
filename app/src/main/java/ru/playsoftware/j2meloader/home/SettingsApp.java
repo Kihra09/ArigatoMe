@@ -482,12 +482,16 @@ final class SettingsApp extends MiniApps.App {
 			l.add(padRow("Thumb-follow D-pad", "pad_follow", new String[]{"Off", "On"}, new int[]{0, 1}, 0));
 			l.add(padRow("Edge swipe switches layout", "pad_edge", new String[]{"Off", "On"}, new int[]{0, 1}, 1));
 			l.add(padRow("Lock layout editing", "pad_locked", new String[]{"Unlocked", "Locked"}, new int[]{0, 1}, 0));
-			l.add(row("Landscape controls", () -> PadPrefs.get(getContext()).getBoolean("land_classic", true) ? "Classic" : "Phone skin", () -> {
+			l.add(row("Landscape controls", () -> {
 				android.content.SharedPreferences pp = PadPrefs.get(getContext());
-				pp.edit().putBoolean("land_classic", !pp.getBoolean("land_classic", true)).apply();
+				if (pp.getBoolean("land_box", true)) return "Box keys (customizable)";
+				return pp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
+			}, () -> host.pick("Landscape controls", new String[]{"Box keys (customizable)", "Classic", "Phone skin"}, i -> {
+				PadPrefs.get(getContext()).edit().putBoolean("land_box", i == 0)
+						.putBoolean("land_classic", i != 2).apply();
 				host.applyLook();
 				refresh();
-			}));
+			})));
 			return l;
 		});
 	}
@@ -956,25 +960,8 @@ final class SettingsApp extends MiniApps.App {
 			List<Row> l = new ArrayList<>();
 			l.add(intent("WLAN", Settings.ACTION_WIFI_SETTINGS));
 			l.add(intent("Bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS));
-			l.add(choice("Packet data", "conn_packet", new String[]{"When needed", "When available"},
-					new String[]{"need", "avail"}, "need"));
-			l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
+l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 			l.add(intent("Mobile data", Settings.ACTION_DATA_ROAMING_SETTINGS));
-			return l;
-		});
-	}
-
-	// ------------------------------------------------------------ 8 Call
-	private Page call() {
-		return new Page("Call", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(choice("Call divert", "call_divert", new String[]{"Off", "All voice calls", "If busy", "If not answered"},
-					new String[]{"off", "all", "busy", "noans"}, "off"));
-			l.add(text("Divert to number", "call_divert_num", ""));
-			l.add(toggle("Call waiting", "call_waiting", true));
-			l.add(toggle("Automatic redial", "call_redial", false));
-			l.add(choice("Send my caller ID", "call_callerid", new String[]{"Yes", "No", "Set by network"},
-					new String[]{"yes", "no", "net"}, "net"));
 			return l;
 		});
 	}
@@ -1276,11 +1263,7 @@ final class SettingsApp extends MiniApps.App {
 			List<Row> l = new ArrayList<>();
 			l.add(row("Headset", () -> headset() ? "Connected" : "Not connected", null));
 			l.add(row("Charger", () -> charging() ? "Connected" : "Not connected", null));
-			l.add(choice("Headset profile", "enh_headset_profile", new String[]{"None", "General", "Outdoor", "My style"},
-					new String[]{"none", "0", "3", "4"}, "none"));
-			l.add(toggle("Automatic answer", "enh_autoanswer", false));
-			l.add(toggle("Charger: keep screen on", "enh_charger_awake", false));
-			return l;
+return l;
 		});
 	}
 
@@ -1313,9 +1296,7 @@ final class SettingsApp extends MiniApps.App {
 			l.add(text("Default internet access point", "cfg_internet_ap", "internet"));
 			l.add(text("MMS access point", "cfg_mms_ap", "mms"));
 			l.add(text("Browser home page", "web_home", "https://duckduckgo.com/lite/"));
-			l.add(choice("Access point type", "cfg_ap_type", new String[]{"Automatic", "Wi-Fi first", "Mobile data only"},
-					new String[]{"auto", "wifi", "data"}, "auto"));
-			l.add(intent("Carrier settings", Settings.ACTION_APN_SETTINGS));
+l.add(intent("Carrier settings", Settings.ACTION_APN_SETTINGS));
 			return l;
 		});
 	}
@@ -1340,11 +1321,7 @@ final class SettingsApp extends MiniApps.App {
 					}))));
 			l.add(row("Lock keypad now", null, act::lockKeypad));
 			l.add(toggle("Lock at start-up", "lock_on_start", false));
-			l.add(toggle("PIN code request", "sec_pin", false));
-			l.add(toggle("Fixed dialling", "sec_fixed", false));
-			l.add(choice("Call restrictions", "sec_callbar", new String[]{"None", "Outgoing calls", "International calls"},
-					new String[]{"none", "out", "intl"}, "none"));
-			return l;
+return l;
 		});
 	}
 

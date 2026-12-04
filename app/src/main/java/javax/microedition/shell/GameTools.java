@@ -101,12 +101,24 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.x_fast), R.drawable.ic_game_fast_forward, act::toggleFast);
 				break;
 			case 2: // layout and phones
-				addTool(names, icons, acts, act.getString(R.string.bar_screen_layout), R.drawable.ic_layout_bar, act::showScreenLayout);
+				addTool(names, icons, acts, act.getString(R.string.x_layouts), R.drawable.ic_game_layouts, act::showLayouts);
 				addTool(names, icons, acts, act.getString(R.string.bar_layout_editor), R.drawable.ic_bar_edit_layout, act::startEditControls);
 				addTool(names, icons, acts, act.getString(R.string.bar_next_layout), R.drawable.ic_bar_next_layout, act::cycleLayout);
 				addTool(names, icons, acts, act.getString(R.string.bar_quick_switch), R.drawable.ic_bar_switch, act::quickSwitchPhone);
 				break;
 			case 3: // saves and sound
+				addTool(names, icons, acts, "Save state...", R.drawable.ic_app_music, () -> act.pickStateSlot(true));
+				addTool(names, icons, acts, "Load state...", R.drawable.ic_rotate_bar, () -> act.pickStateSlot(false));
+				addTool(names, icons, acts, act.autoSaveOn() ? "Auto save when leaving: on" : "Auto save when leaving: off",
+						R.drawable.ic_app_music, () -> {
+							PadPrefs.get(act).edit().putBoolean("autosave_" + act.gameKey, !act.autoSaveOn()).apply();
+							showToolGroup(3, title, az);
+						});
+				addTool(names, icons, acts, act.autoLoadOn() ? "Auto load on start: on" : "Auto load on start: off",
+						R.drawable.ic_rotate_bar, () -> {
+							PadPrefs.get(act).edit().putBoolean("autoload_" + act.gameKey, !act.autoLoadOn()).apply();
+							showToolGroup(3, title, az);
+						});
 				addTool(names, icons, acts, "Back up saves now", R.drawable.ic_app_music, () -> {
 					java.io.File z = ru.playsoftware.j2meloader.util.SaveBackup.backup(act.dataDir(), act.gameKey, true);
 					act.toast(z != null ? "Saves backed up" : "No saves to back up yet");
@@ -134,7 +146,10 @@ final class GameTools {
 									() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
 							MidletThread.destroyApp();
 						}));
-				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, act::toggleTilt);
+				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
+					act.toggleTilt();
+					showToolGroup(group, title, az);
+				});
 				break;
 		}
 		if (az) {

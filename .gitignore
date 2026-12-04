@@ -39,3 +39,4 @@ captures/
 .externalNativeBuild
 .cxx
 keystore.properties
+javac.*.args

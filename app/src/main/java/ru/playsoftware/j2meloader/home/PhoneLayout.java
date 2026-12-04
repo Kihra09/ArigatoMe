@@ -32,6 +32,7 @@ public class PhoneLayout {
 	private final ImageKeypadView imgCtl;
 	private boolean bodyDrawn;
 	private final LandscapePadView landPad;
+	private final LandscapeBoxPad box;
 	private final android.widget.FrameLayout landWrap;
 
 	public PhoneLayout(Context context, LinearLayout body, View screen,
@@ -58,6 +59,8 @@ public class PhoneLayout {
 		imgCtl.setKeyListener(listener);
 		landPad = new LandscapePadView(context);
 		landPad.setKeyListener(listener);
+		box = new LandscapeBoxPad(context);
+		box.setKeyListener(listener);
 		landWrap = new android.widget.FrameLayout(context);
 	}
 
@@ -94,6 +97,7 @@ public class PhoneLayout {
 		numbers.setEditing(e);
 		dpad.setEditing(e);
 		for (ImageKeypadView v : new ImageKeypadView[]{img, imgNum, imgCtl}) v.setEditing(e);
+		box.setEditing(e);
 		if (!e) selectionListener = null;
 	}
 
@@ -107,6 +111,7 @@ public class PhoneLayout {
 	public void setSelectionListener(Runnable r) {
 		selectionListener = r;
 		for (ImageKeypadView v : new ImageKeypadView[]{img, imgNum, imgCtl}) v.setEditListener(r);
+		box.setEditListener(r);
 	}
 
 	public String selectedKeyName() {
@@ -114,11 +119,12 @@ public class PhoneLayout {
 			String n = v.selectedName();
 			if (n != null) return n;
 		}
-		return null;
+		return box.selectedName();
 	}
 
 	public void editAdjust(float dW, float dH, float dAlpha) {
 		for (ImageKeypadView v : new ImageKeypadView[]{img, imgNum, imgCtl}) v.editAdjust(dW, dH, dAlpha);
+		box.editAdjust(dW, dH, dAlpha);
 	}
 
 	public boolean editToggleAlign() {
@@ -143,6 +149,7 @@ public class PhoneLayout {
 
 	public void editUndo() {
 		for (ImageKeypadView v : new ImageKeypadView[]{img, imgNum, imgCtl}) v.editUndo();
+		box.editUndo();
 	}
 
 	/** The picture keypad that has a selected key (null when none). */
@@ -170,6 +177,7 @@ public class PhoneLayout {
 
 	public void editRedo() {
 		for (ImageKeypadView v : imgPads()) v.editRedo();
+		box.editRedo();
 	}
 
 	public boolean editToggleMulti() {
@@ -216,6 +224,7 @@ public class PhoneLayout {
 
 	public void editResetImages() {
 		for (ImageKeypadView v : new ImageKeypadView[]{img, imgNum, imgCtl}) v.editReset();
+		box.editReset();
 	}
 
 	public boolean isHidden() {
@@ -243,8 +252,13 @@ public class PhoneLayout {
 		}
 	}
 
+	/** Landscape with the box-shaped, fully customizable keys (the default). */
+	private boolean boxOn() {
+		return land && hasKeypad && !gamepad && PadPrefs.get(context).getBoolean("land_box", true);
+	}
+
 	private boolean chassisOn() {
-		return chassis != null && hasKeypad && !gamepad
+		return chassis != null && hasKeypad && !gamepad && !boxOn()
 				&& !(land && PadPrefs.get(context).getBoolean("land_classic", true));
 	}
 
@@ -257,7 +271,7 @@ public class PhoneLayout {
 	/** The keypad views that are on screen right now (for the slide animation). */
 	public View[] pads() {
 		java.util.ArrayList<View> l = new java.util.ArrayList<>();
-		for (View v : new View[]{full, numbers, dpad, landPad, img, imgNum, imgCtl}) {
+		for (View v : new View[]{full, numbers, dpad, landPad, box, img, imgNum, imgCtl}) {
 			if (v.getParent() != null) l.add(v);
 		}
 		return l.toArray(new View[0]);
@@ -267,6 +281,7 @@ public class PhoneLayout {
 		full.applySize();
 		numbers.applySize();
 		dpad.applySize();
+		box.applyTheme();
 		apply(land);
 	}
 
@@ -374,12 +389,13 @@ public class PhoneLayout {
 					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 			return;
 		}
-		if (hasKeypad && !hidden && land && gamepad) {
-			// landscape gamepad: the screen fills the display and the controls float over it
+		if (hasKeypad && !hidden && land && (gamepad || boxOn())) {
+			// landscape gamepad / box keys: the screen fills the display and the controls float over it
 			body.setOrientation(LinearLayout.HORIZONTAL);
+			if (!gamepad) box.load();
 			landWrap.addView(screen, new android.widget.FrameLayout.LayoutParams(
 					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-			landWrap.addView(landPad, new android.widget.FrameLayout.LayoutParams(
+			landWrap.addView(gamepad ? landPad : box, new android.widget.FrameLayout.LayoutParams(
 					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 			body.addView(landWrap, new LinearLayout.LayoutParams(
 					ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

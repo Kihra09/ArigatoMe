@@ -291,8 +291,14 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		inputMethodManager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
 
 		GameStats.addPlay(this, gameKey);
+		javax.microedition.lcdui.StateHook.gameStarted();
 		try {
 			loadMIDlet();
+			if (pendingHeap != null) {
+				final File heap = pendingHeap;
+				pendingHeap = null;
+				javax.microedition.lcdui.StateHook.restoreAfterStart(this, heap, (ok, msg) -> runOnUiThread(() -> gameToast(msg)));
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			showErrorDialog(e.toString());
@@ -541,10 +547,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	}
 
 	public void showExitConfirmation() {
-		screenConfirm(getString(R.string.exit_title), getString(R.string.confirm_exit), () -> {
-			hideSoftInput();
-			MidletThread.destroyApp();
-		});
+		screenConfirm(getString(R.string.exit_title), getString(R.string.confirm_exit), this::quitGame);
 	}
 
 	@Override
@@ -1264,14 +1267,14 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		return new File(stateDir(slot).getParentFile(), slot + ".png");
 	}
 
-	/** Three slots with a picture and the time they were saved; tap one to save or load. */
+	/** Auto plus three slots with a picture and the time they were saved; tap one to save or load. */
 	void pickStateSlot(final boolean save) {
 		android.widget.LinearLayout row = new android.widget.LinearLayout(this);
 		row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
 		row.setGravity(android.view.Gravity.CENTER);
 		row.setPadding(dp(8), dp(8), dp(8), dp(8));
 		final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
-		for (int i = 1; i <= 3; i++) {
+		for (int i = 0; i <= 3; i++) {
 			final int slot = i;
 			File d = stateDir(slot);
 			android.widget.LinearLayout cell = new android.widget.LinearLayout(this);
@@ -1289,7 +1292,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 			android.widget.TextView lb = new android.widget.TextView(this);
 			lb.setGravity(android.view.Gravity.CENTER);
 			lb.setTextSize(11);
-			lb.setText("Slot " + slot + "\n" + (d.exists() ? java.text.DateFormat.getDateTimeInstance(
+			lb.setText((slot == 0 ? "Auto" : "Slot " + slot) + "\n" + (d.exists() ? java.text.DateFormat.getDateTimeInstance(
 					java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(new java.util.Date(d.lastModified())) : "empty"));
 			cell.addView(lb);
 			cell.setOnClickListener(v -> {
@@ -1303,31 +1306,30 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		dlg[0].show();
 	}
 
-	private void doState(boolean save, int slot) {
+	private File pendingHeap;
+
+	/** The game's saved-data folder (used by save states). */
+	public File dataDirectory() {
+		return dataDir();
+	}
+
+	void doState(boolean save, int slot) {
 		if (save) {
-			try {
-				File d = stateDir(slot);
-				ru.playsoftware.j2meloader.util.FileUtils.deleteDirectory(d);
-				copyTree(dataDir(), d);
-				//noinspection ResultOfMethodCallIgnored
-				d.setLastModified(System.currentTimeMillis());
-				try {
-					File shot = ru.playsoftware.j2meloader.util.PhoneStates.gameShot(this, phoneName);
-					if (shot != null && shot.isFile()) copyTree(shot, slotShot(slot));
-				} catch (Throwable ignored) {
-				}
-				gameToast(R.string.x_state_saved);
-			} catch (Exception e) {
-				gameToast(R.string.error);
+			if (!(current instanceof Canvas)) {
+				gameToast("Nothing to save yet");
+				return;
 			}
+			gameToast("Saving state\u2026");
+			javax.microedition.lcdui.StateHook.save(this, stateDir(slot), slotShot(slot),
+					(ok, msg) -> runOnUiThread(() -> gameToast(msg)));
 			return;
 		}
 		if (!stateDir(slot).exists()) {
-			screenMessage("Load state", "Slot " + slot + " is empty.");
+			screenMessage("Load state", (slot == 0 ? "The Auto slot" : "Slot " + slot) + " is empty.");
 			return;
 		}
-		// restore now: the game is restarted with the saved data straight away
-		PadPrefs.get(this).edit().putInt("pending_state_" + gameKey, slot).apply();
+		// restart the game with the saved data, then put the saved objects back
+		PadPrefs.get(this).edit().putInt("pending_state_" + gameKey, slot + 1).apply();
 		gameToast("Loading state\u2026");
 		final android.content.Context app = getApplicationContext();
 		final String p = appPath, n = gameKey;
@@ -1336,18 +1338,39 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		MidletThread.destroyApp();
 	}
 
-	/** Restores a pending state before the game reads its saved data. */
+	boolean autoSaveOn() {
+		return PadPrefs.get(this).getBoolean("autosave_" + gameKey, false);
+	}
+
+	boolean autoLoadOn() {
+		return PadPrefs.get(this).getBoolean("autoload_" + gameKey, false);
+	}
+
+	/** Leaving the game: save the Auto slot first when Auto save is on. */
+	private void quitGame() {
+		hideSoftInput();
+		if (autoSaveOn() && current instanceof Canvas) {
+			gameToast("Auto saving\u2026");
+			javax.microedition.lcdui.StateHook.save(this, stateDir(0), slotShot(0), (ok, msg) -> runOnUiThread(MidletThread::destroyApp));
+		} else {
+			MidletThread.destroyApp();
+		}
+	}
+
+	/** Restores a pending state (or the Auto slot when Auto load is on) before the game reads its saved data. */
 	private void applyPendingState() {
 		android.content.SharedPreferences pp = PadPrefs.get(this);
-		int slot = pp.getInt("pending_state_" + gameKey, 0);
-		if (slot <= 0) return;
-		pp.edit().remove("pending_state_" + gameKey).apply();
+		int slot = pp.getInt("pending_state_" + gameKey, 0) - 1;
+		if (slot >= 0) pp.edit().remove("pending_state_" + gameKey).apply();
+		else if (autoLoadOn() && stateDir(0).exists()) slot = 0;
+		if (slot < 0) return;
 		try {
 			File src = stateDir(slot);
 			if (!src.exists()) return;
 			File dst = dataDir();
 			ru.playsoftware.j2meloader.util.FileUtils.deleteDirectory(dst);
-			copyTree(src, dst);
+			copyTree(javax.microedition.lcdui.StateHook.dataOf(src), dst);
+			if (javax.microedition.lcdui.StateHook.hasSnapshot(src)) pendingHeap = src;
 		} catch (Exception e) {
 			android.util.Log.w("MicroActivity", "state restore failed", e);
 		}
@@ -1842,7 +1865,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				"Save layout as a file…",
 				"Load layout file…",
 				"Gamepad buttons…",
-				"Landscape controls: " + (PadPrefs.get(this).getBoolean("land_classic", true) ? "Classic" : "Skin"),
+				"Landscape controls: " + landMode(),
 				"Control notes for this game…",
 				"Layout lock: " + (PadPrefs.get(this).getInt("pad_locked", 0) == 1 ? "Locked" : "Unlocked"),
 				"Show key labels (6 s)",
@@ -1914,15 +1937,24 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 					showGameProfile();
 					break;
 				default: {
+					// cycle Box keys -> Classic -> Phone skin
 					android.content.SharedPreferences lp = PadPrefs.get(this);
-					boolean now = !lp.getBoolean("land_classic", true);
-					lp.edit().putBoolean("land_classic", now).apply();
+					boolean box = lp.getBoolean("land_box", true), classic = lp.getBoolean("land_classic", true);
+					if (box) lp.edit().putBoolean("land_box", false).putBoolean("land_classic", true).apply();
+					else if (classic) lp.edit().putBoolean("land_classic", false).apply();
+					else lp.edit().putBoolean("land_box", true).putBoolean("land_classic", true).apply();
 					phoneLayout.refresh();
-					toast("Landscape controls: " + (now ? "Classic" : "Skin"));
+					toast("Landscape controls: " + landMode());
 					break;
 				}
 			}
 		});
+	}
+
+	private String landMode() {
+		android.content.SharedPreferences lp = PadPrefs.get(this);
+		if (lp.getBoolean("land_box", true)) return "Box keys";
+		return lp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
 	}
 
 	private GameProfile profile;

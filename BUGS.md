@@ -23,3 +23,20 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 - OPEN   Keypad size is read in 3 places (PhoneKeypadView.sizeFactor, VirtualKeyboard presets, MainActivity menu) with different scales -> unify in Batch B.
 - OPEN   Themes already duplicated on disk as "name (2)" from older versions must be deleted by hand once (Themes app > Options > Delete / Files app).
 - OPEN   Screenshots in `screenshots/` are older captures; real new ones must be taken on a device (cannot be generated here).
+
+## update142
+- FIXED  Theme download / game store broken: they read `themes/` and `store/` from the NEW repo, which only has upstream files -> now read from `ArigatoMeOld/main` until those folders are uploaded to the new repo.
+- FOUND  New GitHub repo shows upstream "Version 1.9.1" / J2ME Loader: our updates were never pushed there (branch is `master`, old Termux command pulled `main`).
+- OPEN   Layout editor in landscape: `ImageKeypadView.canEdit()` is false for landscape chassis (`ch.land`), so move/resize does nothing there; needs a real customizable landscape layout (Batch B). Waiting for a screenshot of the exact glitch.
+
+## update143
+- NEW    Real save states (heap snapshot + saved data, thumbnail, 3 slots + Auto). Game tools > Saves & sound: Save state, Load state, Auto save when leaving, Auto load on start. Ported from the supplied sourcecode.zip (English labels, atomic slot write, busy guard, 20 s freeze watchdog).
+- NEW    Landscape "Box keys": box-shaped keypad theme keys (numbers left, L/R + 8-way pad with F right), fully editable in the layout editor (move, W/H, fade, undo/redo, reset), saved per layout slot. Settings > Landscape controls: Box keys / Classic / Phone skin.
+- NEW    Every build is published as a GitHub release (build-N) by the workflow.
+- FIXED  Settings that did nothing removed: Packet data, Headset profile, Automatic answer, Charger keep-awake, Access point type, PIN request, Fixed dialling, Call restrictions, dead Call page.
+- FIXED  Game tools: duplicate Screen layout / scale / rotation / resolution entries (now only in Display); Tilt label did not refresh; in-game "Landscape controls" toggle ignored box mode.
+- FIXED  Review round (Glitch #2): codec re-created live objects; list/map entries became null; inner-class outer refs dropped; one bad class aborted a save; old slot deleted before new one was complete; double save race; thumbnail lost on exit; finger sliding off a key could never press again; undo step per repeat.
+- FIXED  `javac.*.args` debris removed from the repo.
+- OPEN   Save states are a best-effort heap snapshot: thread stacks, timers and audio are not saved; games that use their own threads for logic may restore wrongly (key replay fallback).
+- OPEN   Box keys overlap slightly on screens narrower than 2:1 (move/resize in the editor).
+- OPEN   Not yet built or run on a device: please send the build-log artifact if the build fails.

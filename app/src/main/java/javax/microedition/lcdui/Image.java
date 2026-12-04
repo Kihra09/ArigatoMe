@@ -84,6 +84,17 @@ public class Image {
 		return new Rect(r.left * scale, r.top * scale, r.right * scale, r.bottom * scale);
 	}
 
+	/** Rebuilds an image from a save state: bitmap pixels at {@code scale}, logical bounds as before. */
+	static Image fromState(Bitmap b, int scale) {
+		Image img = new Image(b);
+		if (scale > 1) {
+			img.scale = scale;
+			img.bounds.right = b.getWidth() / scale;
+			img.bounds.bottom = b.getHeight() / scale;
+		}
+		return img;
+	}
+
 	public Image(Bitmap bitmap) {
 		if (bitmap == null) {
 			throw new NullPointerException();
