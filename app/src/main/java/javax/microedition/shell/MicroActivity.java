@@ -146,7 +146,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				if (screenMenu != null && screenMenu.isShowing()) {
 					screenMenu.cancel();
 				} else {
-					showExitConfirmation();
+					showGamePause();
 				}
 			}
 		});
@@ -655,7 +655,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 			if (screenMenu.isShowing()) {
 				screenMenu.cancel();
 			} else {
-				showExitConfirmation();
+				showGamePause();
 			}
 			return true;
 		}
@@ -1319,7 +1319,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				gameToast("Nothing to save yet");
 				return;
 			}
-			gameToast("Saving state\u2026");
+			gameToast("Saving\u2026");
 			javax.microedition.lcdui.StateHook.save(this, stateDir(slot), slotShot(slot),
 					(ok, msg) -> runOnUiThread(() -> gameToast(msg)));
 			return;
@@ -1330,7 +1330,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		}
 		// restart the game with the saved data, then put the saved objects back
 		PadPrefs.get(this).edit().putInt("pending_state_" + gameKey, slot + 1).apply();
-		gameToast("Loading state\u2026");
+		gameToast("Loading\u2026");
 		// same restart the MIDlet "platformRequest" uses: the old game is cleaned up first, then started again;
 		// applyPendingState() puts the saved data back and StateHook restores the snapshot once the game shows a screen
 		MidletThread.startAfterDestroy = new String[]{appName, appPath, null};
@@ -2321,6 +2321,11 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 	private GameTools tools;
 
+	void showGamePause() {
+		if (tools == null) tools = new GameTools(this);
+		tools.showPause();
+	}
+
 	void showGameTools() {
 		if (tools == null) tools = new GameTools(this);
 		tools.show();
@@ -2388,6 +2393,14 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
 		row.setBackground(pillBg(28));
 		row.setPadding(dp(6), 0, dp(6), 0);
+		row.addView(tipButton(R.drawable.ic_app_music, R.string.bar_save_state, v -> {
+			closeGameBar();
+			pickStateSlot(true);
+		}));
+		row.addView(tipButton(R.drawable.ic_rotate_bar, R.string.bar_load_state, v -> {
+			closeGameBar();
+			pickStateSlot(false);
+		}));
 		row.addView(tipButton(R.drawable.ic_camera_bar, R.string.bar_screenshot, v -> {
 			if (current instanceof Canvas) {
 				takeScreenshot();

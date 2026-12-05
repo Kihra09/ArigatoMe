@@ -155,6 +155,9 @@ public final class StateHook {
 				p.setProperty("time", String.valueOf(System.currentTimeMillis()));
 				p.setProperty("bytes", String.valueOf(snap.length));
 				p.setProperty("atFrame", String.valueOf(atFrame));
+				StringBuilder au = new StringBuilder();
+				for (int q : javax.microedition.media.PlayerRegistry.playingSeqs()) au.append(au.length() == 0 ? "" : ",").append(q);
+				p.setProperty("audio", au.toString());
 				try (OutputStream o = new FileOutputStream(new File(tmp, "meta.properties"))) {
 					p.store(o, null);
 				}
@@ -163,7 +166,7 @@ public final class StateHook {
 				if (!tmp.renameTo(dir)) throw new IOException("could not finish the slot");
 				dir.setLastModified(System.currentTimeMillis());
 				ok = true;
-				msg = "State saved (" + (snap.length / 1024) + " KB)" + (atFrame ? "" : ", not exactly on a frame");
+				msg = "Saved";
 			} catch (Throwable e) {
 				Log.e(TAG, "save", e);
 				msg = "Could not save: " + e;
@@ -239,7 +242,8 @@ public final class StateHook {
 				Displayable d2 = a.getCurrent();
 				if (d2 instanceof Canvas) ((Canvas) d2).repaint();
 				ok = true;
-				msg = "State loaded";
+				msg = "Loaded";
+				resumeAudio(slotDir);
 			} catch (Throwable e) {
 				Log.e(TAG, "load", e);
 				msg = "Could not load: " + e;
@@ -251,6 +255,23 @@ public final class StateHook {
 			if (done != null) done.done(ok, msg);
 		}, "StateHook-load", 64L << 20);
 		t.start();
+	}
+
+	private static void resumeAudio(File slotDir) {
+		try {
+			Properties p = new Properties();
+			try (java.io.InputStream i = new java.io.FileInputStream(new File(slotDir, "meta.properties"))) {
+				p.load(i);
+			}
+			String a = p.getProperty("audio", "");
+			String[] parts = a.isEmpty() ? new String[0] : a.split(",");
+			int[] seqs = new int[parts.length];
+			for (int k = 0; k < seqs.length; k++) seqs[k] = Integer.parseInt(parts[k].trim());
+			javax.microedition.media.PlayerRegistry.resume(seqs);
+		} catch (Throwable e) {
+			Log.w(TAG, "audio resume", e);
+			javax.microedition.media.PlayerRegistry.setMuted(false);
+		}
 	}
 
 	private static void restoreFrozen(byte[] snap) throws IOException, IllegalAccessException {

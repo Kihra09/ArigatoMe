@@ -53,3 +53,14 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 
 ## update147 (version 2.0.2)
 - FIXED  Build failure in 146: stray `}` after `applyPendingState` in MicroActivity.java (5 javac errors, "unnamed class"). Whole tree now passes a javac syntax check before each zip (new step in Glitch's routine).
+
+## update148 (v2.0.3)
+Fixed
+- Back in a game no longer asks "Exit?" every time: Back / Menu key opens a PPSSPP-style Pause menu (Resume, Save state, Load state, Game tools, Screenshot, Restart, Exit); Back again resumes. Long-press still exits.
+- Back on the home screen needs a second press within 2 s ("Press back again to exit").
+- Save/Load toasts now say "Saved" / "Loaded" (no KB size).
+- Audio after Load state: players that were playing at save time are started again and the mute flag is cleared.
+- 3-bar game bar has one-tap Save state and Load state buttons.
+New / open
+- Audio resume is best effort: players the game creates later than the saved moment cannot be matched.
+- Pause menu does not freeze the game while open.

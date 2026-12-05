@@ -86,6 +86,8 @@ import static ru.playsoftware.j2meloader.util.Constants.PREF_STORAGE_WARNING_SHO
 import static ru.playsoftware.j2meloader.util.Constants.PREF_TOOLBAR;
 
 public class MainActivity extends BaseActivity implements ScreenHost {
+	private long lastBackAt;
+
 	private static final String[] STORAGE_PERMISSIONS = {Manifest.permission.WRITE_EXTERNAL_STORAGE};
 
 	private final ActivityResultLauncher<String[]> permissionsLauncher = registerForActivityResult(
@@ -430,6 +432,12 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 					doBack();
 				} else {
 					if (bootActive) return;
+					long now = android.os.SystemClock.uptimeMillis();
+					if (now - lastBackAt > 2000L) {
+						lastBackAt = now;
+						android.widget.Toast.makeText(MainActivity.this, "Press back again to exit", android.widget.Toast.LENGTH_SHORT).show();
+						return;
+					}
 					if (preferences.getBoolean("pref_boot_anim", true)) {
 						playBoot(true, () -> {
 							setEnabled(false);
