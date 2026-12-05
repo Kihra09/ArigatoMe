@@ -1364,16 +1364,21 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		if (slot >= 0) pp.edit().remove("pending_state_" + gameKey).apply();
 		else if (autoLoadOn() && stateDir(0).exists()) slot = 0;
 		if (slot < 0) return;
+		File src = stateDir(slot);
+		if (!src.exists()) return;
+		// the snapshot is registered first, so a problem with the saved-data folder can never cancel it
+		if (javax.microedition.lcdui.StateHook.hasSnapshot(src)) pendingHeap = src;
 		try {
-			File src = stateDir(slot);
-			if (!src.exists()) return;
 			File dst = dataDir();
+			File from = javax.microedition.lcdui.StateHook.dataOf(src);
 			ru.playsoftware.j2meloader.util.FileUtils.deleteDirectory(dst);
-			copyTree(javax.microedition.lcdui.StateHook.dataOf(src), dst);
-			if (javax.microedition.lcdui.StateHook.hasSnapshot(src)) pendingHeap = src;
+			if (from.isDirectory()) copyTree(from, dst);
+			//noinspection ResultOfMethodCallIgnored
+			dst.mkdirs();
 		} catch (Exception e) {
-			android.util.Log.w("MicroActivity", "state restore failed", e);
+			android.util.Log.w("MicroActivity", "state data restore failed", e);
 		}
+	}
 	}
 
 	boolean tiltOn;

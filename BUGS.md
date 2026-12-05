@@ -47,3 +47,6 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 ## update145
 - NEW    Proper release: app version is now 2.0.0 (versionCode 144), no "-open" suffix; the workflow publishes a normal release "arigatoMe 2.0.0" (tag v2.0.0, file arigatoMe-2.0.0.apk, marked Latest). Bump `versionName` in app/build.gradle for the next release.
 - FIXED  Upstream release.yml (needs signing secrets) failed on every push -> removed.
+
+## update146 (version 2.0.1)
+- FIXED  Load state only restarted the game (heap never restored): `applyPendingState` copied the saved-data folder first; games without a data folder made that copy throw, so the snapshot was never registered. Snapshot is now registered first, the data copy is guarded, and the slot always has a `data/` folder. "Restoring state..." toast shows when the restore starts and any failure shows its reason.

@@ -148,6 +148,7 @@ public final class StateHook {
 				StateCodec.Report rep = new StateCodec.Report();
 				byte[] snap = StateCodec.capture(gameClasses(), new StateCodec.DefaultFilter(null), rep);
 				write(new File(tmp, "state.bin"), snap);
+				new File(tmp, "data").mkdirs();
 				copyTree(a.dataDirectory(), new File(tmp, "data"), true);
 				writeKeys(new File(tmp, "keys.bin"));
 				Properties p = new Properties();
@@ -200,6 +201,7 @@ public final class StateHook {
 			if (done != null) done.done(false, "Already saving or loading");
 			return;
 		}
+		if (done != null) done.done(true, "Restoring state\u2026");
 		Thread t = new Thread(null, () -> {
 			String msg;
 			boolean ok = false;
