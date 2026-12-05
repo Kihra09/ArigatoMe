@@ -38,11 +38,7 @@ final class GameTools {
 			showToolGroup(which, groups[which], az);
 		});
 		// Back from the tools list returns to the game bar it was opened from
-		act.screenMenu.backAction = () -> {
-			act.screenMenu.hide();
-			act.gameBarPanel.setVisibility(android.view.View.VISIBLE);
-			act.gameMenuButton.setVisibility(android.view.View.GONE);
-		};
+		act.screenMenu.backAction = this::showPause;
 	}
 
 	private void restartGame() {
@@ -57,9 +53,9 @@ final class GameTools {
 
 	/** PPSSPP-style pause menu: Back or the menu key opens it, Back again resumes. */
 	void showPause() {
-		final String[] items = {"Resume", "Save state", "Load state", "Game tools", "Screenshot", "Restart game", "Exit game"};
-		act.screenMenu.setIcons(new int[]{R.drawable.ic_close_bar, R.drawable.ic_app_music, R.drawable.ic_rotate_bar,
-				R.drawable.ic_tools_bar, R.drawable.ic_camera_bar, R.drawable.ic_rotate_bar, R.drawable.ic_close_bar});
+		final String[] items = {"Resume", "Save state", "Load state", "Fast-forward", "Game tools", "Screenshot", "Restart game", "Exit game"};
+		act.screenMenu.setIcons(new int[]{R.drawable.ic_pm_play, R.drawable.ic_pm_save, R.drawable.ic_pm_load,
+				R.drawable.ic_pm_ff, R.drawable.ic_pm_tools, R.drawable.ic_pm_shot, R.drawable.ic_pm_restart, R.drawable.ic_pm_exit});
 		javax.microedition.lcdui.StateHook.pause();
 		act.screenMenu.onHidePause = javax.microedition.lcdui.StateHook::resume;
 		act.screenMenu("Paused", items, 0, which -> {
@@ -73,12 +69,15 @@ final class GameTools {
 					act.pickStateSlot(false);
 					break;
 				case 3:
-					show();
+					act.toggleFast();
 					break;
 				case 4:
-					if (act.current instanceof Canvas) act.takeScreenshot();
+					show();
 					break;
 				case 5:
+					if (act.current instanceof Canvas) act.takeScreenshot();
+					break;
+				case 6:
 					restartGame();
 					break;
 				default:
@@ -154,8 +153,8 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.bar_quick_switch), R.drawable.ic_bar_switch, act::quickSwitchPhone);
 				break;
 			case 3: // saves and sound
-				addTool(names, icons, acts, "Save state...", R.drawable.ic_app_music, () -> act.pickStateSlot(true));
-				addTool(names, icons, acts, "Load state...", R.drawable.ic_rotate_bar, () -> act.pickStateSlot(false));
+				addTool(names, icons, acts, "Save state...", R.drawable.ic_pm_save, () -> act.pickStateSlot(true));
+				addTool(names, icons, acts, "Load state...", R.drawable.ic_pm_load, () -> act.pickStateSlot(false));
 				addTool(names, icons, acts, act.autoSaveOn() ? "Auto save when leaving: on" : "Auto save when leaving: off",
 						R.drawable.ic_app_music, () -> {
 							PadPrefs.get(act).edit().putBoolean("autosave_" + act.gameKey, !act.autoSaveOn()).apply();
@@ -185,7 +184,7 @@ final class GameTools {
 					if (act.current instanceof Canvas) act.takeScreenshot();
 				});
 				addTool(names, icons, acts, act.getString(R.string.x_record), R.drawable.ic_cam_record_video, act::toggleRecording);
-				addTool(names, icons, acts, "Restart game", R.drawable.ic_rotate_bar, this::restartGame);
+				addTool(names, icons, acts, "Restart game", R.drawable.ic_pm_restart, this::restartGame);
 				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
 					act.toggleTilt();
 					showToolGroup(group, title, az);

@@ -80,3 +80,11 @@ New
 - Fast-forward button in the 3-bar game bar.
 Checked
 - Back in Settings screens and the main app steps back one level; only the home screen exits (needs two presses).
+
+## update151 (v2.0.6)
+Fixed
+- The 3-bar button now opens the PPSSPP-style Pause menu directly (Resume, Save state, Load state, Fast-forward, Game tools, Screenshot, Restart, Exit). Back from Game tools returns to it.
+- New matching icons (ic_pm_*) for the pause menu and save/load/restart tools; drawn in the menu text colour.
+- Load state is faster: restore starts 0.7 s after the game shows its screen instead of 3 s.
+Open
+- Load state still restarts the game first, so it cannot be instant.

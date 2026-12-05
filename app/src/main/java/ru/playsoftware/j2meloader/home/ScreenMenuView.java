@@ -342,7 +342,17 @@ public class ScreenMenuView extends View {
 					android.graphics.RectF dst = new android.graphics.RectF(tx, top + (rh - isz) / 2f, tx + isz, top + (rh + isz) / 2f);
 					paint.setFilterBitmap(true);
 					android.graphics.Bitmap ib = iconBmp(icons[i]);
-					if (ib != null) c.drawBitmap(ib, null, dst, iconPaint);
+					if (ib != null) {
+						boolean tint = false;
+						try {
+							tint = getResources().getResourceEntryName(icons[i]).startsWith("ic_pm_");
+						} catch (Throwable ignored) {
+						}
+						iconPaint.setColorFilter(tint ? new android.graphics.PorterDuffColorFilter(paint.getColor(),
+								android.graphics.PorterDuff.Mode.SRC_IN) : null);
+						c.drawBitmap(ib, null, dst, iconPaint);
+						iconPaint.setColorFilter(null);
+					}
 					tx += isz + rh * 0.25f;
 				}
 				float max = w - tx - rh * 0.3f;

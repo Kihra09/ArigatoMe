@@ -2354,10 +2354,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	/** The three-bar button: opens a small bar with screenshot, keypad and rotate. */
 	private void setupGameBar() {
 		android.widget.FrameLayout root = findViewById(R.id.midletFrame);
-		android.widget.ImageButton menu = barButton(R.drawable.ic_bars, v -> {
-			v.setVisibility(View.GONE);
-			gameBarPanel.setVisibility(View.VISIBLE);
-		});
+		android.widget.ImageButton menu = barButton(R.drawable.ic_bars, v -> showGamePause());
 		menu.setBackground(pillBg(20));
 		menu.setAlpha(0.7f);
 		menu.setPadding(dp(8), dp(8), dp(8), dp(8));

@@ -230,7 +230,7 @@ public final class StateHook {
 				if (!waitFor(a, 20000L)) throw new IOException("the game never showed a screen");
 				boolean direct = true;
 				try {
-					Thread.sleep(3000L);
+					Thread.sleep(700L);
 					restoreFrozen(snap);
 				} catch (Throwable e) {
 					Log.e(TAG, "direct restore failed, replaying keys", e);
