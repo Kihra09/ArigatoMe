@@ -1379,7 +1379,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 			android.util.Log.w("MicroActivity", "state data restore failed", e);
 		}
 	}
-	}
 
 	boolean tiltOn;
 	private int tiltKey = 0;

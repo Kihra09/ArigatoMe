@@ -50,3 +50,6 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 
 ## update146 (version 2.0.1)
 - FIXED  Load state only restarted the game (heap never restored): `applyPendingState` copied the saved-data folder first; games without a data folder made that copy throw, so the snapshot was never registered. Snapshot is now registered first, the data copy is guarded, and the slot always has a `data/` folder. "Restoring state..." toast shows when the restore starts and any failure shows its reason.
+
+## update147 (version 2.0.2)
+- FIXED  Build failure in 146: stray `}` after `applyPendingState` in MicroActivity.java (5 javac errors, "unnamed class"). Whole tree now passes a javac syntax check before each zip (new step in Glitch's routine).
