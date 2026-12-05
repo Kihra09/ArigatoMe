@@ -221,6 +221,28 @@ fun SettingsScreen(
                 }
             }
 
+            Section("Game info and updates")
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "\"Find info online\" on a game's page fills in its description, genre and cover from RAWG. " +
+                            "Get a free key at rawg.io/apidocs and paste it here. Data by RAWG.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = settings.metadataKey,
+                        onValueChange = { onChange(settings.copy(metadataKey = it.trim())) },
+                        label = { Text("RAWG API key") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    ToggleRow("Tell me when a newer version is on GitHub", settings.updateCheck) { onChange(settings.copy(updateCheck = it)) }
+                }
+            }
+
             Section("Logs")
             Card(
                 shape = RoundedCornerShape(20.dp),

@@ -76,6 +76,10 @@ data class GameSettings(
     val safeMode: Boolean = false,
     /** Index every game file at start (the engine's path cache). Slow on big games; off by default. */
     val pathCache: Boolean = false,
+    /** Game volume 0..100 (XP/VX/VX Ace). */
+    val volume: Int = 100,
+    /** Text code page for 2000/2003 games: "" = automatic, or e.g. "932" (Japanese), "1252" (Western). */
+    val encoding: String = "",
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("scaleMode", scaleMode.name)
@@ -97,6 +101,8 @@ data class GameSettings(
         put("renderScale", renderScale.toDouble())
         put("safeMode", safeMode)
         put("pathCache", pathCache)
+        put("volume", volume)
+        put("encoding", encoding)
     }
 
     companion object {
@@ -120,6 +126,8 @@ data class GameSettings(
             renderScale = o.optDouble("renderScale", 1.0).toFloat().coerceIn(0.5f, 2f),
             safeMode = o.optBoolean("safeMode", false),
             pathCache = o.optBoolean("pathCache", false),
+            volume = o.optInt("volume", 100).coerceIn(0, 100),
+            encoding = o.optString("encoding", ""),
         )
     }
 }
@@ -136,6 +144,8 @@ fun GameSettings.sharedWith(unified: GameSettings): GameSettings = unified.copy(
     fpsCap = fpsCap,
     frameSkip = frameSkip,
     smoothScaling = smoothScaling,
+    volume = volume,
+    encoding = encoding,
 )
 
 /** The options that only some engines have: kept per game and never taken from the shared settings. */
@@ -148,6 +158,8 @@ fun GameSettings.engineOnlyFrom(other: GameSettings): GameSettings = copy(
     fpsCap = other.fpsCap,
     frameSkip = other.frameSkip,
     smoothScaling = other.smoothScaling,
+    volume = other.volume,
+    encoding = other.encoding,
 )
 
 data class Game(

@@ -38,6 +38,10 @@ data class AppSettings(
     val unifiedOn: Boolean = true,
     /** Every engine uses one button layout (default). */
     val unifiedLayout: Boolean = true,
+    /** Free RAWG API key used by "Find info online". */
+    val metadataKey: String = "",
+    /** Look for a newer GitHub release when the app starts. */
+    val updateCheck: Boolean = true,
 ) {
     /** The shared settings; the old global defaults are the starting point. */
     val shared: GameSettings get() = unified ?: defaults
@@ -61,6 +65,8 @@ data class AppSettings(
                 view = runCatching { ViewMode.valueOf(o.getString("view")) }.getOrDefault(ViewMode.LIST),
                 wallpaperInApp = o.optBoolean("wallpaperInApp", true),
                 wallpaperInGame = o.optBoolean("wallpaperInGame", true),
+                metadataKey = o.optString("metadataKey", ""),
+                updateCheck = o.optBoolean("updateCheck", true),
                 hintSeen = o.optBoolean("hintSeen", false),
                 light = o.optBoolean("light", false),
                 goalMinutes = o.optInt("goalMinutes", 0),
@@ -87,6 +93,8 @@ data class AppSettings(
                         .put("view", s.view.name)
                         .put("wallpaperInApp", s.wallpaperInApp)
                         .put("wallpaperInGame", s.wallpaperInGame)
+                        .put("metadataKey", s.metadataKey)
+                        .put("updateCheck", s.updateCheck)
                         .put("hintSeen", s.hintSeen)
                         .put("light", s.light)
                         .put("goalMinutes", s.goalMinutes)

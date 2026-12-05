@@ -34,6 +34,8 @@ Every release is signed with the same key, so a new APK installs over the old on
 - Game page: swipe the icon strip to switch games; cover, description and a screenshot gallery for each game.
 - List, grid and card views, themes, wallpaper, search, tags, status (playing / finished / backlog / dropped), favourites.
 - Add a game to the home screen as a shortcut that starts it directly.
+- "Find info online" (free RAWG key) fills description, genres and cover. "Check this game" lists problems before you play.
+- Tells you when a newer release is on GitHub.
 
 **Playing**
 - Landscape on every game screen. One on-screen controls layout for all engines, with a layout editor

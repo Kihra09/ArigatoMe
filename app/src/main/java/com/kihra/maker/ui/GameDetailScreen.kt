@@ -77,6 +77,7 @@ class DetailActions(
     val onOpenSetup: () -> Unit = {},
     val onTags: (String) -> Unit = {},
     val onDescription: (String) -> Unit = {},
+    val onFetchInfo: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -202,7 +203,25 @@ fun GameDetailScreen(
                 }
             }
 
+            var checkDialog by remember(game.id) { mutableStateOf<List<com.kihra.maker.data.Compat.Note>?>(null) }
             val ctxHome = androidx.compose.ui.platform.LocalContext.current
+            TextButton(onClick = actions.onFetchInfo) { Text("Find info online") }
+            TextButton(onClick = {
+                val free = runCatching { android.os.StatFs(java.io.File(game.path).let { if (it.exists()) it.path else ctxHome.filesDir.path }).availableBytes }.getOrDefault(0L)
+                checkDialog = com.kihra.maker.data.Compat.deepCheck(game, rtpInstalled, free)
+            }) { Text("Check this game") }
+            checkDialog?.let { notes ->
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { checkDialog = null },
+                    title = { Text("Game check") },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            notes.forEach { n -> Text((if (n.blocking) "\u26A0 " else "\u2022 ") + n.text) }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { checkDialog = null }) { Text("OK") } },
+                )
+            }
             TextButton(onClick = {
                 if (!com.kihra.maker.data.Shortcuts.pin(ctxHome, game)) android.widget.Toast.makeText(ctxHome, "Your launcher can't add shortcuts", android.widget.Toast.LENGTH_SHORT).show()
             }) {

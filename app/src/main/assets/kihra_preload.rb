@@ -1,6 +1,7 @@
 # Loaded by KihraMaker before the game's own scripts. Generated settings: __RGSS__ = RGSS version (1, 2 or 3).
 KIHRA_RGSS = __RGSS__
 KIHRA_FFI = __FFI__
+KIHRA_VOLUME = __VOLUME__
 KIHRA_RTPS = __RTPS__
 
 # Progress marks the app reads to tell "still loading" from "stuck" (and to explain a hang).
@@ -185,5 +186,18 @@ begin
   end
   Audio.singleton_class.prepend(KihraAudioCase) if defined?(Audio)
   Bitmap.send(:prepend, KihraCase)
+rescue StandardError
+end
+
+# ---- Game volume (Settings > Advanced): applied to every sound channel ----
+begin
+  if KIHRA_VOLUME < 100 && defined?(Audio)
+    %w[bgm bgs me se].each do |c|
+      begin
+        Audio.send("#{c}_volume=", KIHRA_VOLUME)
+      rescue StandardError, NotImplementedError
+      end
+    end
+  end
 rescue StandardError
 end

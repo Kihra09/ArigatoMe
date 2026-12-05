@@ -61,3 +61,10 @@ menu, achievement pop-up and play time). Its own options are in the in-game menu
 - Add to home screen (game page) starts that game directly; Keyboard item in every game menu.
 - Save backups now also cover 2000/2003 (.lsd), MV/MZ (.rpgsave) saves, keeping their folders.
 - Menu > Touch as mouse (XP/VX/VX Ace): touches reach the game as mouse clicks for mouse-driven games.
+
+## Updates 37-40
+- Update 37: save backups also cover 2000/2003 and MV/MZ saves; home-screen icon is cropped square.
+- Update 38: Menu > Touch as mouse (XP/VX/VX Ace).
+- Update 39: README rewrite, automatic GitHub release for commits titled "update N".
+- Update 40: game volume (XP/VX/VX Ace) and text encoding (2000/2003) per game; "Find info online" (RAWG key in Settings) fills
+  description, genres and cover; "Check this game" lists problems before you play; start-up check for a newer GitHub release.

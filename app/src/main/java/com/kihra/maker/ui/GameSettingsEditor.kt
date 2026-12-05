@@ -37,6 +37,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.kihra.maker.data.Game
 import com.kihra.maker.data.GameSettings
 import com.kihra.maker.data.KeyNames
+import com.kihra.maker.data.Rgss
 import com.kihra.maker.data.ScaleMode
 import kotlin.math.roundToInt
 
@@ -175,6 +176,28 @@ fun GameSettingsEditor(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        if (forGame) {
+                            Text("Game volume: ${s.volume}% (XP, VX, VX Ace)", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Slider(
+                                value = s.volume.toFloat(),
+                                onValueChange = { onChange(s.copy(volume = (it / 5).roundToInt() * 5)) },
+                                valueRange = 0f..100f,
+                            )
+                            if (game?.rgss == Rgss.EASYRPG) {
+                                Text("Text encoding (2000/2003)", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(Modifier.horizontalScroll(rememberScrollState()).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("" to "Automatic", "932" to "Japanese", "1252" to "Western", "936" to "Chinese (simplified)",
+                                        "950" to "Chinese (traditional)", "949" to "Korean", "1251" to "Cyrillic", "1250" to "Central European").forEach { (code, label) ->
+                                        FilterChip(selected = s.encoding == code, onClick = { onChange(s.copy(encoding = code)) }, label = { Text(label) })
+                                    }
+                                }
+                                Text(
+                                    "Pick one if the text looks garbled (question marks or strange symbols).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Text("Internal resolution", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(Modifier.horizontalScroll(rememberScrollState()).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

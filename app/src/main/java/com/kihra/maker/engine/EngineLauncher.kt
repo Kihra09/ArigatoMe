@@ -152,6 +152,7 @@ object EngineLauncher {
         if (st.showFps) args += "--show-fps"
         if (st.fpsCap > 0) args += listOf("--no-vsync", "--fps-limit", st.fpsCap.toString())
         if (st.scaleMode == ScaleMode.STRETCH) args += "--stretch"
+        if (st.encoding.isNotBlank()) args += listOf("--encoding", st.encoding)
         return runCatching {
             context.startActivity(
                 Intent().setClassName(context.packageName, EASY_ACTIVITY)
@@ -256,6 +257,7 @@ object EngineLauncher {
         return context.assets.open("kihra_preload.rb").bufferedReader().use { it.readText() }
             .replace("__RGSS__", version.toString())
             .replace("__FFI__", ffi.toString())
+            .replace("__VOLUME__", game.settings.volume.coerceIn(0, 100).toString())
             .replace("__RTPS__", rtps.joinToString(prefix = "[", postfix = "]") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }) +
             (if (game.settings.customRuby.isNotBlank()) {
                 // Evaluated inside begin/rescue so a typo in a custom fix can't stop the game.

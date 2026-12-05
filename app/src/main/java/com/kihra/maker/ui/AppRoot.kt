@@ -469,6 +469,15 @@ fun AppRoot(store: GameStore) {
         if (g.extracted && rtpPath.isBlank()) run() else withStorage(action = run)
     }
 
+    // Once per start: is there a newer GitHub release?
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!settings.updateCheck) return@LaunchedEffect
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+            ?.substringAfterLast('.')?.toIntOrNull() ?: return@LaunchedEffect
+        val r = withContext(Dispatchers.IO) { com.kihra.maker.data.UpdateCheck.newer(installed) } ?: return@LaunchedEffect
+        message = "A newer version is out (${r.title}). Get it from GitHub > Releases."
+    }
+
     // Started from a home-screen shortcut: open that game right away (once).
     androidx.compose.runtime.LaunchedEffect(Unit) {
         val act = context as? android.app.Activity ?: return@LaunchedEffect
@@ -545,6 +554,32 @@ fun AppRoot(store: GameStore) {
                         onFavorite = { update(games.map { if (it.id == open.id) it.copy(favorite = !it.favorite) else it }) },
                         onTags = { tg -> update(games.map { if (it.id == open.id) it.copy(tags = tg) else it }) },
                         onDescription = { d -> update(games.map { if (it.id == open.id) it.copy(description = d) else it }) },
+                        onFetchInfo = {
+                            val key = settings.metadataKey
+                            if (key.isBlank()) message = "Add a free RAWG key in Settings > Game info and updates."
+                            else {
+                                message = "Looking up ${open.title}..."
+                                val target = open
+                                scope.launch {
+                                    val info = withContext(Dispatchers.IO) { com.kihra.maker.data.Metadata.find(key, target.title) }
+                                    if (info == null) message = "Nothing found for ${target.title} (or the key was refused)."
+                                    else {
+                                        val gotCover = withContext(Dispatchers.IO) { com.kihra.maker.data.Metadata.saveCover(context, target, info.coverUrl) }
+                                        if (gotCover) com.kihra.maker.ui.IconVersion.value++
+                                        update(games.map { g ->
+                                            if (g.id != target.id) g else {
+                                                val tags = (g.tags.split(",").map { it.trim() } + info.genres).filter { it.isNotBlank() }.distinct().joinToString(",")
+                                                g.copy(
+                                                    description = if (g.description.isBlank()) info.description else g.description,
+                                                    tags = tags,
+                                                )
+                                            }
+                                        })
+                                        message = "Found: ${info.name}" + if (info.year.isNotBlank()) " (${info.year})" else ""
+                                    }
+                                }
+                            }
+                        },
                         onStatus = { st -> update(games.map { if (it.id == open.id) it.copy(status = st) else it }) },
                         onRename = { name -> update(games.map { if (it.id == open.id) it.copy(title = name) else it }) },
                         onPickIcon = { gameForPicker = open; iconPicker.launch(arrayOf("image/*")) },
