@@ -43,3 +43,7 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 
 ## update144
 - FIXED  Load state only showed "Loading state..." and never loaded: the game was restarted with a delayed Config.startApp that raced the old game's cleanup. Now uses MidletThread.startAfterDestroy (old game cleaned up first, then restarted), like the working JavaEmu build; data restore + heap restore run on the fresh game.
+
+## update145
+- NEW    Proper release: app version is now 2.0.0 (versionCode 144), no "-open" suffix; the workflow publishes a normal release "arigatoMe 2.0.0" (tag v2.0.0, file arigatoMe-2.0.0.apk, marked Latest). Bump `versionName` in app/build.gradle for the next release.
+- FIXED  Upstream release.yml (needs signing secrets) failed on every push -> removed.

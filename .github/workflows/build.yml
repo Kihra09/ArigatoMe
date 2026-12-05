@@ -67,15 +67,18 @@ jobs:
           name: arigatoMe-apk
           path: app/build/outputs/apk/open/release/*.apk
 
-      # Publishes the APK as a GitHub release: Releases page > newest "arigatoMe build N"
+      # Publishes the APK as a normal GitHub release (Releases page, newest on top)
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VER=$(grep -m1 'versionName "' app/build.gradle | sed 's/.*versionName "\(.*\)".*/\1/')
           MSG=$(git log -1 --pretty=%s)
-          gh release create "build-${{ github.run_number }}" app/build/outputs/apk/open/release/*.apk \
-            --title "arigatoMe build ${{ github.run_number }} ($MSG)" \
-            --notes "Automatic build of commit ${GITHUB_SHA::7}: $MSG" --latest
+          cp app/build/outputs/apk/open/release/*.apk "arigatoMe-$VER.apk"
+          gh release delete "v$VER" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$VER" "arigatoMe-$VER.apk" \
+            --title "arigatoMe $VER" \
+            --notes "arigatoMe $VER. Latest change: $MSG (commit ${GITHUB_SHA::7}). See BUGS.md for the bug log." --latest
 
       # Downloadable log, also when the build fails: Actions run page > Artifacts > build-log
       - name: Collect errors

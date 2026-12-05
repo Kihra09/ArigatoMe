@@ -15,8 +15,8 @@ android {
         applicationId "com.arigatome.app"
         minSdk MIN_SDK
         targetSdk TARGET_SDK
-        versionCode 101
-        versionName "1.0.0"
+        versionCode 144
+        versionName "2.0.0"
         resValue 'string', 'app_name', rootProject.name
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -70,7 +70,7 @@ android {
             buildConfigField 'boolean', 'FULL_EMULATOR', 'true'
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard-rules.pro', 'proguard-common.pro'
-            versionNameSuffix "-open"
+            versionNameSuffix ""
         }
         fdroid {
             buildConfigField 'boolean', 'FULL_EMULATOR', 'true'
