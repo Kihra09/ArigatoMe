@@ -147,8 +147,10 @@ final class ArcadeApp extends MiniApps.App {
 		box.addView(pill("🐰 Blob Dash   best " + Progress.best(c, "runner") + " m", () -> start(new RunnerView(c))));
 		box.addView(pill("🐍 Snek   best " + Progress.best(c, "snake"), () -> start(new SnakeView(c))));
 		box.addView(pill("✨ Pop 2048   best " + Progress.best(c, "t2048"), () -> start(new PopView(c))));
+		box.addView(pill("🎵 Beat Stream   best " + Progress.best(c, "beat"), () -> start(new BeatView(c))));
+		box.addView(pill("🏃 Stream Run   best " + Progress.best(c, "strun") + " m", () -> start(new StreamRunView(c))));
 		box.addView(pill("🏅 Badges", this::badges));
-		TextView tip = label("Swipe or use the keys: 2 up, 8 down, 4 left, 6 right, 5 jump or OK.", 0.65f, DIM, false);
+		TextView tip = label("Swipe or use the keys: 2 up, 8 down, 4 left, 6 right, 5 jump or OK. Beat Stream: tap the top or bottom half, or press 2 / 8.", 0.65f, DIM, false);
 		tip.setPadding(0, Fonts.f(10), 0, 0);
 		box.addView(tip);
 	}
@@ -879,6 +881,415 @@ final class ArcadeApp extends MiniApps.App {
 			scan(cv);
 			topBar(cv, "Pop 2048   score " + score + "   best " + Progress.best(getContext(), id));
 			if (over) overlay(cv, record ? "NEW BEST!" : "NO MOVES!", "biggest " + bestTile + "   best " + Progress.best(getContext(), id));
+		}
+	}
+
+	// ------------------------------------------------------------ Beat Stream (endless rhythm)
+	static final class BeatView extends GameView {
+		private static final float TRAVEL = 1.6f;
+		private final List<float[]> notes = new ArrayList<>(); // {time left until the hit line, lane 0 ground / 1 air}
+		private float hp, beatClock, bpmT, flash, pulse;
+		private int combo, maxCombo, score, perfects, lastLane;
+		private String judge = "";
+		private float judgeAge = 9f, bounce;
+		private boolean record;
+		private static final String[] CHAT = {"on beat!!", "so good", "PERFECT", "my ears <3", "don't miss", "kyaa~", "send hearts", "she's live!"};
+
+		BeatView(Context c) {
+			super(c, "beat", "Beat Stream");
+		}
+
+		@Override
+		void reset() {
+			notes.clear();
+			hp = 100f;
+			combo = 0;
+			maxCombo = 0;
+			score = 0;
+			perfects = 0;
+			beatClock = 0.8f;
+			bpmT = 0f;
+			over = false;
+			record = false;
+			judge = "";
+			judgeAge = 9f;
+			lastLane = 0;
+		}
+
+		private float bpm() {
+			return 108f + Math.min(62f, bpmT * 0.9f);
+		}
+
+		@Override
+		void step(float dt) {
+			bpmT += dt;
+			pulse = (pulse + dt * bpm() / 60f) % 1f;
+			flash = Math.max(0f, flash - dt * 3f);
+			judgeAge += dt;
+			bounce = Math.max(0f, bounce - dt * 5f);
+			beatClock -= dt;
+			float eighth = 60f / bpm() / 2f;
+			while (beatClock <= 0f) {
+				beatClock += eighth;
+				if (rnd.nextFloat() < 0.58f) {
+					int lane = rnd.nextFloat() < 0.6f ? lastLane : 1 - lastLane;
+					lastLane = lane;
+					notes.add(new float[]{TRAVEL, lane});
+				}
+			}
+			for (int i = notes.size() - 1; i >= 0; i--) {
+				float[] n = notes.get(i);
+				n[0] -= dt;
+				if (n[0] < -0.13f) {
+					notes.remove(i);
+					combo = 0;
+					hp -= 9f;
+					judge = "MISS";
+					judgeAge = 0f;
+					flash = 1f;
+				}
+			}
+			if (hp <= 0f) {
+				hp = 0f;
+				record = Progress.score(getContext(), id, score);
+				finish(score);
+			}
+		}
+
+		private void hit(int lane) {
+			bounce = 1f;
+			float[] best = null;
+			for (float[] n : notes) {
+				if ((int) n[1] == lane && Math.abs(n[0]) <= 0.13f && (best == null || Math.abs(n[0]) < Math.abs(best[0]))) best = n;
+			}
+			if (best == null) return;
+			notes.remove(best);
+			boolean perfect = Math.abs(best[0]) < 0.06f;
+			combo++;
+			maxCombo = Math.max(maxCombo, combo);
+			if (perfect) {
+				perfects++;
+				hp = Math.min(100f, hp + 2f);
+			}
+			score += (perfect ? 300 : 100) + Math.min(combo, 50) * 5;
+			judge = perfect ? "PERFECT" : "GOOD";
+			judgeAge = 0f;
+		}
+
+		@Override
+		void key(int dx, int dy) {
+			if (over) return;
+			if (dy < 0 || dx > 0) hit(1);
+			else hit(0);
+		}
+
+		@Override
+		void tap() {
+			if (over) reset();
+			else hit(0);
+		}
+
+		@Override
+		void tapAt(float x, float y) {
+			if (over) {
+				reset();
+			}
+		}
+
+		@Override
+		public boolean onTouchEvent(android.view.MotionEvent e) {
+			if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && !over) {
+				if (e.getY() < Fonts.f(34) && e.getX() > getWidth() - Fonts.f(60)) {
+					leave();
+					return true;
+				}
+				hit(e.getY() < getHeight() * 0.54f ? 1 : 0);
+				return true;
+			}
+			if (over) return super.onTouchEvent(e);
+			return true;
+		}
+
+		@Override
+		protected void onDraw(Canvas cv) {
+			int w = getWidth(), h = getHeight();
+			float hitX = w * 0.26f, speed = (w - hitX) / TRAVEL;
+			float airY = h * 0.36f, gndY = h * 0.68f, r = Math.min(w, h) * 0.075f;
+			backdrop(cv);
+			// lanes
+			p.setColor(0x22FFFFFF);
+			cv.drawRect(0, airY - r * 0.2f, w, airY + r * 0.2f, p);
+			cv.drawRect(0, gndY - r * 0.2f, w, gndY + r * 0.2f, p);
+			// beat pulse rings on the hit line
+			float ring = r * (1f + 0.45f * (1f - pulse));
+			p.setStyle(Paint.Style.STROKE);
+			p.setStrokeWidth(Fonts.f(3));
+			p.setColor(0x88FFFFFF);
+			cv.drawCircle(hitX, airY, ring, p);
+			cv.drawCircle(hitX, gndY, ring, p);
+			p.setColor(CYAN);
+			cv.drawCircle(hitX, airY, r, p);
+			p.setColor(PINK);
+			cv.drawCircle(hitX, gndY, r, p);
+			p.setStyle(Paint.Style.FILL);
+			// notes
+			p.setTextAlign(Paint.Align.CENTER);
+			for (float[] n : notes) {
+				float x = hitX + n[0] * speed;
+				boolean air = (int) n[1] == 1;
+				float y = air ? airY : gndY;
+				p.setColor(air ? CYAN : PINK);
+				p.setTextSize(r * 1.7f);
+				cv.drawText(air ? "✦" : "♥", x, y + r * 0.6f, p);
+			}
+			// the streamer blob
+			float bx = w * 0.09f, by = (h * 0.52f) - bounce * r * 0.6f, br = r * 1.1f;
+			p.setColor(LAV);
+			cv.drawCircle(bx, by, br, p);
+			p.setColor(0xFF2B1A55);
+			cv.drawCircle(bx - br * 0.35f, by - br * 0.1f, br * 0.13f, p);
+			cv.drawCircle(bx + br * 0.35f, by - br * 0.1f, br * 0.13f, p);
+			p.setColor(PINK);
+			p.setTextSize(br * 0.9f);
+			cv.drawText("♥", bx, by - br * 1.05f, p);
+			p.setTextAlign(Paint.Align.LEFT);
+			// judgement and combo
+			if (judgeAge < 0.6f) {
+				p.setColor("MISS".equals(judge) ? 0xFFFF5F5F : "PERFECT".equals(judge) ? YEL : CYAN);
+				p.setTextSize(Fonts.f(18));
+				p.setTextAlign(Paint.Align.CENTER);
+				cv.drawText(judge, hitX, h * 0.52f, p);
+				p.setTextAlign(Paint.Align.LEFT);
+			}
+			if (combo >= 3) {
+				p.setColor(INK);
+				p.setTextSize(Fonts.f(24));
+				p.setTextAlign(Paint.Align.CENTER);
+				cv.drawText(combo + " combo", w * 0.62f, h * 0.2f, p);
+				p.setTextAlign(Paint.Align.LEFT);
+			}
+			// mental bar (hp)
+			p.setColor(0x44FFFFFF);
+			cv.drawRoundRect(new RectF(Fonts.f(10), h - Fonts.f(22), w * 0.45f, h - Fonts.f(10)), Fonts.f(6), Fonts.f(6), p);
+			p.setColor(hp > 35f ? CYAN : PINK);
+			cv.drawRoundRect(new RectF(Fonts.f(10), h - Fonts.f(22), Fonts.f(10) + (w * 0.45f - Fonts.f(10)) * hp / 100f, h - Fonts.f(10)), Fonts.f(6), Fonts.f(6), p);
+			p.setColor(INK);
+			p.setTextSize(Fonts.f(11));
+			cv.drawText("mental", w * 0.46f + Fonts.f(4), h - Fonts.f(11), p);
+			// fake chat
+			p.setTextSize(Fonts.f(12));
+			for (int i = 0; i < 3; i++) {
+				int idx = ((int) (bpmT / 2.5f) + i) % CHAT.length;
+				float age = (bpmT / 2.5f) % 1f;
+				int a = (int) (255 * (i == 2 ? 1 - age : i == 0 ? age : 1) * 0.8f);
+				p.setColor((a << 24) | 0x5EEAF2);
+				cv.drawText("♥ " + CHAT[idx], w - Fonts.f(120), h - Fonts.f(70) + i * Fonts.f(16), p);
+			}
+			if (flash > 0f) {
+				p.setColor(((int) (flash * 70) << 24) | 0xFF3030);
+				cv.drawRect(0, 0, w, h, p);
+			}
+			scan(cv);
+			topBar(cv, "Beat Stream   " + score + "   " + (int) bpm() + " bpm");
+			if (over) overlay(cv, record ? "NEW BEST!" : "STREAM ENDED", score + " pts   max combo " + maxCombo + "   best " + Progress.best(getContext(), id));
+		}
+	}
+
+	// ------------------------------------------------------------ Stream Run (endless 3-lane runner)
+	static final class StreamRunView extends GameView {
+		private static final float FAR = 1.5f;
+		// obstacle: {distance (1.5 far .. 0 at the player), lane, kind 0 block / 1 low hurdle / 2 high bar, heart flag}
+		private final List<float[]> obs = new ArrayList<>(), hearts = new ArrayList<>();
+		private int lane = 1, hearts_n;
+		private float laneX = 1f, jy, vy, slide, dist, speed, nextObs, nextHeart, shake;
+		private int score;
+		private boolean record;
+
+		StreamRunView(Context c) {
+			super(c, "strun", "Stream Run");
+		}
+
+		@Override
+		void reset() {
+			obs.clear();
+			hearts.clear();
+			lane = 1;
+			laneX = 1f;
+			jy = 0f;
+			vy = 0f;
+			slide = 0f;
+			dist = 0f;
+			speed = 0.75f;
+			nextObs = 1.2f;
+			nextHeart = 0.6f;
+			hearts_n = 0;
+			score = 0;
+			over = false;
+			record = false;
+			shake = 0f;
+		}
+
+		@Override
+		void step(float dt) {
+			dist += speed * dt * 14f;
+			speed = Math.min(2.0f, 0.75f + dist / 900f);
+			laneX += (lane - laneX) * Math.min(1f, dt * 14f);
+			vy -= 5.2f * dt;
+			jy += vy * dt;
+			if (jy <= 0f) {
+				jy = 0f;
+				vy = 0f;
+			}
+			slide = Math.max(0f, slide - dt);
+			shake = Math.max(0f, shake - dt * 3f);
+			nextObs -= dt;
+			nextHeart -= dt;
+			if (nextObs <= 0f) {
+				int kind = rnd.nextInt(3);
+				obs.add(new float[]{FAR, rnd.nextInt(3), kind});
+				if (rnd.nextFloat() < 0.35f) obs.add(new float[]{FAR, rnd.nextInt(3), rnd.nextInt(3)});
+				nextObs = (0.9f + rnd.nextFloat() * 0.8f) / Math.max(1f, speed * 0.9f);
+			}
+			if (nextHeart <= 0f) {
+				hearts.add(new float[]{FAR, rnd.nextInt(3)});
+				nextHeart = 0.7f + rnd.nextFloat() * 1.2f;
+			}
+			for (int i = obs.size() - 1; i >= 0; i--) {
+				float[] o = obs.get(i);
+				o[0] -= speed * dt;
+				if (o[0] < -0.12f) {
+					obs.remove(i);
+					continue;
+				}
+				if (o[0] < 0.06f && o[0] > -0.04f && (int) o[1] == lane) {
+					int k = (int) o[2];
+					boolean safe = k == 1 ? jy > 0.3f : k == 2 && slide > 0f;
+					if (!safe) {
+						score = (int) dist + hearts_n * 5;
+						record = Progress.score(getContext(), id, score);
+						shake = 1f;
+						finish(score);
+						return;
+					}
+				}
+			}
+			for (int i = hearts.size() - 1; i >= 0; i--) {
+				float[] k = hearts.get(i);
+				k[0] -= speed * dt;
+				if (k[0] < -0.12f) {
+					hearts.remove(i);
+				} else if (k[0] < 0.07f && k[0] > -0.04f && (int) k[1] == lane) {
+					hearts.remove(i);
+					hearts_n++;
+				}
+			}
+		}
+
+		@Override
+		void key(int dx, int dy) {
+			if (over) return;
+			if (dx < 0) lane = Math.max(0, lane - 1);
+			else if (dx > 0) lane = Math.min(2, lane + 1);
+			else if (dy < 0) {
+				if (jy <= 0.01f) {
+					vy = 2.7f;
+					slide = 0f;
+				}
+			} else if (dy > 0) {
+				slide = 0.7f;
+				if (jy > 0f) vy = -4f;
+			}
+		}
+
+		@Override
+		void tap() {
+			if (over) reset();
+			else key(0, -1);
+		}
+
+		@Override
+		void tapAt(float x, float y) {
+			tap();
+		}
+
+		private float sc(float d) {
+			return 1f / (1f + 3f * Math.max(d, -0.1f));
+		}
+
+		@Override
+		protected void onDraw(Canvas cv) {
+			int w = getWidth(), h = getHeight();
+			float hor = h * 0.3f, gnd = h * 0.86f, cx = w / 2f, laneW = w * 0.3f;
+			cv.save();
+			if (shake > 0f) cv.translate((rnd.nextFloat() - 0.5f) * shake * Fonts.f(10), 0f);
+			backdrop(cv);
+			// road
+			android.graphics.Path road = new android.graphics.Path();
+			float s0 = sc(FAR), yFar = hor + (gnd - hor) * s0;
+			road.moveTo(cx - laneW * 1.5f * s0, yFar);
+			road.lineTo(cx + laneW * 1.5f * s0, yFar);
+			road.lineTo(cx + laneW * 1.5f, gnd);
+			road.lineTo(cx - laneW * 1.5f, gnd);
+			road.close();
+			p.setColor(0xFF2B1A55);
+			cv.drawPath(road, p);
+			// moving stripes
+			p.setColor(0x55FF5FB0);
+			for (int i = 0; i < 10; i++) {
+				float d = FAR - ((i * 0.15f + (dist * 0.02f)) % FAR);
+				float s1 = sc(d), s2 = sc(d - 0.07f);
+				float y1 = hor + (gnd - hor) * s1, y2 = hor + (gnd - hor) * s2;
+				for (int l = 1; l <= 2; l++) {
+					float xa = cx + (l - 1.5f) * laneW * s1, xb = cx + (l - 1.5f) * laneW * s2;
+					cv.drawRect(Math.min(xa, xb) - Fonts.f(1), y1, Math.max(xa, xb) + Fonts.f(1), y2, p);
+				}
+			}
+			p.setColor(CYAN);
+			cv.drawLine(cx - laneW * 1.5f * s0, yFar, cx - laneW * 1.5f, gnd, p);
+			cv.drawLine(cx + laneW * 1.5f * s0, yFar, cx + laneW * 1.5f, gnd, p);
+			// far to near
+			List<float[]> all = new ArrayList<>();
+			for (float[] o : obs) all.add(new float[]{o[0], o[1], o[2], 0f});
+			for (float[] k : hearts) all.add(new float[]{k[0], k[1], 0f, 1f});
+			java.util.Collections.sort(all, (a, b) -> Float.compare(b[0], a[0]));
+			for (float[] o : all) {
+				float s = sc(o[0]), y = hor + (gnd - hor) * s, x = cx + (o[1] - 1f) * laneW * s, u = laneW * s;
+				if (o[3] > 0f) {
+					p.setColor(PINK);
+					p.setTextSize(u * 0.7f);
+					p.setTextAlign(Paint.Align.CENTER);
+					cv.drawText("♥", x, y - u * 0.5f, p);
+					p.setTextAlign(Paint.Align.LEFT);
+					continue;
+				}
+				int k = (int) o[2];
+				RectF b = k == 0 ? new RectF(x - u * 0.4f, y - u * 0.9f, x + u * 0.4f, y)
+						: k == 1 ? new RectF(x - u * 0.45f, y - u * 0.25f, x + u * 0.45f, y)
+						: new RectF(x - u * 0.45f, y - u * 1.25f, x + u * 0.45f, y - u * 0.8f);
+				p.setColor(k == 2 ? CYAN : PINK);
+				cv.drawRoundRect(new RectF(b.left + Fonts.f(2), b.top, b.right + Fonts.f(2), b.bottom), Fonts.f(3), Fonts.f(3), p);
+				p.setColor(k == 2 ? 0xFF1B6F78 : 0xFFB02D78);
+				cv.drawRoundRect(b, Fonts.f(3), Fonts.f(3), p);
+				if (k == 2) {
+					p.setColor(0x66FFFFFF);
+					cv.drawRect(x - u * 0.04f, y - u * 0.8f, x + u * 0.04f, y, p);
+				}
+			}
+			// the blob
+			float s = 1f, py = gnd, px = cx + (laneX - 1f) * laneW, u = laneW;
+			float r = u * 0.28f * (slide > 0f ? 0.8f : 1f);
+			float cyb = py - jy * u * 0.7f - (slide > 0f ? r * 0.8f : r * 1.1f);
+			p.setColor(0x44000000);
+			cv.drawOval(new RectF(px - r, py - r * 0.25f, px + r, py + r * 0.25f), p);
+			p.setColor(LAV);
+			cv.drawOval(new RectF(px - r, cyb - r * (slide > 0f ? 0.6f : 1f), px + r, cyb + r * (slide > 0f ? 0.6f : 1f)), p);
+			p.setColor(0xFF2B1A55);
+			cv.drawCircle(px - r * 0.35f, cyb - r * 0.1f, r * 0.13f, p);
+			cv.drawCircle(px + r * 0.35f, cyb - r * 0.1f, r * 0.13f, p);
+			cv.restore();
+			scan(cv);
+			topBar(cv, "Stream Run   " + (int) dist + " m   ♥ " + hearts_n);
+			if (over) overlay(cv, record ? "NEW BEST!" : "TRIPPED!", score + " m   best " + Progress.best(getContext(), id));
 		}
 	}
 }

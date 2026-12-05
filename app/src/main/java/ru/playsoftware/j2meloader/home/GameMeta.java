@@ -135,6 +135,51 @@ public final class GameMeta {
 		}
 	}
 
+	private static java.lang.ref.SoftReference<java.util.Map<String, JSONObject>> titleIdx;
+
+	private static final java.util.regex.Pattern P_PAREN = java.util.regex.Pattern.compile("\\(.*?\\)|\\[.*?\\]"),
+			P_SIZE = java.util.regex.Pattern.compile("\\b\\d{2,4}x\\d{2,4}\\b"),
+			P_NON = java.util.regex.Pattern.compile("[^a-z0-9]+"),
+			P_ART = java.util.regex.Pattern.compile("^(the|a) ");
+
+	private static String norm(String t) {
+		String x = t.toLowerCase(java.util.Locale.ROOT);
+		x = P_PAREN.matcher(x).replaceAll(" ");
+		x = P_SIZE.matcher(x).replaceAll(" ");
+		x = P_NON.matcher(x).replaceAll(" ").trim();
+		return P_ART.matcher(x).replaceFirst("");
+	}
+
+	/** Title lookup that ignores case, punctuation, sizes like (240x320) and a leading "the"; falls back to a prefix match. */
+	private static synchronized JSONObject byTitle(JSONObject h, String title) {
+		java.util.Map<String, JSONObject> idx = titleIdx == null ? null : titleIdx.get();
+		if (idx == null) {
+			idx = new java.util.HashMap<>();
+			java.util.Iterator<String> it = h.keys();
+			while (it.hasNext()) {
+				JSONObject x = h.optJSONObject(it.next());
+				if (x == null) continue;
+				String n = norm(x.optString("t"));
+				if (n.isEmpty()) continue;
+				JSONObject old = idx.get(n);
+				// prefer an entry that has a cover
+				if (old == null || (old.optString("c").isEmpty() && !x.optString("c").isEmpty())) idx.put(n, x);
+			}
+			titleIdx = new java.lang.ref.SoftReference<>(idx);
+		}
+		String q = norm(title);
+		if (q.isEmpty()) return null;
+		JSONObject hit = idx.get(q);
+		if (hit != null) return hit;
+		if (q.length() < 5) return null;
+		String best = null;
+		for (String k : idx.keySet()) {
+			if ((k.startsWith(q + " ") || q.startsWith(k + " ")) && Math.min(k.length(), q.length()) >= 5
+					&& (best == null || Math.abs(k.length() - q.length()) < Math.abs(best.length() - q.length()))) best = k;
+		}
+		return best == null ? null : idx.get(best);
+	}
+
 	/** Offline lookup by jar hash, then by exact title. Returns true when something was stored. */
 	public static boolean applyLocal(Context ctx, String game, String title) {
 		Context c = ctx.getApplicationContext();
@@ -143,24 +188,18 @@ public final class GameMeta {
 		JSONObject e = null;
 		String hash = readHash(game);
 		if (hash != null) e = h.optJSONObject(hash);
-		if (e == null && title != null && !title.isEmpty()) {
-			java.util.Iterator<String> it = h.keys();
-			while (it.hasNext()) {
-				JSONObject x = h.optJSONObject(it.next());
-				if (x != null && title.equalsIgnoreCase(x.optString("t"))) {
-					e = x;
-					break;
-				}
-			}
-		}
+		if (e == null && title != null && !title.isEmpty()) e = byTitle(h, title);
 		if (e == null || e.optString("t").isEmpty()) return false;
 		try {
 			JSONObject out = new JSONObject();
 			out.put("title", e.optString("t"));
 			out.put("year", e.optString("y"));
-			out.put("genres", e.optString("p"));
+			out.put("genres", "");
+			String pub = e.optString("p");
+			out.put("publisher", pub);
+			out.put("description", pub.isEmpty() ? "" : "Publisher: " + pub);
 			String r = e.optString("r");
-			out.put("description", r.isEmpty() ? "" : "Screen " + r);
+			if (!r.isEmpty()) out.put("description", out.optString("description") + (out.optString("description").isEmpty() ? "" : "\n") + "Screen " + r);
 			out.put("local", true);
 			out.put("res", r);
 			out.put("cp", e.optString("c"));
@@ -211,6 +250,7 @@ public final class GameMeta {
 			if (valid && tmp.renameTo(new File(c.getFilesDir(), "metadata.json.gz"))) {
 				sp.edit().putString("meta_db_ver", v).apply();
 				dbRef = null;
+				titleIdx = null;
 			} else {
 				//noinspection ResultOfMethodCallIgnored
 				tmp.delete();

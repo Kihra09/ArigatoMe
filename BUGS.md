@@ -88,3 +88,13 @@ Fixed
 - Load state is faster: restore starts 0.7 s after the game shows its screen instead of 3 s.
 Open
 - Load state still restarts the game first, so it cannot be instant.
+
+## update152 (v2.0.7) - batch A
+Fixed
+- Game info: titles now match ignoring case, punctuation, sizes like (240x320) and a leading "the", with a prefix fallback; the database's publisher field is no longer shown as "genres".
+- Themes: every theme row has a small preview icon; tapping a theme opens a full preview (title bar, list, selected row, soft keys) with Apply / Back. Nothing is applied until you press Apply.
+- Review fixes: preview overlay swallows stray taps and keypad input, thumbnail loading no longer races or duplicates, theme unpacking is thread-safe, faster title index.
+New
+- Arcade: Beat Stream (endless rhythm, 2 lanes, speeds up) and Stream Run (endless 3-lane runner with jump/slide). Two new badges.
+Open
+- Game info covers/screenshots still download from kihra09.github.io/j2me-metadata-db (could not be reached from the build server).

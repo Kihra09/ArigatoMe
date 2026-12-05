@@ -568,7 +568,7 @@ final class GameApps {
 				col.addView(head("About"));
 				LinearLayout mr = wrapRow();
 				String info = (meta.optString("year").isEmpty() ? "" : meta.optString("year") + "  ")
-						+ meta.optString("genres") + "\n" + meta.optString("description");
+						+ meta.optString("genres") + (meta.optString("genres").isEmpty() ? "" : "\n") + meta.optString("description");
 				mr.addView(tv(info.trim(), 0.75f, false), new LinearLayout.LayoutParams(0, -2, 1f));
 				col.addView(mr, new LinearLayout.LayoutParams(-1, -2));
 			}

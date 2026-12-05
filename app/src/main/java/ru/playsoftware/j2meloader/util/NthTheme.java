@@ -80,7 +80,7 @@ public final class NthTheme {
 	}
 
 	/** Unpacks a built-in theme the first time it is needed, then loads it. */
-	public static Theme prepare(Context c, String id) {
+	public static synchronized Theme prepare(Context c, String id) {
 		try {
 			File dir = new File(root(c), id);
 			if (!dir.isDirectory() || dir.list() == null || dir.list().length == 0) {
