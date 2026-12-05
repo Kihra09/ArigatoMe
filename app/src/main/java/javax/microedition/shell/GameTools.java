@@ -14,9 +14,13 @@ final class GameTools {
 	}
 
 	/** Game tools: four groups, each opening its own short list (A-Z order is optional). */
-	void show() {
-		final String[] groups = {act.getString(R.string.tools_group_display),
+	private String[] groupNames() {
+		return new String[]{act.getString(R.string.tools_group_display),
 				act.getString(R.string.tools_group_speed), "Layout & phones", "Saves & sound", "Capture"};
+	}
+
+	void show() {
+		final String[] groups = groupNames();
 		final android.content.SharedPreferences pp = PadPrefs.get(act);
 		final boolean az = pp.getBoolean("tools_sort_az", false);
 		final String[] all = new String[groups.length + 1];
@@ -39,6 +43,49 @@ final class GameTools {
 			act.gameBarPanel.setVisibility(android.view.View.VISIBLE);
 			act.gameMenuButton.setVisibility(android.view.View.GONE);
 		};
+	}
+
+	private void restartGame() {
+		act.screenConfirm("Restart game", "Close this game and start it again?", () -> {
+			final android.content.Context app = act.getApplicationContext();
+			final String p = act.appPath, n = act.gameKey;
+			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+					() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
+			MidletThread.destroyApp();
+		});
+	}
+
+	/** PPSSPP-style pause menu: Back or the menu key opens it, Back again resumes. */
+	void showPause() {
+		final String[] items = {"Resume", "Save state", "Load state", "Game tools", "Screenshot", "Restart game", "Exit game"};
+		act.screenMenu.setIcons(new int[]{R.drawable.ic_close_bar, R.drawable.ic_app_music, R.drawable.ic_rotate_bar,
+				R.drawable.ic_tools_bar, R.drawable.ic_camera_bar, R.drawable.ic_rotate_bar, R.drawable.ic_close_bar});
+		javax.microedition.lcdui.StateHook.pause();
+		act.screenMenu.onHidePause = javax.microedition.lcdui.StateHook::resume;
+		act.screenMenu("Paused", items, 0, which -> {
+			switch (which) {
+				case 0:
+					break;
+				case 1:
+					act.pickStateSlot(true);
+					break;
+				case 2:
+					act.pickStateSlot(false);
+					break;
+				case 3:
+					show();
+					break;
+				case 4:
+					if (act.current instanceof Canvas) act.takeScreenshot();
+					break;
+				case 5:
+					restartGame();
+					break;
+				default:
+					act.showExitConfirmation();
+			}
+		});
+		act.screenMenu.backAction = null;
 	}
 
 	/** Lists the saved copies of this game's save data; picking one replaces the current saves and restarts the game. */
@@ -138,14 +185,7 @@ final class GameTools {
 					if (act.current instanceof Canvas) act.takeScreenshot();
 				});
 				addTool(names, icons, acts, act.getString(R.string.x_record), R.drawable.ic_cam_record_video, act::toggleRecording);
-				addTool(names, icons, acts, "Restart game", R.drawable.ic_rotate_bar, () -> act.screenConfirm("Restart game",
-						"Close this game and start it again?", () -> {
-							final android.content.Context app = act.getApplicationContext();
-							final String p = act.appPath, n = act.gameKey;
-							new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-									() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
-							MidletThread.destroyApp();
-						}));
+				addTool(names, icons, acts, "Restart game", R.drawable.ic_rotate_bar, this::restartGame);
 				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
 					act.toggleTilt();
 					showToolGroup(group, title, az);
@@ -175,8 +215,10 @@ final class GameTools {
 		for (int i = 0; i < ic.length; i++) ic[i] = icons.get(i);
 		act.screenMenu.setIcons(ic);
 		act.screenMenu(title, names.toArray(new String[0]), 0, which -> acts.get(which).run());
-		// Back from a tool group returns to the Game tools list
+		// Back from a tool group returns to the Game tools list; Left/Right or the arrows switch tabs
 		act.screenMenu.backAction = this::show;
+		final int n = groupNames().length;
+		act.screenMenu.tabAction = d -> showToolGroup((group + d + n) % n, groupNames()[(group + d + n) % n], az);
 	}
 
 	private static void addTool(java.util.List<String> names, java.util.List<Integer> icons,

@@ -78,6 +78,12 @@ public class ScreenMenuView extends View {
 	/** Extra hide listener (set by the game screen to restore its edit bar). */
 	public Runnable onHideAside;
 
+	/** Runs once when this menu closes (the game pause menu resumes the game here). */
+	public Runnable onHidePause;
+
+	/** When set, Left/Right keys or a tap on the title ends switch tabs (-1 or +1). */
+	public IntConsumer tabAction;
+
 	public void setOnHide(Runnable r) {
 		onHide = r;
 	}
@@ -88,6 +94,7 @@ public class ScreenMenuView extends View {
 
 	public void showList(String t, String[] list, int selected, IntConsumer pick) {
 		backAction = null;
+		tabAction = null;
 		title = t;
 		items = list;
 		icons = pendingIcons;
@@ -116,6 +123,7 @@ public class ScreenMenuView extends View {
 	}
 
 	public void showConfirm(String t, String msg, Runnable yes) {
+		tabAction = null;
 		icons = null;
 		title = t;
 		items = null;
@@ -165,8 +173,14 @@ public class ScreenMenuView extends View {
 
 	public void hide() {
 		backAction = null;
+		tabAction = null;
 		if (!isShowing()) return;
 		setVisibility(GONE);
+		if (onHidePause != null) {
+			Runnable r = onHidePause;
+			onHidePause = null;
+			r.run();
+		}
 		if (onHide != null) onHide.run();
 		if (onHideAside != null) onHideAside.run();
 	}
@@ -249,6 +263,13 @@ public class ScreenMenuView extends View {
 			case PhoneKeypadView.DOWN:
 				if (items != null && sel < items.length - 1) sel++;
 				break;
+			case PhoneKeypadView.LEFT:
+			case PhoneKeypadView.RIGHT:
+				if (tabAction != null) {
+					if (action == PhoneKeypadView.ACTION_DOWN) tabAction.accept(key == PhoneKeypadView.LEFT ? -1 : 1);
+					return true;
+				}
+				break;
 			case PhoneKeypadView.SOFT_LEFT:
 				if (action != PhoneKeypadView.ACTION_REPEAT) leftSoft();
 				return true;
@@ -295,6 +316,11 @@ public class ScreenMenuView extends View {
 		paint.setTextAlign(Paint.Align.LEFT);
 		ru.playsoftware.j2meloader.util.Fonts.text(c, title, rh * 0.3f, th * 0.68f, paint);
 		ru.playsoftware.j2meloader.util.Fonts.plain(paint, getContext(), false);
+		if (tabAction != null) {
+			paint.setTextAlign(Paint.Align.RIGHT);
+			ru.playsoftware.j2meloader.util.Fonts.text(c, "\u2039   \u203A", w - rh * 0.3f, th * 0.68f, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
+		}
 		if (items != null) {
 			int vr = visibleRows();
 			for (int r = 0; r < vr; r++) {
@@ -389,6 +415,10 @@ public class ScreenMenuView extends View {
 		if (drawBar && y > getHeight() - barH()) {
 			if (x < getWidth() / 2f) leftSoft();
 			else if (!rightLabel.isEmpty()) hide();
+			return true;
+		}
+		if (tabAction != null && y < titleH() && x > getWidth() * 0.6f) {
+			tabAction.accept(x < getWidth() * 0.8f ? -1 : 1);
 			return true;
 		}
 		if (items != null && y > titleH()) {
