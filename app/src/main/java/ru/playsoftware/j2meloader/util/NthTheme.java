@@ -123,7 +123,7 @@ public final class NthTheme {
 		return true;
 	}
 
-	private static final String BASE = "https://raw.githubusercontent.com/Kihra09/ArigatoMe/main/themes/";
+	private static final String BASE = "https://raw.githubusercontent.com/Kihra09/ArigatoMeOld/main/themes/";
 
 	private static byte[] fetch(String url) throws Exception {
 		java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();

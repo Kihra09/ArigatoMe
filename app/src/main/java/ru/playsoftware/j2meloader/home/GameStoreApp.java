@@ -15,7 +15,7 @@ import ru.playsoftware.j2meloader.util.PhoneStore;
 
 /** Game store: a list of free-to-share games kept in the project's GitHub repo, or any direct .jar link. */
 final class GameStoreApp extends MoreApps.ListApp {
-	private static final String BASE = "https://raw.githubusercontent.com/Kihra09/ArigatoMe/main/store/";
+	private static final String BASE = "https://raw.githubusercontent.com/Kihra09/ArigatoMeOld/main/store/";
 	private final Handler ui = new Handler(Looper.getMainLooper());
 	/** file, title, category, author, licence, size in KB */
 	private final List<String[]> items = new ArrayList<>();
