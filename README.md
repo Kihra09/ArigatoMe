@@ -1,55 +1,94 @@
-# ArigatoMe
+<div align="center">
 
-**ArigatoMe** is a J2ME (Java ME) emulator for Android that turns your phone into a classic feature phone. It runs `.jar` / `.jad` games and apps, and wraps them in a complete phone-style interface: home screen, menus, keypad, themes and built-in apps.
+# Kihra Maker
 
-> ArigatoMe is based on **[J2ME-Loader](https://github.com/nikita36078/J2ME-Loader)** by Nikita Shakarun (itself a fork of [J2meLoader](https://github.com/NaikSoftware/J2meLoader)), and builds on the work of [woesss](https://github.com/woesss) ([JL-Mod](https://github.com/woesss/JL-Mod)) for Mascot Capsule 3D, soundbanks and many other improvements. All credit for the emulator core goes to them. It is licensed under the Apache License 2.0, like the original.
+**One Android app for every RPG Maker game: XP, VX, VX Ace, MV, MZ, 2000 and 2003.**
 
-System requirements: Android 5.0+
+Play from a library, with the same controls, layout, menu and game assistant on every engine.
+
+[![Build APK](https://github.com/Kihra09/KihraMaker/actions/workflows/android.yml/badge.svg)](https://github.com/Kihra09/KihraMaker/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/Kihra09/KihraMaker?label=download)](https://github.com/Kihra09/KihraMaker/releases/latest)
+![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
+![arm64](https://img.shields.io/badge/ABI-arm64--v8a-blue)
+![License](https://img.shields.io/badge/license-GPL-orange)
+
+</div>
+
+## Download
+
+Get the newest APK from **[Releases](https://github.com/Kihra09/KihraMaker/releases/latest)** and install it.
+Every release is signed with the same key, so a new APK installs over the old one and keeps your library, saves and settings.
+
+## Supported engines
+
+| RPG Maker | Engine inside the app | Notes |
+|---|---|---|
+| XP, VX, VX Ace | [mkxp-z](https://github.com/mkxp-z/mkxp-z) (SDL2) via the Android port by [thehatkid](https://github.com/thehatkid/mkxp-z-android) | RTP support, Windows DLL calls skipped, cheats, quick save/load |
+| MV, MZ | WebView, game served from a private per-game address | NW.js/Node stand-in for plugins, text patch layer for broken scripts |
+| 2000, 2003 | [EasyRPG Player](https://easyrpg.org) (SDL3), built in | Needs the engine libraries release, see *Building* |
 
 ## Features
 
-### Phone experience
-- Full virtual phone: home screen with clock, favourites and movable widgets, a 15-item main menu you can sort and rearrange, soft keys and a keypad.
-- Choose the phone chassis/skin and brand (Nokia, Sony Ericsson, Samsung), light or dark look, wallpapers and a custom wallpaper.
-- Keypad styles: classic T9 keypad or gamepad (analog stick and face buttons), a full-width landscape gamepad overlay, adjustable keypad size, opacity, left/right-handed layout and a layout editor with saved layouts per game.
-- Slide the keypad away for full-screen play and slide it back with a tap or swipe.
+**Library**
+- Add a game folder or a `.zip` (played straight from the zip when possible). Tap to play, long-press for the game page.
+- Game page: swipe the icon strip to switch games; cover, description and a screenshot gallery for each game.
+- List, grid and card views, themes, wallpaper, search, tags, status (playing / finished / backlog / dropped), favourites.
+- Add a game to the home screen as a shortcut that starts it directly.
 
-### Themes (standalone Themes app)
-- Built-in **Nokia Series 40 `.nth` themes** that restyle the whole phone: wallpaper, menus, lists, highlights, soft keys, menu icons and the startup sound. They also apply to the in-game menus.
-- One **Themes** app on the main menu: apply, delete (Options), **download more** from the theme library in this repo, or **import** `.nth` files / `.zip` packs. Importing the same file again replaces it, no duplicates.
+**Playing**
+- Landscape on every game screen. One on-screen controls layout for all engines, with a layout editor
+  (move, resize, reshape, re-key, D-pad or joystick), physical controller support and remapping, swipe and tap gestures.
+- Menu button: screenshot, fast forward (also an on-screen button), cheats, quick save/load, keyboard, touch as mouse, layout, exit.
+- Achievements pop up top-left, in the app and inside games.
 
-### Games and apps
-- Install `.jar` / `.jad` files, or install many `.jar` files at once from a `.zip` in the Files app.
-- Game list as **list, grid or card view**. List and grid show the game's own icon; **card view** shows the cover art, screenshots, total playtime, and lets you flip games with left/right and press OK to play.
-- **Game assistant** (swipe right-to-left or tap the gamepad icon): playtime, streaks, achievements, arcade and game info. Screenshot album built in.
-- Offline game database (covers, screenshots, year, genre, description) matched by file hash or title, synced from a metadata repo.
-- Import games, music and themes from `.zip`: only files that belong in that place are accepted.
-- Play statistics, back up / restore / share saves.
-- Per-game settings for scaling, rotation, frame limit, battery saver and speed (slow-down and fast-forward).
-- In-game 3-bar menu: screenshot, keypad type, screen layout, rotation and Game tools. Screen recording is built in.
-- **HD resolution** (2x / 3x internal resolution) for 2D and Micro3D games, plus sprite upscaling filters.
-- Mascot Capsule 3D, M3G, Nokia and many vendor APIs, Bluetooth stubs, multi-MIDlet suites.
-- Runs everything in a single process; closing a game only closes that game, and crashes are contained.
+**One app, separate engines**
+- One set of settings for every engine (controls, display, gestures, wallpaper, layout). Options that only make sense for one
+  engine stay per engine: XP/VX/VX Ace resolution, safe mode, path cache, font, custom Ruby; MV/MZ patches; EasyRPG's own menu.
+- FPS cap, frame skip and smoothing always stay per game, so a shared setting can never slow another engine.
 
-### Built-in apps
-Camera (photo, burst, timer, effects, video), gallery with pinch-zoom, music player, files, calculator, alarm, stopwatch and timer, voice recorder, contacts and SMS, memo and calendar.
+**Robust by design**
+- File names with different capitals (`Iconset` vs `IconSet.png`) are found automatically; missing pictures become blank and
+  missing sounds silent, and are written to the game log instead of crashing.
+- Games that never draw a frame fall back to safe mode; every game gets a log with a game profile (engine, RTP, plugins, DLLs).
+- Saves are backed up automatically (last 5), with export/import, for all engines.
 
-## Building
-The project builds with Gradle (`./gradlew assembleOpenRelease`) and through the included GitHub Actions workflow.
+**Game assistant** (swipe right in the library)
+- Play-time charts, daily and weekly goals, streaks with forgiven days, achievements, per-game stats, share as a picture.
 
-## Compatibility and tips
- - Enabling filtering in some cases can greatly reduce performance. Disable this option if a game is too slow.
- - Image flickering can be fixed by enabling the "Immediate processing mode" option.
- - HD resolution is not supported for M3G / Nokia 3D / OpenGL games; leave it Off for those.
- - Lists of tested games are kept by the original project: [touchscreen](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Touchscreen)), [non-touchscreen](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Non-Touchscreen)), [games with bugs](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Java-Games-with-Bugs).
+## Building (no PC needed)
 
-## Screenshots
-Screenshots of the emulator live in [`screenshots/`](screenshots). Replace them with your own captures any time (same file names).
+1. Push to GitHub. **Actions > Build APK** builds and signs the app (first build 20-40 min, later ones use a cache).
+2. A commit titled `update N` also publishes a **GitHub release** "Update N" with the APK attached.
+3. For 2000/2003: run **Actions > Build EasyRPG engine** once (40-70 min). It publishes the `easyrpg-libs` release and then rebuilds the app with EasyRPG inside.
+   Without it the app still builds, but 2000/2003 games can't start.
+4. `quick-check.yml` compiles the code and runs unit tests (about 5 min) on every push.
 
-<img src="/screenshots/screen.jpg" width="288" height="512"> <img src="/screenshots/screen2.jpg" width="288" height="512">
-<img src="/screenshots/screen3.jpg" width="288" height="512"> <img src="/screenshots/screen4.jpg" width="288" height="512">
+## Project layout
 
-## License
-> Based on J2ME-Loader. Copyright 2017-2026 Nikita Shakarun and contributors.
-> Licensed under the [Apache License, Version 2.0.](http://www.apache.org/licenses/LICENSE-2.0)  
-> (See the [LICENSE](LICENSE) file for the whole license text.)
+| Path | What |
+|---|---|
+| `app/src/main/java/com/kihra/maker` | Launcher UI and data (Kotlin) |
+| `app/src/main/java/com/kihra/maker/engine` | Game hosts: mkxp-z, WebView (MV/MZ), shared controls, menu |
+| `app/src/easy/java` | EasyRPG host (only compiled when the engine libraries are present) |
+| `app/src/main/java/kihra/sdl2` | SDL2 Java layer, renamed so it can live next to SDL3 |
+| `scripts/build-engine.sh` | Builds the native mkxp-z engine |
+| `docs/TEST-GAMES.md` | Checklist to run after every engine change |
+| `docs/CHANGELOG.md` | Notes for every update |
+
+## Data
+
+Everything is stored under `Android/data/kihra.kihramaker.app/files/` (library, backups, screenshots, play time, logs).
+Games added as a folder keep their saves in that folder; EasyRPG games use `kihra_saves/`.
+
+## Notes
+
+- arm64-v8a only (almost every phone since 2017).
+- Folders and zips on shared storage need "All files access"; without it, zips are unpacked instead.
+- MV/MZ patch files: `assets/web_patches.json` (built in) and `kihra_patches.json` inside a game folder,
+  entries `{"id":"x","files":["rpg_core.js"],"find":"old","replace":"new"}`.
+
+## Credits and license
+
+mkxp-z and its Android port (GPL v2 or later), EasyRPG Player and liblcf (GPL v3 or later), SDL. Fonts: Fira Sans and M PLUS 1 Code (SIL OFL).
+KihraMaker is free software under the GPL, see `COPYING`. RPG Maker is a trademark of its owners; this project is not affiliated with them.
+Bring your own games; none are included.
