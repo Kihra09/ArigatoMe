@@ -40,3 +40,6 @@ Updated every run. Status: FIXED / OPEN. Newest first.
 - OPEN   Save states are a best-effort heap snapshot: thread stacks, timers and audio are not saved; games that use their own threads for logic may restore wrongly (key replay fallback).
 - OPEN   Box keys overlap slightly on screens narrower than 2:1 (move/resize in the editor).
 - OPEN   Not yet built or run on a device: please send the build-log artifact if the build fails.
+
+## update144
+- FIXED  Load state only showed "Loading state..." and never loaded: the game was restarted with a delayed Config.startApp that raced the old game's cleanup. Now uses MidletThread.startAfterDestroy (old game cleaned up first, then restarted), like the working JavaEmu build; data restore + heap restore run on the fresh game.

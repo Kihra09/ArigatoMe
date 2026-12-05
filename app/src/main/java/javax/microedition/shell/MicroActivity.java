@@ -1331,10 +1331,10 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		// restart the game with the saved data, then put the saved objects back
 		PadPrefs.get(this).edit().putInt("pending_state_" + gameKey, slot + 1).apply();
 		gameToast("Loading state\u2026");
-		final android.content.Context app = getApplicationContext();
-		final String p = appPath, n = gameKey;
-		new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-				() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 500);
+		// same restart the MIDlet "platformRequest" uses: the old game is cleaned up first, then started again;
+		// applyPendingState() puts the saved data back and StateHook restores the snapshot once the game shows a screen
+		MidletThread.startAfterDestroy = new String[]{appName, appPath, null};
+		hideSoftInput();
 		MidletThread.destroyApp();
 	}
 
