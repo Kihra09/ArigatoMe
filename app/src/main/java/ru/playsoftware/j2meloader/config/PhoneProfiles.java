@@ -82,28 +82,43 @@ public final class PhoneProfiles {
 		return dst;
 	}
 
-	public static final String[] SIZES = {"", "128x160", "160x128", "176x208", "208x176", "176x220", "220x176", "240x320",
-			"320x240", "240x400", "400x240", "320x480", "480x320", "360x640", "640x360"};
-
-	/** Per-game screen resolution picker (the only per-game setting). */
+	/** Per-game screen resolution picker, with a switch for the sizes that can run sideways. */
 	public static void showResolutionDialog(Context context, String gameKey) {
-		String[] labels = new String[SIZES.length];
-		labels[0] = context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_default);
-		for (int i = 1; i < SIZES.length; i++) {
-			labels[i] = SIZES[i].replace("x", " x ");
+		SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+		String cur = sp.getString(PREF_RES_PREFIX + gameKey, null);
+		int cw = 0, ch = 0;
+		try {
+			String[] wh = (cur != null ? cur : "").split("x");
+			cw = Integer.parseInt(wh[0]);
+			ch = Integer.parseInt(wh[1]);
+		} catch (Exception e) {
+			ProfileModel m = loadModel(active(context));
+			cw = m.screenWidth;
+			ch = m.screenHeight;
 		}
+		final boolean canFlip = ScreenSizes.switchable(cw, ch);
+		final int fw = cw, fh = ch;
+		java.util.List<String> labels = new java.util.ArrayList<>();
+		labels.add(context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_default));
+		if (canFlip) labels.add("\u21C4  Switch to " + fh + " x " + fw + (fh > fw ? " (landscape)" : " (portrait)"));
+		for (String s : ScreenSizes.labels()) labels.add(s);
+		final int off = canFlip ? 2 : 1;
 		java.util.function.IntConsumer pick = which -> {
 			if (which == 0) {
 				clearGameResolution(context, gameKey);
+			} else if (canFlip && which == 1) {
+				setGameResolution(context, gameKey, fh, fw);
 			} else {
-				String[] wh = SIZES[which].split("x");
+				String v = ScreenSizes.choose(ScreenSizes.BASE[which - off], fw > fh);
+				String[] wh = v.split("x");
 				setGameResolution(context, gameKey, Integer.parseInt(wh[0]), Integer.parseInt(wh[1]));
 			}
 			ru.playsoftware.j2meloader.util.ScreenToast.show(context, ru.playsoftware.j2meloader.R.string.phone_resolution_saved);
 		};
 		if (context instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
 			((ru.playsoftware.j2meloader.home.ScreenHost) context).screenMenu(
-					context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_title), labels, 0, pick);
+					context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_title),
+					labels.toArray(new String[0]), 0, pick);
 		}
 	}
 

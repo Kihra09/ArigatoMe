@@ -368,36 +368,24 @@
     <string name="phone_resolution_default">Use phone default</string>
     <string name="phone_resolution_saved">Saved. Restart the game to apply</string>
     <string-array name="phone_screen_size_entries" translatable="false">
+        <item>128 x 128</item>
         <item>128 x 160</item>
-        <item>160 x 128</item>
         <item>176 x 208</item>
-        <item>208 x 176</item>
         <item>176 x 220</item>
-        <item>220 x 176</item>
-        <item>240 x 320</item>
-        <item>320 x 240</item>
+        <item>240 x 320  ⇄ 320 x 240</item>
         <item>240 x 400</item>
-        <item>400 x 240</item>
-        <item>320 x 480</item>
-        <item>480 x 320</item>
-        <item>360 x 640</item>
-        <item>640 x 360</item>
+        <item>360 x 640  ⇄ 640 x 360</item>
+        <item>480 x 800  ⇄ 800 x 480</item>
     </string-array>
     <string-array name="phone_screen_size_values" translatable="false">
+        <item>128x128</item>
         <item>128x160</item>
-        <item>160x128</item>
         <item>176x208</item>
-        <item>208x176</item>
         <item>176x220</item>
-        <item>220x176</item>
         <item>240x320</item>
-        <item>320x240</item>
         <item>240x400</item>
-        <item>400x240</item>
-        <item>320x480</item>
-        <item>480x320</item>
         <item>360x640</item>
-        <item>640x360</item>
+        <item>480x800</item>
     </string-array>
     <string-array name="phone_scale_entries">
         <item>Original size</item>

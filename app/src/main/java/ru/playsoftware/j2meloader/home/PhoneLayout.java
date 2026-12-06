@@ -367,10 +367,13 @@ public class PhoneLayout {
 			LinearLayout.LayoutParams lpb2 = new LinearLayout.LayoutParams(wb, ViewGroup.LayoutParams.MATCH_PARENT);
 			LinearLayout.LayoutParams lps = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
 			if (hidden) {
-				// fullscreen: only the D-pad, soft keys and call/end keys stay
+				// fullscreen: only the D-pad, soft keys and call/end keys stay; an empty strip of the same width on the
+				// other side keeps the phone screen centred
 				if (!right) body.addView(imgCtl, lpb);
+				else body.addView(new View(context), new LinearLayout.LayoutParams(wb, ViewGroup.LayoutParams.MATCH_PARENT));
 				body.addView(screen, lps);
 				if (right) body.addView(imgCtl, lpb);
+				else body.addView(new View(context), new LinearLayout.LayoutParams(wb, ViewGroup.LayoutParams.MATCH_PARENT));
 			} else {
 				ImageKeypadView first = right ? imgNum : imgCtl;
 				ImageKeypadView last = right ? imgCtl : imgNum;
@@ -423,9 +426,12 @@ public class PhoneLayout {
 				lpd.gravity = Gravity.CENTER_VERTICAL;
 				LinearLayout.LayoutParams lps = new LinearLayout.LayoutParams(
 						0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+				// the empty strip on the other side keeps the phone screen centred
 				if (!right) body.addView(dpad, lpd);
+				else body.addView(new View(context), new LinearLayout.LayoutParams(wd0, ViewGroup.LayoutParams.MATCH_PARENT));
 				body.addView(screen, lps);
 				if (right) body.addView(dpad, lpd);
+				else body.addView(new View(context), new LinearLayout.LayoutParams(wd0, ViewGroup.LayoutParams.MATCH_PARENT));
 			}
 			return;
 		}

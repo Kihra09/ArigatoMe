@@ -149,6 +149,7 @@ final class ArcadeApp extends MiniApps.App {
 		box.addView(pill("✨ Pop 2048   best " + Progress.best(c, "t2048"), () -> start(new PopView(c))));
 		box.addView(pill("🎵 Beat Stream   best " + Progress.best(c, "beat"), () -> start(new BeatView(c))));
 		box.addView(pill("🏃 Stream Run   best " + Progress.best(c, "strun") + " m", () -> start(new StreamRunView(c))));
+		box.addView(pill("🏎 Neon Racer   best " + Progress.best(c, "racer") + " pts", () -> start(new RacerView(c))));
 		box.addView(pill("🏅 Badges", this::badges));
 		TextView tip = label("Swipe or use the keys: 2 up, 8 down, 4 left, 6 right, 5 jump or OK. Beat Stream: tap the top or bottom half, or press 2 / 8.", 0.65f, DIM, false);
 		tip.setPadding(0, Fonts.f(10), 0, 0);
@@ -1290,6 +1291,297 @@ final class ArcadeApp extends MiniApps.App {
 			scan(cv);
 			topBar(cv, "Stream Run   " + (int) dist + " m   ♥ " + hearts_n);
 			if (over) overlay(cv, record ? "NEW BEST!" : "TRIPPED!", score + " m   best " + Progress.best(getContext(), id));
+		}
+	}
+
+	/** Low-poly 3D endless racer: real perspective projection of flat-shaded polygons. */
+	static final class RacerView extends GameView {
+		private static final float LANE = 3.2f, CAM_BACK = 8f, CAM_H = 3.4f, DRAW = 130f;
+		// traffic: {x, z (world), speed, colour idx, passed flag}; tips: {x, z}
+		private final List<float[]> cars = new ArrayList<>(), tips = new ArrayList<>();
+		private static final int[] PAINT = {0xFFFF5FB0, 0xFF5FE6F0, 0xFFFFD84A, 0xFFB69CFF, 0xFF7CE38B};
+		private int lane = 1, score, combo;
+		private float px = LANE, dist, speed, nextCar, nextTip, nitro, boost, shake, bonus;
+		private boolean record;
+		private final android.graphics.Path path = new android.graphics.Path();
+		private float cxs, hy, foc;
+
+		RacerView(Context c) {
+			super(c, "racer", "Neon Racer");
+		}
+
+		@Override
+		void reset() {
+			cars.clear();
+			tips.clear();
+			lane = 1;
+			px = LANE;
+			dist = 0f;
+			speed = 32f;
+			nextCar = 0.5f;
+			nextTip = 1f;
+			nitro = 0.3f;
+			boost = 0f;
+			shake = 0f;
+			bonus = 0f;
+			score = 0;
+			combo = 0;
+			over = false;
+			record = false;
+		}
+
+		private float curve() {
+			return 2.2f * (float) Math.sin(dist * 0.0035f);
+		}
+
+		private float off(float z) {
+			return curve() * z * z * 0.0007f;
+		}
+
+		@Override
+		void step(float dt) {
+			boolean boosting = boost > 0f && nitro > 0f;
+			if (boosting) {
+				nitro = Math.max(0f, nitro - dt * 0.35f);
+				boost -= dt;
+			}
+			float target = Math.min(90f, 32f + dist / 40f) * (boosting ? 1.55f : 1f);
+			speed += (target - speed) * Math.min(1f, dt * 2f);
+			dist += speed * dt;
+			px += (lane * LANE - px) * Math.min(1f, dt * 10f);
+			shake = Math.max(0f, shake - dt * 3f);
+			bonus = Math.max(0f, bonus - dt);
+			nextCar -= dt;
+			nextTip -= dt;
+			if (nextCar <= 0f) {
+				cars.add(new float[]{rnd.nextInt(3) * LANE, dist + DRAW, 14f + rnd.nextFloat() * 10f, rnd.nextInt(PAINT.length), 0f});
+				if (rnd.nextFloat() < 0.4f) cars.add(new float[]{rnd.nextInt(3) * LANE, dist + DRAW + 6f, 14f + rnd.nextFloat() * 10f, rnd.nextInt(PAINT.length), 0f});
+				nextCar = Math.max(0.35f, (1.1f - speed / 120f) * (0.6f + rnd.nextFloat() * 0.8f));
+			}
+			if (nextTip <= 0f) {
+				tips.add(new float[]{rnd.nextInt(3) * LANE, dist + DRAW});
+				nextTip = 1f + rnd.nextFloat() * 1.5f;
+			}
+			for (int i = cars.size() - 1; i >= 0; i--) {
+				float[] c = cars.get(i);
+				c[1] += c[2] * dt;
+				float dz = c[1] - dist;
+				if (dz < -CAM_BACK) {
+					cars.remove(i);
+					continue;
+				}
+				float dx = Math.abs(c[0] - px);
+				if (Math.abs(dz) < 4.2f && dx < 2.0f) {
+					shake = 1f;
+					score = (int) (dist / 6f) + combo;
+					record = Progress.score(getContext(), id, score);
+					finish(score);
+					return;
+				}
+				if (c[4] == 0f && dz < 0f) {
+					c[4] = 1f;
+					if (dx < LANE * 1.1f) {
+						combo += 5;
+						bonus = 0.8f;
+						nitro = Math.min(1f, nitro + 0.08f);
+					}
+				}
+			}
+			for (int i = tips.size() - 1; i >= 0; i--) {
+				float[] k = tips.get(i);
+				float dz = k[1] - dist;
+				if (dz < -CAM_BACK) tips.remove(i);
+				else if (Math.abs(dz) < 3.5f && Math.abs(k[0] - px) < 2f) {
+					tips.remove(i);
+					nitro = Math.min(1f, nitro + 0.25f);
+					combo += 3;
+				}
+			}
+		}
+
+		@Override
+		void key(int dx, int dy) {
+			if (over) return;
+			if (dx < 0) lane = Math.max(0, lane - 1);
+			else if (dx > 0) lane = Math.min(2, lane + 1);
+			else if (dy < 0 && nitro > 0.05f) boost = 1.2f;
+		}
+
+		@Override
+		void tap() {
+			if (over) reset();
+			else if (nitro > 0.05f) boost = 1.2f;
+		}
+
+		/** Projects world (x, y, depth z from the camera) to the screen; false when behind the camera. */
+		private boolean proj(float x, float y, float z, float[] o) {
+			if (z < 0.8f) return false;
+			float cam = px * 0.85f;
+			o[0] = cxs + foc * (x + off(z) - cam) / z;
+			o[1] = hy + foc * (CAM_H - y) / z;
+			return true;
+		}
+
+		private void quad(Canvas cv, float[][] v, int col) {
+			path.rewind();
+			path.moveTo(v[0][0], v[0][1]);
+			for (int i = 1; i < v.length; i++) path.lineTo(v[i][0], v[i][1]);
+			path.close();
+			p.setColor(col);
+			cv.drawPath(path, p);
+		}
+
+		private static int shade(int c, float k) {
+			int r = (int) (((c >> 16) & 255) * k), g = (int) (((c >> 8) & 255) * k), b = (int) ((c & 255) * k);
+			return 0xFF000000 | (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, b);
+		}
+
+		/** A flat-shaded box seen from the camera: top, rear and the side that faces it. */
+		private void box(Canvas cv, float x, float z, float w, float h, float l, float y0, int col) {
+			float[][] c = new float[8][2];
+			float[] o = new float[2];
+			float[] xs = {x - w / 2, x + w / 2}, ys = {y0, y0 + h}, zs = {z - l / 2, z + l / 2};
+			for (int i = 0; i < 8; i++) {
+				if (!proj(xs[i & 1], ys[(i >> 1) & 1], zs[(i >> 2) & 1], o)) return;
+				c[i][0] = o[0];
+				c[i][1] = o[1];
+			}
+			// index: bit0 x, bit1 y, bit2 z (0 near, 1 far)
+			quad(cv, new float[][]{c[0], c[1], c[3], c[2]}, shade(col, 0.78f)); // rear
+			boolean left = (x + off(z) - px * 0.85f) > 0;
+			if (left) quad(cv, new float[][]{c[0], c[2], c[6], c[4]}, shade(col, 0.55f));
+			else quad(cv, new float[][]{c[1], c[3], c[7], c[5]}, shade(col, 0.55f));
+			quad(cv, new float[][]{c[2], c[3], c[7], c[6]}, shade(col, 1.0f)); // top
+		}
+
+		private void car(Canvas cv, float x, float z, int col, boolean hero) {
+			box(cv, x, z, 2.0f, 0.7f, 4.0f, 0.35f, col);
+			box(cv, x, z - 0.2f, 1.6f, 0.6f, 2.0f, 1.05f, shade(col, 0.9f));
+			// glass band and lights on the rear face
+			float[] a = new float[2], b = new float[2];
+			if (proj(x - 0.7f, 1.4f, z - 1.22f, a) && proj(x + 0.7f, 1.05f, z - 1.22f, b)) {
+				p.setColor(0xFF1B1030);
+				cv.drawRect(a[0], a[1], b[0], b[1], p);
+			}
+			if (proj(x - 0.95f, 0.85f, z - 2.01f, a) && proj(x - 0.5f, 0.6f, z - 2.01f, b)) {
+				p.setColor(hero ? 0xFFFFD84A : 0xFFFF3B5C);
+				cv.drawRect(a[0], a[1], b[0], b[1], p);
+				if (proj(x + 0.5f, 0.85f, z - 2.01f, a) && proj(x + 0.95f, 0.6f, z - 2.01f, b)) cv.drawRect(a[0], a[1], b[0], b[1], p);
+			}
+		}
+
+		private void tree(Canvas cv, float x, float z, int col) {
+			float[] a = new float[2], b = new float[2], c = new float[2], d = new float[2];
+			if (!proj(x - 1.6f, 0f, z, a) || !proj(x + 1.6f, 0f, z, b) || !proj(x, 5.5f, z, c) || !proj(x, 0f, z - 1.4f, d)) return;
+			quad(cv, new float[][]{a, d, c}, shade(col, 0.6f));
+			quad(cv, new float[][]{d, b, c}, shade(col, 1f));
+		}
+
+		@Override
+		protected void onDraw(Canvas cv) {
+			int w = getWidth(), h = getHeight();
+			cxs = w / 2f;
+			hy = h * 0.36f;
+			foc = w * 0.95f;
+			cv.save();
+			if (shake > 0f) cv.translate((rnd.nextFloat() - 0.5f) * shake * Fonts.f(10), 0f);
+			backdrop(cv);
+			// low-poly mountains on the horizon
+			p.setColor(0xFF3A2470);
+			path.rewind();
+			path.moveTo(0, hy);
+			for (int i = 0; i <= 8; i++) path.lineTo(i * w / 8f, hy - ((i * 37) % 5 + 1) * h * 0.02f * (i % 2 == 0 ? 1.5f : 0.6f));
+			path.lineTo(w, hy);
+			path.close();
+			cv.drawPath(path, p);
+			p.setColor(0xFF1B0F38);
+			cv.drawRect(0, hy, w, h, p);
+			float[] o = new float[2];
+			float half = LANE * 1.5f + 0.7f;
+			float step = 5f, base = (float) Math.floor(dist / step) * step - dist;
+			// road strips far to near
+			for (float z = DRAW + CAM_BACK; z > 1.5f; z -= step) {
+				float z0 = z + base, z1 = z0 - step;
+				if (z1 < 1f) continue;
+				int idx = (int) Math.floor((dist + z0 - CAM_BACK) / step);
+				float[] p1 = new float[2], p2 = new float[2], p3 = new float[2], p4 = new float[2];
+				if (!proj(-half, 0f, z0, p1) || !proj(half, 0f, z0, p2) || !proj(half, 0f, z1, p3) || !proj(-half, 0f, z1, p4)) continue;
+				quad(cv, new float[][]{p1, p2, p3, p4}, (idx & 1) == 0 ? 0xFF3A2A66 : 0xFF33245C);
+				// kerbs
+				float[] k1 = new float[2], k2 = new float[2], k3 = new float[2], k4 = new float[2];
+				int kc = (idx & 1) == 0 ? 0xFFFF5FB0 : 0xFFEDE6FF;
+				if (proj(-half - 0.8f, 0f, z0, k1) && proj(-half, 0f, z0, k2) && proj(-half, 0f, z1, k3) && proj(-half - 0.8f, 0f, z1, k4))
+					quad(cv, new float[][]{k1, k2, k3, k4}, kc);
+				if (proj(half, 0f, z0, k1) && proj(half + 0.8f, 0f, z0, k2) && proj(half + 0.8f, 0f, z1, k3) && proj(half, 0f, z1, k4))
+					quad(cv, new float[][]{k1, k2, k3, k4}, kc);
+				// lane dashes
+				if ((idx & 1) == 0) {
+					for (int l = 1; l <= 2; l++) {
+						float lx = -LANE * 0.5f + (l - 1) * LANE + LANE * 0.5f;
+						float ln = (l - 1.5f) * LANE + LANE;
+						float xx = ln - LANE * 0.5f;
+						if (proj(xx - 0.08f, 0f, z0, k1) && proj(xx + 0.08f, 0f, z0, k2) && proj(xx + 0.08f, 0f, z1, k3) && proj(xx - 0.08f, 0f, z1, k4))
+							quad(cv, new float[][]{k1, k2, k3, k4}, 0xAAEDE6FF);
+					}
+				}
+			}
+			// scenery and traffic, far to near
+			List<float[]> all = new ArrayList<>();
+			float first = (float) Math.floor((dist + 1f) / 14f) * 14f;
+			for (float zz = first + 14f * 9f; zz > dist - CAM_BACK; zz -= 14f) {
+				int k = (int) (zz / 14f);
+				all.add(new float[]{zz - dist + CAM_BACK, (k & 1) == 0 ? -half - 4f - (k % 3) : half + 4f + (k % 3), 0f, k % 4});
+			}
+			for (float[] c : cars) all.add(new float[]{c[1] - dist + CAM_BACK, c[0], 1f, c[3]});
+			for (float[] k : tips) all.add(new float[]{k[1] - dist + CAM_BACK, k[0], 2f, 0f});
+			java.util.Collections.sort(all, (a, b) -> Float.compare(b[0], a[0]));
+			boolean heroDone = false;
+			for (float[] e : all) {
+				if (!heroDone && e[0] < CAM_BACK) {
+					heroDone = true;
+					car(cv, px, CAM_BACK, LAV, true);
+				}
+				if (e[0] > DRAW + CAM_BACK) continue;
+				if (e[2] == 0f) tree(cv, e[1], e[0], e[3] < 2 ? 0xFF4C3A9E : 0xFF2E8F8A);
+				else if (e[2] == 1f) car(cv, e[1], e[0], PAINT[(int) e[3]], false);
+				else if (proj(e[1], 1.4f, e[0], o)) {
+					float r = foc * 0.7f / e[0];
+					p.setColor(PINK);
+					p.setTextSize(r * 2f);
+					p.setTextAlign(Paint.Align.CENTER);
+					cv.drawText("♥", o[0], o[1] + r * 0.6f, p);
+					p.setTextAlign(Paint.Align.LEFT);
+				}
+			}
+			if (!heroDone) car(cv, px, CAM_BACK, LAV, true);
+			// speed streaks while boosting
+			if (boost > 0f && nitro > 0f) {
+				p.setColor(0x33FFFFFF);
+				for (int i = 0; i < 14; i++) {
+					float sx = (i * 73 % 100) / 100f * w, sy = hy + ((i * 41 + (int) (t * 900)) % 100) / 100f * (h - hy);
+					cv.drawRect(sx, sy, sx + Fonts.f(2), sy + Fonts.f(26), p);
+				}
+			}
+			cv.restore();
+			scan(cv);
+			// nitro meter
+			float mw = w * 0.4f, mx = (w - mw) / 2f, my = h - Fonts.f(22);
+			p.setColor(0x88000000);
+			cv.drawRect(mx - 2, my - 2, mx + mw + 2, my + Fonts.f(10) + 2, p);
+			p.setColor(boost > 0f ? YEL : CYAN);
+			cv.drawRect(mx, my, mx + mw * nitro, my + Fonts.f(10), p);
+			p.setTextSize(Fonts.f(11));
+			p.setColor(INK);
+			p.setTextAlign(Paint.Align.CENTER);
+			cv.drawText("tap = nitro", w / 2f, my - Fonts.f(4), p);
+			if (bonus > 0f) {
+				p.setColor(YEL);
+				p.setTextSize(Fonts.f(18));
+				cv.drawText("CLOSE CALL +5", w / 2f, h * 0.22f, p);
+			}
+			p.setTextAlign(Paint.Align.LEFT);
+			topBar(cv, "Neon Racer   " + (int) (dist / 6f) + " m   " + (int) speed * 3 + " km/h");
+			if (over) overlay(cv, record ? "NEW BEST!" : "CRASHED!", score + " pts   best " + Progress.best(getContext(), id));
 		}
 	}
 }

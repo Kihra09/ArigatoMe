@@ -98,3 +98,9 @@ New
 - Arcade: Beat Stream (endless rhythm, 2 lanes, speeds up) and Stream Run (endless 3-lane runner with jump/slide). Two new badges.
 Open
 - Game info covers/screenshots still download from kihra09.github.io/j2me-metadata-db (could not be reached from the build server).
+
+## update153 (v2.0.8) — batches B, C, D
+- B: T9 keypad Home/Recents keys; QWERTY rebuilt in T9 style and themed; swap button restyled; new `BezelArt` themed opaque bezel. Not device-tested.
+- C: Rotate screen restored (Pause menu, Game tools, Settings); new resolution presets with switch (⇄) for 320x240/640x360/800x480; fullscreen centres the screen with controls kept at their side. Not device-tested.
+- D: Neon Racer low-poly 3D arcade racer (swipe lanes, tap = nitro). Perspective projection is hand-coded; tune speeds/collision boxes on device.
+- Open: instant load state, cleartext traffic, keypad size options, `c3-00.png` was deleted (apply `git rm` if the zip doesn't remove it).

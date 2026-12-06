@@ -8,7 +8,7 @@ import android.view.KeyEvent;
 public final class QwertyKeys {
 	/** 1000 + char = a typed character; 2000 + char = the same with Ctrl held. */
 	public static final int CHAR = 1000, CTRL = 2000;
-	public static final int KEY_CONTACTS = 30, KEY_MESSAGES = 31;
+	public static final int KEY_CONTACTS = 30, KEY_MESSAGES = 31, KEY_HOME = 32, KEY_RECENTS = 33;
 
 	private QwertyKeys() {}
 

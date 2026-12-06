@@ -1029,14 +1029,41 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 				ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext()));
 	}
 
-	/** Screen size row: the same sizes the old phone page offered. */
+	/** Screen size row: the presets (portrait form), keeping the phone turned the way it is now. */
 	private Row screenSizeRow(String label) {
-		final String[] names = getContext().getResources().getStringArray(ru.playsoftware.j2meloader.R.array.phone_screen_size_entries);
-		final String[] vals = getContext().getResources().getStringArray(ru.playsoftware.j2meloader.R.array.phone_screen_size_values);
-		return modelChoice(label, names, vals, m -> m.screenWidth + "x" + m.screenHeight, (m, v) -> {
+		final String[] names = ru.playsoftware.j2meloader.config.ScreenSizes.labels();
+		final String[] vals = ru.playsoftware.j2meloader.config.ScreenSizes.BASE;
+		return new Row(label, () -> {
+			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			return ru.playsoftware.j2meloader.config.ScreenSizes.text(m.screenWidth, m.screenHeight);
+		}, () -> host.pick(label, names, i -> {
+			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			String v = ru.playsoftware.j2meloader.config.ScreenSizes.choose(vals[i], m.screenWidth > m.screenHeight);
 			String[] wh = v.split("x");
 			m.screenWidth = Integer.parseInt(wh[0]);
 			m.screenHeight = Integer.parseInt(wh[1]);
+			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
+			refresh();
+		}));
+	}
+
+	/** Switch button for the sizes that can run sideways (240x320, 360x640, 480x800). */
+	private Row screenSwitchRow() {
+		return new Row("Landscape screen", () -> {
+			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			if (!ru.playsoftware.j2meloader.config.ScreenSizes.switchable(m.screenWidth, m.screenHeight)) return "Not for this size";
+			return m.screenWidth > m.screenHeight ? "On  (" + m.screenWidth + " x " + m.screenHeight + ")" : "Off";
+		}, () -> {
+			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			if (!ru.playsoftware.j2meloader.config.ScreenSizes.switchable(m.screenWidth, m.screenHeight)) {
+				host.toast("Pick 240x320, 360x640 or 480x800 first");
+				return;
+			}
+			int t = m.screenWidth;
+			m.screenWidth = m.screenHeight;
+			m.screenHeight = t;
+			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
+			refresh();
 		});
 	}
 
@@ -1090,6 +1117,7 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 						}
 					}));
 			l.add(screenSizeRow("Screen size"));
+			l.add(screenSwitchRow());
 			l.add(modelChoice("Screen scaling", r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_scale_entries),
 					r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_scale_values),
 					m -> String.valueOf(m.screenScaleType), (m, v) -> m.screenScaleType = Integer.parseInt(v)));
@@ -1143,6 +1171,7 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 		return new Page("More options", () -> {
 			List<Row> l = new ArrayList<>();
 			l.add(screenSizeRow("Resolution"));
+			l.add(screenSwitchRow());
 			l.add(padRow("HD by default", "hd_default", new String[]{"Off", "2x", "3x"}, new int[]{1, 2, 3}, 1));
 			l.add(padRow("Upscaling", "upscale_mode", new String[]{"Pixel-art (Scale2x/3x)", "Smooth", "Off"},
 					new int[]{0, 1, 2}, 0));

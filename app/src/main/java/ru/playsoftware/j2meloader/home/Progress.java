@@ -17,7 +17,7 @@ public final class Progress {
 	private Progress() {
 	}
 
-	public static final String[] GAMES = {"runner", "snake", "t2048", "beat", "strun"};
+	public static final String[] GAMES = {"runner", "snake", "t2048", "beat", "strun", "racer"};
 
 	public static final class Ach {
 		public final String id, name, desc;
@@ -45,6 +45,7 @@ public final class Progress {
 			new Ach("t2048", "Legend", "Make 2048 in Pop 2048"),
 			new Ach("beat3k", "On beat", "Score 3000 in Beat Stream"),
 			new Ach("strun500", "Streamer sprint", "Run 500 m in Stream Run"),
+			new Ach("racer300", "Road hog", "Score 300 in Neon Racer"),
 			new Ach("lv5", "Level 5", "Reach level 5"),
 			new Ach("lv10", "Level 10", "Reach level 10")
 	};
@@ -179,6 +180,7 @@ public final class Progress {
 			case "t2048": return best(c, "t2048") >= 2048;
 			case "beat3k": return best(c, "beat") >= 3000;
 			case "strun500": return best(c, "strun") >= 500;
+			case "racer300": return best(c, "racer") >= 300;
 			case "lv5": return level(xp) >= 5;
 			case "lv10": return level(xp) >= 10;
 			default: return false;

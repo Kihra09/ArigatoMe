@@ -911,7 +911,7 @@ public class PhoneSettingsFragment extends SettingsFragment {
 					model.screenScaleType = Integer.parseInt(value);
 					break;
 				case "phone_screen_size": {
-					String[] wh = value.split("x");
+					String[] wh = ru.playsoftware.j2meloader.config.ScreenSizes.choose(value, model.screenWidth > model.screenHeight).split("x");
 					model.screenWidth = Integer.parseInt(wh[0]);
 					model.screenHeight = Integer.parseInt(wh[1]);
 					break;

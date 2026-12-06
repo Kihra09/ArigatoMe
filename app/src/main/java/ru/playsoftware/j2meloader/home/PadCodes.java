@@ -15,6 +15,8 @@ public final class PadCodes {
 
 	public static String name(int code) {
 		for (int i = 0; i < CODES.length; i++) if (CODES[i] == code) return NAMES[i];
+		if (code == QwertyKeys.KEY_HOME) return "Home";
+		if (code == QwertyKeys.KEY_RECENTS) return "Recents";
 		if (code >= QwertyKeys.CHAR) return "'" + QwertyKeys.ch(code) + "'";
 		return code == 0 ? "-" : "Key " + code;
 	}

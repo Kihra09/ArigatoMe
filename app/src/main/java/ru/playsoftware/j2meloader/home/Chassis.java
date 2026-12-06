@@ -207,6 +207,8 @@ public final class Chassis {
 		T9K.add(108 / 20.48f, 196 / 13.6f, 680 / 20.48f, 324 / 13.6f, PhoneKeypadView.SEND, false);
 		T9K.add(1368 / 20.48f, 44 / 13.6f, 1940 / 20.48f, 172 / 13.6f, PhoneKeypadView.SOFT_RIGHT, false);
 		T9K.add(1368 / 20.48f, 196 / 13.6f, 1940 / 20.48f, 324 / 13.6f, PhoneKeypadView.END, false);
+		T9K.add(108 / 20.48f, 348 / 13.6f, 680 / 20.48f, 476 / 13.6f, QwertyKeys.KEY_HOME, false);
+		T9K.add(1368 / 20.48f, 348 / 13.6f, 1940 / 20.48f, 476 / 13.6f, QwertyKeys.KEY_RECENTS, false);
 		T9K.dpad(736 / 20.48f, 32 / 13.6f, 1312 / 20.48f, 560 / 13.6f);
 		final float[][] cols = {{92, 688}, {726, 1322}, {1360, 1956}};
 		final float[][] rowsY = {{645, 795}, {813, 963}, {981, 1131}, {1149, 1299}};
@@ -220,35 +222,34 @@ public final class Chassis {
 		T9K.cx0 = .0156f; T9K.cx1 = .984f; T9K.cy0 = 0f; T9K.cy1 = .99f;
 		T9K.navY = 612f / 1360f;
 
-		C3 = new Chassis("c3-00", "C3-00", "c3-00.png", .055f, .1155f, .945f, .4495f, .46f, 320, 240, true);
-		C3.add(6f, 49.6f, 25.5f, 55.0f, PhoneKeypadView.SOFT_LEFT, false);
-		C3.add(74.5f, 49.6f, 94f, 55.0f, PhoneKeypadView.SOFT_RIGHT, false);
-		C3.add(6f, 55.2f, 25.5f, 62.5f, PhoneKeypadView.SEND, false);
-		C3.add(74.5f, 55.2f, 94f, 62.5f, PhoneKeypadView.END, false);
-		C3.add(25.8f, 54.8f, 37.2f, 62.5f, QwertyKeys.KEY_CONTACTS, false);
-		C3.add(62.8f, 54.8f, 74.2f, 62.5f, QwertyKeys.KEY_MESSAGES, false);
-		C3.dpad(37.5f, 50.7f, 62.5f, 62.3f);
-		// measured left edge of each of the ten key columns (percent of the picture width)
-		final float[] kl = {45f / 7.2f, 107f / 7.2f, 170f / 7.2f, 237f / 7.2f, 300f / 7.2f, 363f / 7.2f, 425f / 7.2f,
-				490f / 7.2f, 553f / 7.2f, 615f / 7.2f};
-		final float kw = 61.5f / 7.2f;
-		float[] y0 = {63.0f, 68.1f, 73.1f, 78.4f}, y1 = {68.1f, 73.1f, 78.4f, 88.5f};
-		String[] rows = {"qwertyuiop", "asdfghjkl\b", "zxcvbnm,.\n"};
+		// QWERTY keypad: the T9 keypad picture with letter keys instead of the number block (same look, same theming)
+		C3 = new Chassis("c3-00", "QWERTY", "keypad-qwerty.png", 0f, 0f, 0f, 0f, 0f, 320, 240, true);
+		C3.keypadOnly = true;
+		C3.add(108 / 20.48f, 44 / 13.6f, 680 / 20.48f, 172 / 13.6f, PhoneKeypadView.SOFT_LEFT, false);
+		C3.add(108 / 20.48f, 196 / 13.6f, 680 / 20.48f, 324 / 13.6f, PhoneKeypadView.SEND, false);
+		C3.add(1368 / 20.48f, 44 / 13.6f, 1940 / 20.48f, 172 / 13.6f, PhoneKeypadView.SOFT_RIGHT, false);
+		C3.add(1368 / 20.48f, 196 / 13.6f, 1940 / 20.48f, 324 / 13.6f, PhoneKeypadView.END, false);
+		C3.add(108 / 20.48f, 348 / 13.6f, 680 / 20.48f, 476 / 13.6f, QwertyKeys.KEY_HOME, false);
+		C3.add(1368 / 20.48f, 348 / 13.6f, 1940 / 20.48f, 476 / 13.6f, QwertyKeys.KEY_RECENTS, false);
+		C3.dpad(736 / 20.48f, 32 / 13.6f, 1312 / 20.48f, 560 / 13.6f);
+		final float qL = 92f, qPitch = (1864f - 9 * 14f) / 10f + 14f, qW = qPitch - 14f;
+		final float[][] qRows = {{645, 795}, {813, 963}, {981, 1131}, {1149, 1299}};
+		String[] qLetters = {"qwertyuiop", "asdfghjkl\b", "zxcvbnm,.\n"};
 		for (int r = 0; r < 3; r++) {
 			for (int c = 0; c < 10; c++) {
-				C3.txt(kl[c], y0[r], kl[c] + kw, y1[r], rows[r].charAt(c));
+				C3.txt((qL + c * qPitch) / 20.48f, qRows[r][0] / 13.6f, (qL + c * qPitch + qW) / 20.48f, qRows[r][1] / 13.6f, qLetters[r].charAt(c));
 			}
 		}
-		C3.mod(kl[0], y0[3], kl[0] + kw, y1[3], 4);                   // Fn (diagonal arrow)
-		C3.mod(kl[1], y0[3], kl[1] + kw, y1[3], 1);                   // Shift
-		C3.mod(kl[2], y0[3], kl[2] + kw, y1[3], 2);                   // Sym
-		C3.txt(kl[3], y0[3], kl[6] + kw, y1[3], ' ');                 // Space
-		C3.txt(kl[7], y0[3], kl[7] + kw, y1[3], '@');
-		C3.txt(kl[8], y0[3], kl[8] + kw, y1[3], '?');
-		C3.mod(kl[9], y0[3], kl[9] + kw, y1[3], 3);                   // Ctrl
-
-		C3.cx0 = .045f; C3.cx1 = .955f; C3.cy0 = .04f; C3.cy1 = .93f;
-		C3.navY = .625f;
+		final float by0 = qRows[3][0] / 13.6f, by1 = qRows[3][1] / 13.6f;
+		C3.mod((qL) / 20.48f, by0, (qL + qW) / 20.48f, by1, 4);                       // Fn
+		C3.mod((qL + qPitch) / 20.48f, by0, (qL + qPitch + qW) / 20.48f, by1, 1);       // Shift
+		C3.mod((qL + 2 * qPitch) / 20.48f, by0, (qL + 2 * qPitch + qW) / 20.48f, by1, 2); // Sym
+		C3.txt((qL + 3 * qPitch) / 20.48f, by0, (qL + 6 * qPitch + qW) / 20.48f, by1, ' ');
+		C3.txt((qL + 7 * qPitch) / 20.48f, by0, (qL + 7 * qPitch + qW) / 20.48f, by1, '@');
+		C3.txt((qL + 8 * qPitch) / 20.48f, by0, (qL + 8 * qPitch + qW) / 20.48f, by1, '?');
+		C3.mod((qL + 9 * qPitch) / 20.48f, by0, (qL + 9 * qPitch + qW) / 20.48f, by1, 3);  // Ctrl
+		C3.cx0 = .0156f; C3.cx1 = .984f; C3.cy0 = 0f; C3.cy1 = .99f;
+		C3.navY = 612f / 1360f;
 		ALL = new Chassis[]{T9K, C3};
 	}
 

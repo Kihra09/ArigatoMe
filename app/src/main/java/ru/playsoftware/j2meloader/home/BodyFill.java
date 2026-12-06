@@ -57,6 +57,26 @@ final class BodyFill {
 		c.drawRect(1f, 1f, w - 1f, h - 1f, g);
 	}
 
+	/** The blurred theme picture over the view at the given strength (nothing without a theme picture). */
+	static void paintTexture(View v, Canvas c, float alpha) {
+		Bitmap b = blurred();
+		if (b == null) return;
+		View root = v.getRootView();
+		int[] loc = new int[2];
+		v.getLocationInWindow(loc);
+		int rw = Math.max(1, root.getWidth()), rh = Math.max(1, root.getHeight());
+		float sc = Math.max(rw / (float) b.getWidth(), rh / (float) b.getHeight());
+		int cw = Math.round(rw / sc), ch = Math.round(rh / sc);
+		S.set((b.getWidth() - cw) / 2, (b.getHeight() - ch) / 2, (b.getWidth() + cw) / 2, (b.getHeight() + ch) / 2);
+		D.set(0, 0, rw, rh);
+		Paint q = new Paint(P);
+		q.setAlpha(Math.round(255 * alpha));
+		c.save();
+		c.translate(-loc[0] + 0f, -loc[1] + 0f);
+		c.drawBitmap(b, S, D, q);
+		c.restore();
+	}
+
 	private static void base(View v, Canvas c) {
 		Bitmap b = blurred();
 		if (b == null) {

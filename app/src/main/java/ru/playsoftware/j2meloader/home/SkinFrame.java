@@ -164,36 +164,22 @@ public class SkinFrame extends FrameLayout {
 	}
 
 	private void drawMatched(Canvas c, float w, float h) {
-		// the phone body: one flat theme-coloured plate with a dark outline, no silver edge
 		c.drawColor(0xFF1A2330);
-		float x0 = w * 0.0156f, x1 = w * 0.984f, r = w * 0.07f;
-		path.reset();
-		path.addRoundRect(x0, dp(3), x1, h + r, r, r, android.graphics.Path.Direction.CW);
-		c.save();
-		c.clipPath(path);
-		BodyFill.paint(this, c);
-		c.restore();
-		paint.setShader(null);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(dp(2));
-		paint.setColor(0x66000000);
-		c.drawPath(path, paint);
-		paint.setStyle(Paint.Style.FILL);
-		// the screen is always black
-		paint.setColor(0xFF000000);
-		rect.set(getPaddingLeft() - dp(3), getPaddingTop() - dp(3),
-				w - getPaddingRight() + dp(3), h - getPaddingBottom() + dp(3));
-		c.drawRoundRect(rect, dp(6), dp(6), paint);
-		paint.setColor(0xFF9AA0A8);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(dp(1));
-		c.drawRoundRect(rect, dp(6), dp(6), paint);
-		paint.setStyle(Paint.Style.FILL);
-		// earpiece slot
-		paint.setColor(0x88000000);
-		rect.set(w / 2f - dp(30), dp(14), w / 2f + dp(30), dp(19));
-		c.drawRoundRect(rect, dp(3), dp(3), paint);
+		BezelArt.portrait(this, c, w, h, getPaddingLeft(), getPaddingTop(), w - getPaddingRight(),
+				h - getPaddingBottom(), brandText, ink, brandFont());
 	}
+
+	private android.graphics.Typeface brandFont() {
+		if (brandFont == null) {
+			try {
+				brandFont = android.graphics.Typeface.createFromAsset(getContext().getAssets(), "Pacifico-Regular.ttf");
+			} catch (Exception e) {
+				brandFont = android.graphics.Typeface.DEFAULT_BOLD;
+			}
+		}
+		return brandFont;
+	}
+
 
 	private Runnable quick;
 	private final RectF qr = new RectF();
@@ -207,16 +193,20 @@ public class SkinFrame extends FrameLayout {
 
 	private boolean quickRect() {
 		if (quick == null || getPaddingTop() < dp(30)) return false;
-		float s = dp(28);
-		float right = dp(12) + dp(28);
-		float cy = Math.min(dp(21), getPaddingTop() * 0.5f);
-		qr.set(right - s, cy - s / 2f, right, cy + s / 2f);
+		float s = dp(34);
+		float left = dp(20);
+		float cy = Math.min(dp(22), getPaddingTop() * 0.5f);
+		qr.set(left, cy - s / 2f, left + s, cy + s / 2f);
+		// a bigger invisible touch area around the drawn button
+		qt.set(qr.left - dp(8), 0, qr.right + dp(8), Math.max(qr.bottom + dp(6), dp(44)));
 		return true;
 	}
 
+	private final RectF qt = new RectF();
+
 	@Override
 	public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
-		if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && quickRect() && qr.contains(e.getX(), e.getY())) {
+		if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && quickRect() && qt.contains(e.getX(), e.getY())) {
 			qDown = true;
 			return true;
 		}
@@ -233,7 +223,7 @@ public class SkinFrame extends FrameLayout {
 			case android.view.MotionEvent.ACTION_UP:
 				qDown = false;
 				invalidate();
-				if (quickRect() && qr.contains(e.getX(), e.getY()) && quick != null) {
+				if (quickRect() && qt.contains(e.getX(), e.getY()) && quick != null) {
 					performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
 					quick.run();
 				}
@@ -252,22 +242,26 @@ public class SkinFrame extends FrameLayout {
 	protected void onDraw(Canvas c) {
 		drawBody(c);
 		if (!quickRect()) return;
+		// drawn like the keypad keys: steel gradient, light border, white icon
 		paint.setStyle(Paint.Style.FILL);
+		paint.setColorFilter(Chassis.themeFilter());
+		paint.setShader(new LinearGradient(0, qr.top, 0, qr.bottom, qDown ? 0xFF2C2F34 : 0xFF535860,
+				qDown ? 0xFF3A3E44 : 0xFF2C2F34, Shader.TileMode.CLAMP));
+		c.drawRoundRect(qr, dp(9), dp(9), paint);
 		paint.setShader(null);
-		paint.setColor(qDown ? 0x66FFFFFF : 0x33000000);
-		c.drawRoundRect(qr, qr.height() / 2f, qr.height() / 2f, paint);
+		paint.setColorFilter(null);
 		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(dp(1));
-		paint.setColor(0x33FFFFFF);
-		c.drawRoundRect(qr, qr.height() / 2f, qr.height() / 2f, paint);
+		paint.setStrokeWidth(dp(1.2f));
+		paint.setColor(0xFFA8ACB2);
+		c.drawRoundRect(qr, dp(9), dp(9), paint);
 		paint.setStyle(Paint.Style.FILL);
 		android.graphics.drawable.Drawable d = androidx.core.content.ContextCompat.getDrawable(getContext(),
 				ru.playsoftware.j2meloader.R.drawable.ic_bar_switch);
 		if (d != null) {
 			d = d.mutate();
-			int in = dp(5);
+			int in = dp(7);
 			d.setBounds(Math.round(qr.left) + in, Math.round(qr.top) + in, Math.round(qr.right) - in, Math.round(qr.bottom) - in);
-			d.setTint(ink | 0xFF000000);
+			d.setTint(0xFFF0F2F6);
 			d.draw(c);
 		}
 	}
@@ -283,7 +277,7 @@ public class SkinFrame extends FrameLayout {
 		}
 		float w = getWidth();
 		float h = getHeight();
-		if (match && !land) {
+		if (!land) {
 			drawMatched(c, w, h);
 			return;
 		}

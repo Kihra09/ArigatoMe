@@ -348,6 +348,21 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			}
 			ru.playsoftware.j2meloader.home.MultiTap.commitIfIdle();
 			if (ru.playsoftware.j2meloader.home.MultiTap.handle(this, key, action)) return;
+			if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_HOME) {
+				if (action == PhoneKeypadView.ACTION_DOWN) {
+					if (screenMenu.isShowing()) screenMenu.hide();
+					if (state != HOME) showHome();
+				}
+				return;
+			}
+			if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_RECENTS) {
+				if (action == PhoneKeypadView.ACTION_DOWN) {
+					if (screenMenu.isShowing()) screenMenu.hide();
+					preferences.edit().putString("pref_list_order", "recent").apply();
+					onMenuItem(MenuGridView.GAMES);
+				}
+				return;
+			}
 			if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_CONTACTS
 					|| key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_MESSAGES) {
 				if (action == PhoneKeypadView.ACTION_DOWN) {

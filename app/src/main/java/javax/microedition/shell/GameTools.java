@@ -53,9 +53,9 @@ final class GameTools {
 
 	/** PPSSPP-style pause menu: Back or the menu key opens it, Back again resumes. */
 	void showPause() {
-		final String[] items = {"Resume", "Save state", "Load state", "Fast-forward", "Game tools", "Screenshot", "Restart game", "Exit game"};
+		final String[] items = {"Resume", "Save state", "Load state", "Fast-forward", "Rotate screen", "Game tools", "Screenshot", "Restart game", "Exit game"};
 		act.screenMenu.setIcons(new int[]{R.drawable.ic_pm_play, R.drawable.ic_pm_save, R.drawable.ic_pm_load,
-				R.drawable.ic_pm_ff, R.drawable.ic_pm_tools, R.drawable.ic_pm_shot, R.drawable.ic_pm_restart, R.drawable.ic_pm_exit});
+				R.drawable.ic_pm_ff, R.drawable.ic_pm_rotate, R.drawable.ic_pm_tools, R.drawable.ic_pm_shot, R.drawable.ic_pm_restart, R.drawable.ic_pm_exit});
 		javax.microedition.lcdui.StateHook.pause();
 		act.screenMenu.onHidePause = javax.microedition.lcdui.StateHook::resume;
 		act.screenMenu("Paused", items, 0, which -> {
@@ -72,12 +72,15 @@ final class GameTools {
 					act.toggleFast();
 					break;
 				case 4:
-					show();
+					act.toggleLandscape();
 					break;
 				case 5:
-					if (act.current instanceof Canvas) act.takeScreenshot();
+					show();
 					break;
 				case 6:
+					if (act.current instanceof Canvas) act.takeScreenshot();
+					break;
+				case 7:
 					restartGame();
 					break;
 				default:
@@ -138,6 +141,7 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.x_hd), R.drawable.ic_set_smooth, act::showHd);
 				addTool(names, icons, acts, act.getString(R.string.x_game_scale), R.drawable.ic_game_screen_scale, act::showGameScale);
 				addTool(names, icons, acts, act.getString(R.string.bar_resolution), R.drawable.ic_set_screen, act::showScreenSizeDialog);
+				addTool(names, icons, acts, "Landscape / portrait", R.drawable.ic_pm_rotate, act::toggleLandscape);
 				addTool(names, icons, acts, act.getString(R.string.x_rotation), R.drawable.ic_game_rotation_lock, act::showRotationLock);
 				addTool(names, icons, acts, act.getString(R.string.x_show_fps), R.drawable.ic_game_show_fps, act::toggleFps);
 				addTool(names, icons, acts, act.getString(R.string.x_battery_saver), R.drawable.ic_game_battery_saver, act::toggleSaver);

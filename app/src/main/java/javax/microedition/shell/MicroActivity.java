@@ -2321,6 +2321,31 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 	private GameTools tools;
 
+	/** Turns the screen sideways; 240x320, 360x640 and 480x800 games also flip their resolution and restart. */
+	void toggleLandscape() {
+		boolean land = getResources().getConfiguration().orientation
+				== android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+		setRequestedOrientation(land ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+				: ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+		int w = microLoader.getScreenWidth(), h = microLoader.getScreenHeight();
+		if (!ru.playsoftware.j2meloader.config.ScreenSizes.switchable(w, h)) return;
+		// switchable sizes (240x320, 360x640, 480x800) turn with the phone; remember it for the next start
+		int nw = land ? Math.min(w, h) : Math.max(w, h), nh = land ? Math.max(w, h) : Math.min(w, h);
+		if (nw == w && nh == h) return;
+		PadPrefs.get(this).edit().putInt("rot_" + gameKey, land ? 1 : 2).apply();
+		ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(this, gameKey, nw, nh);
+		if (new File(appPath).isDirectory()) {
+			// flip now: close this run and start the game again at the new size
+			final android.content.Context app = getApplicationContext();
+			final String p = appPath, n = gameKey;
+			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+					() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
+			MidletThread.destroyApp();
+		} else {
+			android.widget.Toast.makeText(this, nw + "x" + nh + " on next start", android.widget.Toast.LENGTH_SHORT).show();
+		}
+	}
+
 	void showGamePause() {
 		if (tools == null) tools = new GameTools(this);
 		tools.showPause();
@@ -2408,29 +2433,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		}));
 		row.addView(tipButton(R.drawable.ic_rotate_bar, R.string.bar_landscape, v -> {
 			closeGameBar();
-			boolean land = getResources().getConfiguration().orientation
-					== android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-			setRequestedOrientation(land ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-					: ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-			// 360x640 <-> 640x360: remember the flip for the next start
-			android.content.SharedPreferences pp = PadPrefs.get(this);
-			int w = microLoader.getScreenWidth(), h = microLoader.getScreenHeight();
-			if ((w == 360 && h == 640) || (w == 640 && h == 360)) {
-				pp.edit().putInt("rot_" + gameKey, land ? 1 : 2).apply();
-				ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(this, gameKey,
-						land ? 360 : 640, land ? 640 : 360);
-				if (new File(appPath).isDirectory()) {
-					// flip now: close this run and start the game again at the new size
-					final android.content.Context app = getApplicationContext();
-					final String p = appPath, n = gameKey;
-					new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-							() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
-					MidletThread.destroyApp();
-				} else {
-					android.widget.Toast.makeText(this, land ? "360x640 on next start" : "640x360 on next start",
-							android.widget.Toast.LENGTH_SHORT).show();
-				}
-			}
+			toggleLandscape();
 		}));
 		row.addView(tipButton(R.drawable.ic_bar_phones, R.string.home_change_phones, v -> {
 			closeGameBar();
@@ -2556,6 +2559,14 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		}
 		if (ru.playsoftware.j2meloader.home.QwertyKeys.isChar(key)) {
 			onCharKey(key, action);
+			return;
+		}
+		if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_HOME) {
+			if (action == PhoneKeypadView.ACTION_DOWN) showGamePause();
+			return;
+		}
+		if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_RECENTS) {
+			if (action == PhoneKeypadView.ACTION_DOWN) showGameTools();
 			return;
 		}
 		if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_CONTACTS) key = PhoneKeypadView.SOFT_LEFT;
