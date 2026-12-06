@@ -1604,7 +1604,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	/** Drag every key to a new place; Done keeps the layout, Reset restores the default. */
 	void startEditControls() {
 		if (PadPrefs.get(this).getInt("pad_locked", 0) == 1) {
-			toast("Layout is locked (Phone settings > Control feel)");
+			toast("Layout is locked (Phone settings > Controls)");
 			return;
 		}
 		if (phoneLayout.isHidden()) fold(false);
@@ -2336,14 +2336,39 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(this, gameKey, nw, nh);
 		if (new File(appPath).isDirectory()) {
 			// flip now: close this run and start the game again at the new size
-			final android.content.Context app = getApplicationContext();
-			final String p = appPath, n = gameKey;
-			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-					() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
-			MidletThread.destroyApp();
+			relaunch();
 		} else {
 			android.widget.Toast.makeText(this, nw + "x" + nh + " on next start", android.widget.Toast.LENGTH_SHORT).show();
 		}
+	}
+
+	/**
+	 * Closes this run and starts the game again. The new start waits until the phone has really released the game
+	 * (otherwise "already running" just brings the dying run back to the front and the game seems to quit).
+	 */
+	void relaunch() {
+		final android.content.Context app = getApplicationContext();
+		final String p = appPath, n = gameKey, phone = phoneName != null ? phoneName : ru.playsoftware.j2meloader.config.PhoneProfiles.active(this).getName();
+		final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+		MidletThread.destroyApp();
+		h.postDelayed(new Runnable() {
+			int tries;
+
+			@Override
+			public void run() {
+				boolean busy;
+				try {
+					busy = ru.playsoftware.j2meloader.util.PhoneStates.game(app, phone) != null;
+				} catch (RuntimeException e) {
+					busy = false;
+				}
+				if (busy && ++tries < 25) {
+					h.postDelayed(this, 400);
+					return;
+				}
+				ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false);
+			}
+		}, 900);
 	}
 
 	void showGamePause() {

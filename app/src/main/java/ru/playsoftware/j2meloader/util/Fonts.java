@@ -15,6 +15,7 @@ import ru.playsoftware.j2meloader.R;
 public final class Fonts {
 	public static final float BASE_SP = 15f;
 	private static float scale = -1f;
+	private static float display = 1f;
 	public static boolean outlineOn = true;
 
 	private Fonts() {
@@ -28,10 +29,23 @@ public final class Fonts {
 		return 1f;
 	}
 
+	private static float ofDisplay(String v) {
+		if ("small".equals(v)) return 0.9f;
+		if ("large".equals(v)) return 1.12f;
+		return 1f;
+	}
+
+	/** Display size: scales every size (text and spacing) of the app's own screens. */
+	public static float display(Context c) {
+		if (scale < 0) reload(c);
+		return display;
+	}
+
 	/** Re-reads the preset; call when the setting may have changed. */
 	public static void reload(Context c) {
 		SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
 		scale = of(sp.getString("pref_font_size", "medium"));
+		display = ofDisplay(sp.getString("pref_display_size", "medium"));
 		outlineOn = sp.getBoolean("pref_font_outline", true);
 		ru.playsoftware.j2meloader.home.Brand.highContrast = sp.getBoolean("high_contrast", false);
 		ru.playsoftware.j2meloader.home.Brand.amoled = sp.getBoolean("amoled", false);
@@ -69,26 +83,31 @@ public final class Fonts {
 		return k;
 	}
 
-	/** Base text size in pixels. */
+	/** Base text size in pixels: font size x display size, the same everywhere (not tied to the phone resolution). */
 	public static float px(Context c) {
-		if (k > 0) return 13.5f * k * scale(c);
-		return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, BASE_SP * scale(c) * view,
+		return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, BASE_SP * scale(c) * display(c),
 				c.getResources().getDisplayMetrics());
 	}
 
-	/** A spacing value (in pixels) scaled to the virtual screen. */
+	/** A spacing value (in pixels), scaled by the display size only. */
 	public static int u(int v) {
-		return Math.max(1, Math.round(v * (k > 0 ? k : view)));
+		return f(v);
 	}
 
-	/** Stable spacing for list/assistant screens (dp, independent of the phone-screen scale). */
+	/** Stable spacing / icon size in pixels: dp times the display size. */
 	public static int f(int v) {
-		return Math.max(1, Math.round(v * android.content.res.Resources.getSystem().getDisplayMetrics().density));
+		return Math.max(1, Math.round(v * android.content.res.Resources.getSystem().getDisplayMetrics().density * display));
 	}
 
-	/** Stable text size for list/assistant screens: only the font-size setting applies. */
+	/** Text size in pixels for code-drawn views: dp times the display size and the font size. */
+	public static float t(int v) {
+		if (scale < 0) return f(v);
+		return f(v) * scale;
+	}
+
+	/** Same as {@link #apply}. */
 	public static void applyFixed(TextView t, float factor) {
-		t.setTextSize(TypedValue.COMPLEX_UNIT_SP, BASE_SP * scale(t.getContext()) * factor);
+		apply(t, factor);
 	}
 
 	/** Applies the base size (times a relative factor) to a TextView. */

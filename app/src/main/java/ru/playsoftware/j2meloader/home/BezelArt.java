@@ -122,6 +122,33 @@ final class BezelArt {
 		screenWindow(v, c, sl, st, sr, sb, dp(v, 6));
 	}
 
+	/** Landscape bezel: the same tinted plastic as portrait, a slim frame around the glass so the keys sit right next to it. */
+	static void landscape(View v, Canvas c, float w, float h, float sl, float st, float sr, float sb) {
+		P.setStyle(Paint.Style.FILL);
+		P.setShader(null);
+		P.setColorFilter(Chassis.themeFilter());
+		P.setShader(new LinearGradient(0, 0, 0, h, 0xFF454A51, 0xFF272A2F, Shader.TileMode.CLAMP));
+		c.drawRect(0, 0, w, h, P);
+		P.setShader(null);
+		P.setColorFilter(null);
+		c.save();
+		c.clipRect(0, 0, w, h);
+		BodyFill.paintTexture(v, c, 0.28f);
+		c.restore();
+		P.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x33FFFFFF, 0x00000000, 0x33000000},
+				new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+		c.drawRect(0, 0, w, h, P);
+		P.setShader(null);
+		// earpiece grille on the left rim, like a phone turned on its side
+		float ey = h / 2f, ex = dp(v, 3.5f);
+		if (sl > dp(v, 6)) {
+			R.set(ex - dp(v, 1.5f), ey - dp(v, 24), ex + dp(v, 1.5f), ey + dp(v, 24));
+			P.setColor(0xFF0F1114);
+			c.drawRoundRect(R, dp(v, 2), dp(v, 2), P);
+		}
+		screenWindow(v, c, sl, st, sr, sb, dp(v, 5));
+	}
+
 	/** Black glass window with a thin rim and an inner shadow. */
 	static void screenWindow(View v, Canvas c, float l, float t, float r, float b, float rad) {
 		R.set(l - dp(v, 3), t - dp(v, 3), r + dp(v, 3), b + dp(v, 3));

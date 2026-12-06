@@ -19,7 +19,14 @@ final class GameTools {
 				act.getString(R.string.tools_group_speed), "Layout & phones", "Saves & sound", "Capture"};
 	}
 
+	/** Keeps the game frozen while a tools menu is open; closing the menu resumes it. */
+	private void freeze() {
+		javax.microedition.lcdui.StateHook.pause();
+		act.screenMenu.onHidePause = javax.microedition.lcdui.StateHook::resume;
+	}
+
 	void show() {
+		freeze();
 		final String[] groups = groupNames();
 		final android.content.SharedPreferences pp = PadPrefs.get(act);
 		final boolean az = pp.getBoolean("tools_sort_az", false);
@@ -43,11 +50,7 @@ final class GameTools {
 
 	private void restartGame() {
 		act.screenConfirm("Restart game", "Close this game and start it again?", () -> {
-			final android.content.Context app = act.getApplicationContext();
-			final String p = act.appPath, n = act.gameKey;
-			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-					() -> ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false), 1500);
-			MidletThread.destroyApp();
+			act.relaunch();
 		});
 	}
 
@@ -79,6 +82,7 @@ final class GameTools {
 					break;
 				case 6:
 					if (act.current instanceof Canvas) act.takeScreenshot();
+					else act.toast("Nothing to capture");
 					break;
 				case 7:
 					restartGame();
@@ -133,6 +137,7 @@ final class GameTools {
 	}
 
 	private void showToolGroup(int group, String title, boolean az) {
+		freeze();
 		final java.util.List<String> names = new java.util.ArrayList<>();
 		final java.util.List<Integer> icons = new java.util.ArrayList<>();
 		final java.util.List<Runnable> acts = new java.util.ArrayList<>();
@@ -157,8 +162,6 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.bar_quick_switch), R.drawable.ic_bar_switch, act::quickSwitchPhone);
 				break;
 			case 3: // saves and sound
-				addTool(names, icons, acts, "Save state...", R.drawable.ic_pm_save, () -> act.pickStateSlot(true));
-				addTool(names, icons, acts, "Load state...", R.drawable.ic_pm_load, () -> act.pickStateSlot(false));
 				addTool(names, icons, acts, act.autoSaveOn() ? "Auto save when leaving: on" : "Auto save when leaving: off",
 						R.drawable.ic_app_music, () -> {
 							PadPrefs.get(act).edit().putBoolean("autosave_" + act.gameKey, !act.autoSaveOn()).apply();
@@ -186,6 +189,7 @@ final class GameTools {
 			default: // capture
 				addTool(names, icons, acts, act.getString(R.string.bar_screenshot), R.drawable.ic_game_screenshot, () -> {
 					if (act.current instanceof Canvas) act.takeScreenshot();
+					else act.toast("Nothing to capture");
 				});
 				addTool(names, icons, acts, act.getString(R.string.x_record), R.drawable.ic_cam_record_video, act::toggleRecording);
 				addTool(names, icons, acts, "Restart game", R.drawable.ic_pm_restart, this::restartGame);

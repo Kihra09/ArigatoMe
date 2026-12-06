@@ -1061,7 +1061,7 @@ final class GameApps {
 				for (long x : v) max = Math.max(max, x);
 				final int n = v.length;
 				float colW = w / n, base = h - Fonts.f(16);
-				pt.setTextSize(Fonts.f(10));
+				pt.setTextSize(Fonts.t(10));
 				pt.setTextAlign(android.graphics.Paint.Align.CENTER);
 				for (int i = 0; i < n; i++) {
 					float bh = Math.max(v[i] > 0 ? Fonts.f(4) : 0, (base - Fonts.f(14)) * v[i] / max);
@@ -1101,7 +1101,7 @@ final class GameApps {
 				long max = Math.max(1, data.get(0).getValue());
 				float labW = w * 0.38f, valW = w * 0.20f;
 				float barX = labW + Fonts.f(4), barW = w - labW - valW - Fonts.f(8);
-				pt.setTextSize(Fonts.f(10));
+				pt.setTextSize(Fonts.t(10));
 				float isz = Fonts.f(22);
 				for (int i = 0; i < data.size(); i++) {
 					float y = i * rowH + Fonts.f(4);

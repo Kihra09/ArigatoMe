@@ -58,6 +58,7 @@ public class EmulatorApplication extends Application {
 	@Override
 	public void onCreate() {
 		super.onCreate();
+		ru.playsoftware.j2meloader.util.Fonts.reload(this);
 		ru.playsoftware.j2meloader.util.Migrations.run(this);
 		// write every crash to a text file so it can be sent for a fix
 		final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();

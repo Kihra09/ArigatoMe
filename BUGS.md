@@ -104,3 +104,10 @@ Open
 - C: Rotate screen restored (Pause menu, Game tools, Settings); new resolution presets with switch (⇄) for 320x240/640x360/800x480; fullscreen centres the screen with controls kept at their side. Not device-tested.
 - D: Neon Racer low-poly 3D arcade racer (swipe lanes, tap = nitro). Perspective projection is hand-coded; tune speeds/collision boxes on device.
 - Open: instant load state, cleartext traffic, keypad size options, `c3-00.png` was deleted (apply `git rm` if the zip doesn't remove it).
+
+## update154 (v2.0.9)
+- Landscape: default is now the phone skin (T9 keys beside the screen) with a themed bezel like portrait; size editable in Settings > Controls > "Landscape keypad size" (Tiny..Large). Box keys stay selectable under "Landscape controls".
+- Fonts: one size everywhere. Font size (very small..very large) x Display size (small/medium/large) now drive every menu, incl. game tools, 3-bar menu, assistant. Text no longer follows the phone resolution (`Fonts.px/u/f/t`).
+- Game quit when rotating/restarting: the restart now waits until the phone releases the game (`MicroActivity.relaunch`).
+- Game tools: Save/Load state rows removed (they stay in the Pause menu); the game stays frozen while tools menus are open; touch Back goes up one level; "Nothing to capture" toast.
+- Known/not fixed (audit): several unreachable Settings pages (profiles, tones, shortcuts, connectivity...), duplicate "Screen scaling" rows with different labels, British/American spelling mix, raw language tag in Display language.

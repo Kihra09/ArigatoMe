@@ -484,14 +484,16 @@ final class SettingsApp extends MiniApps.App {
 			l.add(padRow("Lock layout editing", "pad_locked", new String[]{"Unlocked", "Locked"}, new int[]{0, 1}, 0));
 			l.add(row("Landscape controls", () -> {
 				android.content.SharedPreferences pp = PadPrefs.get(getContext());
-				if (pp.getBoolean("land_box", true)) return "Box keys (customizable)";
-				return pp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
+				if (pp.getBoolean("land_box", false)) return "Box keys (customizable)";
+				return pp.getBoolean("land_classic", false) ? "Classic" : "Phone skin";
 			}, () -> host.pick("Landscape controls", new String[]{"Box keys (customizable)", "Classic", "Phone skin"}, i -> {
 				PadPrefs.get(getContext()).edit().putBoolean("land_box", i == 0)
 						.putBoolean("land_classic", i != 2).apply();
 				host.applyLook();
 				refresh();
 			})));
+			l.add(padRow("Landscape keypad size", "land_size", new String[]{"Tiny", "Small", "Normal", "Large"},
+					new int[]{0, 1, 2, 3}, 2));
 			return l;
 		});
 	}
@@ -591,6 +593,20 @@ final class SettingsApp extends MiniApps.App {
 				return "Medium";
 			}, () -> host.pick("Font size", fnames, i -> {
 				sp.edit().putString("pref_font_size", fvals[i]).commit();
+				ru.playsoftware.j2meloader.util.Fonts.reload(getContext());
+				if (getContext() instanceof android.app.Activity) {
+					final android.app.Activity a = (android.app.Activity) getContext();
+					postDelayed(a::recreate, 150);
+				}
+			})));
+			final String[] dnames = {"Small", "Medium", "Large"};
+			final String[] dvals = {"small", "medium", "large"};
+			l.add(row("Display size", () -> {
+				String cur = sp.getString("pref_display_size", "medium");
+				for (int i = 0; i < dvals.length; i++) if (dvals[i].equals(cur)) return dnames[i];
+				return "Medium";
+			}, () -> host.pick("Display size", dnames, i -> {
+				sp.edit().putString("pref_display_size", dvals[i]).commit();
 				ru.playsoftware.j2meloader.util.Fonts.reload(getContext());
 				if (getContext() instanceof android.app.Activity) {
 					final android.app.Activity a = (android.app.Activity) getContext();
@@ -777,7 +793,7 @@ final class SettingsApp extends MiniApps.App {
 						})));
 			}
 			l.add(row("Picture dimming", () -> new String[]{"None", "Light", "Medium", "Strong"}[
-					ru.playsoftware.j2meloader.util.MyTheme.dim()], () -> host.pick("Dimming",
+					ru.playsoftware.j2meloader.util.MyTheme.dim()], () -> host.pick("Picture dimming",
 					new String[]{"None", "Light", "Medium", "Strong"}, k -> {
 						ru.playsoftware.j2meloader.util.MyTheme.setDim(c, k);
 						host.applyLook();

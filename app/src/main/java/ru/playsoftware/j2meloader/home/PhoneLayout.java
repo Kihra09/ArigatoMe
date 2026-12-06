@@ -252,14 +252,22 @@ public class PhoneLayout {
 		}
 	}
 
+	/** Width of each landscape key block as a fraction of the long screen side (Settings > Landscape keypad size). */
+	public static final float[] LAND_FRACS = {0.22f, 0.26f, 0.30f, 0.34f};
+
+	public static float landKeyFrac(Context c) {
+		int i = PadPrefs.get(c).getInt("land_size", 2);
+		return LAND_FRACS[Math.max(0, Math.min(LAND_FRACS.length - 1, i))];
+	}
+
 	/** Landscape with the box-shaped, fully customizable keys (the default). */
 	private boolean boxOn() {
-		return land && hasKeypad && !gamepad && PadPrefs.get(context).getBoolean("land_box", true);
+		return land && hasKeypad && !gamepad && PadPrefs.get(context).getBoolean("land_box", false);
 	}
 
 	private boolean chassisOn() {
 		return chassis != null && hasKeypad && !gamepad && !boxOn()
-				&& !(land && PadPrefs.get(context).getBoolean("land_classic", true));
+				&& !(land && PadPrefs.get(context).getBoolean("land_classic", false));
 	}
 
 	public int panelColor() {
@@ -360,8 +368,7 @@ public class PhoneLayout {
 			DisplayMetrics dmS = context.getResources().getDisplayMetrics();
 			int longS = Math.max(dmS.widthPixels, dmS.heightPixels);
 			int shortS = Math.min(dmS.widthPixels, dmS.heightPixels);
-			float fS = PhoneKeypadView.sizeFactor(context) / 0.9f;
-			int wb = (int) Math.min(longS * 0.30f * Math.max(1f, fS), longS * 0.36f);
+			int wb = (int) Math.min(longS * landKeyFrac(context), shortS * 1.2f);
 			boolean right = !"left".equals(side());
 			LinearLayout.LayoutParams lpb = new LinearLayout.LayoutParams(wb, ViewGroup.LayoutParams.MATCH_PARENT);
 			LinearLayout.LayoutParams lpb2 = new LinearLayout.LayoutParams(wb, ViewGroup.LayoutParams.MATCH_PARENT);

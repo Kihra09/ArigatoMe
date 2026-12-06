@@ -424,7 +424,7 @@ public class ScreenMenuView extends View {
 		float y = e.getY(), x = e.getX();
 		if (drawBar && y > getHeight() - barH()) {
 			if (x < getWidth() / 2f) leftSoft();
-			else if (!rightLabel.isEmpty()) hide();
+			else if (!rightLabel.isEmpty()) cancel();
 			return true;
 		}
 		if (tabAction != null && y < titleH() && x > getWidth() * 0.6f) {

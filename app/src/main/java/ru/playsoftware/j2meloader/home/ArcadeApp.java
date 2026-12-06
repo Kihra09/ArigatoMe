@@ -58,7 +58,7 @@ final class ArcadeApp extends MiniApps.App {
 			protected void onDraw(Canvas cv) {
 				Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 				p.setTypeface(Fonts.bold(getContext()));
-				p.setTextSize(Fonts.f(30));
+				p.setTextSize(Fonts.t(30));
 				float y = getHeight() * 0.75f, d = Fonts.f(2);
 				p.setColor(CYAN);
 				cv.drawText(t, d, y, p);
@@ -361,7 +361,7 @@ final class ArcadeApp extends MiniApps.App {
 		void topBar(Canvas cv, String left) {
 			p.setColor(0x88000000);
 			cv.drawRect(0, 0, getWidth(), Fonts.f(30), p);
-			p.setTextSize(Fonts.f(14));
+			p.setTextSize(Fonts.t(14));
 			p.setColor(YEL);
 			cv.drawText(left, Fonts.f(10), Fonts.f(21), p);
 			p.setColor(INK);
@@ -375,7 +375,7 @@ final class ArcadeApp extends MiniApps.App {
 			cv.drawRect(0, 0, getWidth(), getHeight(), p);
 			glitchText(cv, big, getWidth() / 2f, getHeight() * 0.42f, Fonts.f(30), true);
 			p.setColor(INK);
-			p.setTextSize(Fonts.f(15));
+			p.setTextSize(Fonts.t(15));
 			p.setTextAlign(Paint.Align.CENTER);
 			cv.drawText(small, getWidth() / 2f, getHeight() * 0.42f + Fonts.f(34), p);
 			p.setColor(YEL);
@@ -561,7 +561,7 @@ final class ArcadeApp extends MiniApps.App {
 			p.setTextAlign(Paint.Align.LEFT);
 			cv.restore();
 			// fake stream chat
-			p.setTextSize(Fonts.f(12));
+			p.setTextSize(Fonts.t(12));
 			for (int i = 0; i < 3; i++) {
 				int idx = ((int) (t / 2.5f) + i) % CHAT.length;
 				float age = (t / 2.5f) % 1f;
@@ -875,7 +875,7 @@ final class ArcadeApp extends MiniApps.App {
 				}
 			}
 			p.setColor(DIM);
-			p.setTextSize(Fonts.f(13));
+			p.setTextSize(Fonts.t(13));
 			p.setTextAlign(Paint.Align.CENTER);
 			cv.drawText("swipe to slide and join the same numbers", w / 2f, oy + side + Fonts.f(24), p);
 			p.setTextAlign(Paint.Align.LEFT);
@@ -1057,14 +1057,14 @@ final class ArcadeApp extends MiniApps.App {
 			// judgement and combo
 			if (judgeAge < 0.6f) {
 				p.setColor("MISS".equals(judge) ? 0xFFFF5F5F : "PERFECT".equals(judge) ? YEL : CYAN);
-				p.setTextSize(Fonts.f(18));
+				p.setTextSize(Fonts.t(18));
 				p.setTextAlign(Paint.Align.CENTER);
 				cv.drawText(judge, hitX, h * 0.52f, p);
 				p.setTextAlign(Paint.Align.LEFT);
 			}
 			if (combo >= 3) {
 				p.setColor(INK);
-				p.setTextSize(Fonts.f(24));
+				p.setTextSize(Fonts.t(24));
 				p.setTextAlign(Paint.Align.CENTER);
 				cv.drawText(combo + " combo", w * 0.62f, h * 0.2f, p);
 				p.setTextAlign(Paint.Align.LEFT);
@@ -1075,10 +1075,10 @@ final class ArcadeApp extends MiniApps.App {
 			p.setColor(hp > 35f ? CYAN : PINK);
 			cv.drawRoundRect(new RectF(Fonts.f(10), h - Fonts.f(22), Fonts.f(10) + (w * 0.45f - Fonts.f(10)) * hp / 100f, h - Fonts.f(10)), Fonts.f(6), Fonts.f(6), p);
 			p.setColor(INK);
-			p.setTextSize(Fonts.f(11));
+			p.setTextSize(Fonts.t(11));
 			cv.drawText("mental", w * 0.46f + Fonts.f(4), h - Fonts.f(11), p);
 			// fake chat
-			p.setTextSize(Fonts.f(12));
+			p.setTextSize(Fonts.t(12));
 			for (int i = 0; i < 3; i++) {
 				int idx = ((int) (bpmT / 2.5f) + i) % CHAT.length;
 				float age = (bpmT / 2.5f) % 1f;
@@ -1570,13 +1570,13 @@ final class ArcadeApp extends MiniApps.App {
 			cv.drawRect(mx - 2, my - 2, mx + mw + 2, my + Fonts.f(10) + 2, p);
 			p.setColor(boost > 0f ? YEL : CYAN);
 			cv.drawRect(mx, my, mx + mw * nitro, my + Fonts.f(10), p);
-			p.setTextSize(Fonts.f(11));
+			p.setTextSize(Fonts.t(11));
 			p.setColor(INK);
 			p.setTextAlign(Paint.Align.CENTER);
 			cv.drawText("tap = nitro", w / 2f, my - Fonts.f(4), p);
 			if (bonus > 0f) {
 				p.setColor(YEL);
-				p.setTextSize(Fonts.f(18));
+				p.setTextSize(Fonts.t(18));
 				cv.drawText("CLOSE CALL +5", w / 2f, h * 0.22f, p);
 			}
 			p.setTextAlign(Paint.Align.LEFT);

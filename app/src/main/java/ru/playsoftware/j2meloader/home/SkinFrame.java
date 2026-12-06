@@ -156,7 +156,7 @@ public class SkinFrame extends FrameLayout {
 		if (!skin) {
 			setPadding(0, 0, 0, 0);
 		} else if (land) {
-			setPadding(dp(14), dp(10), dp(14), dp(10));
+			setPadding(dp(7), dp(9), dp(7), dp(9));
 		} else {
 			setPadding(dp(14), dp(42), dp(14), dp(10));
 		}
@@ -281,7 +281,8 @@ public class SkinFrame extends FrameLayout {
 			drawMatched(c, w, h);
 			return;
 		}
-		// the screen is always black; everything around it is the phone body (keypad colour)
+		BezelArt.landscape(this, c, w, h, getPaddingLeft(), getPaddingTop(), w - getPaddingRight(), h - getPaddingBottom());
+		if (true) return;
 		paint.setStyle(Paint.Style.FILL);
 		paint.setColor(0xFF000000);
 		rect.set(getPaddingLeft() - dp(3), getPaddingTop() - dp(3),
