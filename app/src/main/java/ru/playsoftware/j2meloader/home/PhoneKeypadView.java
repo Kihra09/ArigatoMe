@@ -427,7 +427,7 @@ public class PhoneKeypadView extends View {
 		invalidate();
 	}
 
-	/** Colour behind the keypad (so the window background can match it). */
+	/** Color behind the keypad (so the window background can match it). */
 	public int panelColor() {
 		return 0xFF000000 | panel;
 	}
@@ -541,7 +541,7 @@ public class PhoneKeypadView extends View {
 		c.drawLine(cx - 36, cy, cx + 36, cy, icon);
 	}
 
-	/** Call (green) or end (orange, with a power mark) glyph centred on (cx, cy). */
+	/** Call (green) or end (orange, with a power mark) glyph centered on (cx, cy). */
 	private void handset(Canvas c, float cx, float cy, boolean end) {
 		c.save();
 		c.translate(cx, cy);
@@ -612,7 +612,7 @@ public class PhoneKeypadView extends View {
 			c.drawPath(path, fill);
 			c.restore();
 		}
-		// groove around the centre key
+		// groove around the center key
 		stroke.setColor(0x55000000);
 		stroke.setStrokeWidth(6);
 		tmp.set(34, 34, 278, 278);

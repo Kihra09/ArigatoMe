@@ -547,7 +547,7 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 		}
 	}
 
-	/** The icon with a very small streak badge centred at the bottom; grey when the streak is not active today. */
+	/** The icon with a very small streak badge centered at the bottom; grey when the streak is not active today. */
 	public static Drawable badged(Drawable d, String text, boolean active) {
 		try {
 			int sz = 96;

@@ -136,6 +136,38 @@ final class GameTools {
 		act.screenMenu.backAction = () -> showToolGroup(3, "Saves & sound", false);
 	}
 
+	private ru.playsoftware.j2meloader.config.ProfileModel model() {
+		return ru.playsoftware.j2meloader.config.PhoneProfiles.loadModel(
+				ru.playsoftware.j2meloader.config.PhoneProfiles.active(act));
+	}
+
+	private boolean textSharp() {
+		return !model().fontAA;
+	}
+
+	private boolean vibrationOn() {
+		return androidx.preference.PreferenceManager.getDefaultSharedPreferences(act).getBoolean("pref_vibration_switch", true);
+	}
+
+	private void filterMenu() {
+		final String[] n = {"Off", "CRT", "Scanlines", "LCD grid", "Game Boy green", "Sepia", "Dim", "Phone glass"};
+		final String[] v = {"off", "crt", "scan", "lcd", "gb", "sepia", "dim", "glass"};
+		act.screenMenu("Screen filter", n, 0, i -> {
+			ru.playsoftware.j2meloader.config.ProfileModel m = model();
+			m.filterMode = v[i];
+			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
+			act.toast("Filter applies when the game restarts");
+		});
+	}
+
+	private void upscaleMenu() {
+		final String[] n = {"Pixel-art (Scale2x/3x)", "Smooth", "Off"};
+		act.screenMenu("Upscaling", n, 0, i -> {
+			PadPrefs.get(act).edit().putInt("upscale_mode", i).apply();
+			act.toast("Upscaling applies when the game restarts");
+		});
+	}
+
 	private void showToolGroup(int group, String title, boolean az) {
 		freeze();
 		final java.util.List<String> names = new java.util.ArrayList<>();
@@ -149,6 +181,20 @@ final class GameTools {
 				addTool(names, icons, acts, "Landscape / portrait", R.drawable.ic_pm_rotate, act::toggleLandscape);
 				addTool(names, icons, acts, act.getString(R.string.x_rotation), R.drawable.ic_game_rotation_lock, act::showRotationLock);
 				addTool(names, icons, acts, act.getString(R.string.x_show_fps), R.drawable.ic_game_show_fps, act::toggleFps);
+				addTool(names, icons, acts, "Screen filter", R.drawable.ic_set_smooth, this::filterMenu);
+				addTool(names, icons, acts, "Upscaling", R.drawable.ic_set_smooth, this::upscaleMenu);
+				addTool(names, icons, acts, textSharp() ? "Sharper text: on" : "Sharper text: off", R.drawable.ic_set_screen, () -> {
+					ru.playsoftware.j2meloader.config.ProfileModel m = model();
+					m.fontAA = !m.fontAA;
+					ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
+					act.toast("Text change applies when the game restarts");
+					showToolGroup(group, title, az);
+				});
+				addTool(names, icons, acts, vibrationOn() ? "Vibration: on" : "Vibration: off", R.drawable.ic_game_rotation_lock, () -> {
+					android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(act);
+					sp.edit().putBoolean("pref_vibration_switch", !vibrationOn()).apply();
+					showToolGroup(group, title, az);
+				});
 				addTool(names, icons, acts, act.getString(R.string.x_battery_saver), R.drawable.ic_game_battery_saver, act::toggleSaver);
 				break;
 			case 1: // speed

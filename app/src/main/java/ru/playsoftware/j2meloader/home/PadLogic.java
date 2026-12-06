@@ -11,8 +11,8 @@ public final class PadLogic {
 	}
 
 	/**
-	 * D-pad touch: dx, dy are the touch offset from the pad centre, scaled so the pad edge is 1.
-	 * Inside the centre zone (dead) the touch is FIRE; otherwise the stronger axis wins.
+	 * D-pad touch: dx, dy are the touch offset from the pad center, scaled so the pad edge is 1.
+	 * Inside the center zone (dead) the touch is FIRE; otherwise the stronger axis wins.
 	 */
 	public static int dpadCode(float dx, float dy, float dead) {
 		if (Math.abs(dx) < dead && Math.abs(dy) < dead) return FIRE;

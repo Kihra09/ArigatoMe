@@ -441,7 +441,7 @@ public class GamePageView extends LinearLayout {
 		if (actions == null) return;
 		final boolean fav = actions.isFavorite(it);
 		new android.app.AlertDialog.Builder(getContext()).setTitle(it.getTitle())
-				.setItems(new String[]{fav ? "Remove from favourites" : "Add to favourites", "Rename", "Delete"}, (d, k) -> {
+				.setItems(new String[]{fav ? "Remove from favorites" : "Add to favorites", "Rename", "Delete"}, (d, k) -> {
 					if (k == 0) actions.toggleFavorite(it);
 					else if (k == 1) actions.rename(it);
 					else actions.delete(it);

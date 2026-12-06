@@ -61,7 +61,7 @@ public class LandscapeBoxPad extends View {
 		}
 	}
 
-	// per key: centre x, centre y (fractions of width / height), width and height scale, opacity
+	// per key: center x, center y (fractions of width / height), width and height scale, opacity
 	private float[] kx = new float[N], ky = new float[N], ksx = new float[N], ksy = new float[N], kal = new float[N];
 	private final ArrayDeque<float[][]> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
 	private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);

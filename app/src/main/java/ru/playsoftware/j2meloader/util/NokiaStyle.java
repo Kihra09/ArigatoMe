@@ -9,7 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import ru.playsoftware.j2meloader.home.Brand;
 
-/** Gives system dialogs the phone's own look: coloured title strip, flat soft-key bar, no material style. */
+/** Gives system dialogs the phone's own look: colored title strip, flat soft-key bar, no material style. */
 public final class NokiaStyle {
 	private NokiaStyle() {
 	}

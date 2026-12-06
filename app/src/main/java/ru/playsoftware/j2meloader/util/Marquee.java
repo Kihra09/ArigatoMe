@@ -3,7 +3,7 @@ package ru.playsoftware.j2meloader.util;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 
-/** Draws a label centred in a cell; if it is too wide it scrolls sideways with a short pause at each end. */
+/** Draws a label centered in a cell; if it is too wide it scrolls sideways with a short pause at each end. */
 public final class Marquee {
 	private Marquee() {
 	}

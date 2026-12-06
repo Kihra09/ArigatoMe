@@ -41,7 +41,7 @@ public final class OviMapsApp extends MiniApps.App {
 	private final ExecutorService loader = Executors.newFixedThreadPool(3);
 	private final MapView map;
 	private int z = 14;
-	private double cx, cy; // centre in world pixels at zoom z (256 px tiles)
+	private double cx, cy; // center in world pixels at zoom z (256 px tiles)
 	private final JSONArray pins = new JSONArray();
 	private boolean anyTile;
 	private volatile String lastErr = "";
@@ -522,7 +522,7 @@ public final class OviMapsApp extends MiniApps.App {
 				p.setColor(0xFFFFFFFF);
 				c.drawCircle(px, py - pr * 1.6f, pr * 0.4f, p);
 			}
-			// centre cursor
+			// center cursor
 			float mx = w / 2f, my = h / 2f, cr = text * 0.75f;
 			p.setColor(0xFFFFFFFF);
 			c.drawCircle(mx, my, cr, p);

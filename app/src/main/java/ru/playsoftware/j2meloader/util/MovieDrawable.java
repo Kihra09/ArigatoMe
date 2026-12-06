@@ -7,7 +7,7 @@ import android.graphics.Movie;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 
-/** Plays an animated GIF, centre-cropped to its bounds. Frames are rendered off-screen so it also works on hardware canvases. */
+/** Plays an animated GIF, center-cropped to its bounds. Frames are rendered off-screen so it also works on hardware canvases. */
 public class MovieDrawable extends Drawable {
 	private final Movie movie;
 	private final long start = System.currentTimeMillis();

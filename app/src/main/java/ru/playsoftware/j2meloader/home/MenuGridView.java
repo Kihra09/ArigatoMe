@@ -336,7 +336,7 @@ public class MenuGridView extends View {
 			return false;
 		}
 		android.graphics.Bitmap b = own(res);
-		// our own icons keep their colours; on a theme they sit on a tile in the theme's accent instead of being tinted
+		// our own icons keep their colors; on a theme they sit on a tile in the theme's accent instead of being tinted
 		if (th != null && !"plain".equals(androidx.preference.PreferenceManager.getDefaultSharedPreferences(getContext())
 				.getString("icon_style", "tile"))) {
 			Paint pl = new Paint(Paint.ANTI_ALIAS_FLAG);

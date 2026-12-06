@@ -44,7 +44,7 @@ public class CameraView extends FrameLayout implements SurfaceHolder.Callback {
 
 	private static final String[] EFFECTS = {Camera.Parameters.EFFECT_NONE, Camera.Parameters.EFFECT_SEPIA,
 			Camera.Parameters.EFFECT_MONO, Camera.Parameters.EFFECT_NEGATIVE};
-	private static final String[] EFFECT_NAMES = {"Normal", "Sepia", "Greyscale", "Negative"};
+	private static final String[] EFFECT_NAMES = {"Normal", "Sepia", "Grayscale", "Negative"};
 	private static final String[] WB = {Camera.Parameters.WHITE_BALANCE_AUTO,
 			Camera.Parameters.WHITE_BALANCE_DAYLIGHT, Camera.Parameters.WHITE_BALANCE_CLOUDY_DAYLIGHT,
 			Camera.Parameters.WHITE_BALANCE_INCANDESCENT, Camera.Parameters.WHITE_BALANCE_FLUORESCENT};

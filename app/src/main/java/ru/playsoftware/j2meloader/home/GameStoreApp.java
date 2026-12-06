@@ -17,7 +17,7 @@ import ru.playsoftware.j2meloader.util.PhoneStore;
 final class GameStoreApp extends MoreApps.ListApp {
 	private static final String BASE = "https://raw.githubusercontent.com/Kihra09/ArigatoMeOld/main/store/";
 	private final Handler ui = new Handler(Looper.getMainLooper());
-	/** file, title, category, author, licence, size in KB */
+	/** file, title, category, author, license, size in KB */
 	private final List<String[]> items = new ArrayList<>();
 	private boolean busy;
 

@@ -443,7 +443,7 @@ final class SettingsApp extends MiniApps.App {
 		return new Page("Phone settings", () -> {
 			List<Row> l = new ArrayList<>();
 			l.add(sub("Phone", this::phoneDetails));
-			l.add(sub("Look and feel", () -> new Page("Look and feel", () -> only("Fullscreen", "Accent colour",
+			l.add(sub("Look and feel", () -> new Page("Look and feel", () -> only("Fullscreen", "Accent color",
 					"AMOLED black", "High contrast", "Font size", "Font outline", "Menu icons"))));
 			l.add(sub("Home and menu", () -> new Page("Home and menu", () -> only("Wallpaper", "Weather", "Main menu view",
 					"Recent games on home screen", "Games bar on home screen"))));
@@ -469,7 +469,7 @@ final class SettingsApp extends MiniApps.App {
 		return new Page("Controls", () -> {
 			List<Row> l = new ArrayList<>();
 			l.add(padRow("Touch area", "pad_touch", new String[]{"Normal", "Large", "Huge"}, new int[]{0, 1, 2}, 0));
-			l.add(padRow("D-pad centre (fire) zone", "pad_dead", new String[]{"Small", "Normal", "Large", "Off"},
+			l.add(padRow("D-pad center (fire) zone", "pad_dead", new String[]{"Small", "Normal", "Large", "Off"},
 					new int[]{20, 32, 42, 0}, 32));
 			l.add(padRow("Hold delay", "pad_hold_ms", new String[]{"Fast (300 ms)", "Normal (450 ms)", "Slow (700 ms)"},
 					new int[]{300, 450, 700}, 450));
@@ -530,7 +530,7 @@ final class SettingsApp extends MiniApps.App {
 			}));
 			final String[] acNames = {"Phone's own", "Red", "Orange", "Green", "Teal", "Blue", "Purple", "Pink"};
 			final int[] acVals = {0, 0xFFE53935, 0xFFFB8C00, 0xFF43A047, 0xFF00ACC1, 0xFF1E88E5, 0xFF8E24AA, 0xFFEC407A};
-			l.add(row("Accent colour", () -> {
+			l.add(row("Accent color", () -> {
 				int cur = 0;
 				try {
 					cur = Integer.parseInt(sp.getString("accent_color", "0"));
@@ -538,7 +538,7 @@ final class SettingsApp extends MiniApps.App {
 				}
 				for (int i = 0; i < acVals.length; i++) if (acVals[i] == cur) return acNames[i];
 				return acNames[0];
-			}, () -> host.pick("Accent colour", acNames, i -> {
+			}, () -> host.pick("Accent color", acNames, i -> {
 				sp.edit().putString("accent_color", String.valueOf(acVals[i])).apply();
 				host.applyLook();
 				refresh();
@@ -583,7 +583,7 @@ final class SettingsApp extends MiniApps.App {
 							});
 						}
 					})));
-			l.add(choice("Menu icons", "icon_style", new String[]{"On a theme tile", "Original colours"},
+			l.add(choice("Menu icons", "icon_style", new String[]{"On a theme tile", "Original colors"},
 					new String[]{"tile", "plain"}, "tile"));
 						final String[] fnames = {"Very small", "Small", "Medium", "Large", "Very large"};
 			final String[] fvals = {"very_small", "small", "medium", "large", "very_large"};
@@ -986,19 +986,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 	private Page phone() {
 		return new Page("Phone", () -> {
 			List<Row> l = new ArrayList<>();
-			l.add(row("Display language", () -> {
-				String t = sp.getString("pref_language", "");
-				return t.isEmpty() ? "System default" : t;
-			}, () -> {
-				final String[] tags = {"", "en", "tl", "es", "fr", "de", "ja", "ru", "pt", "id", "it"};
-				final String[] names = {"System default", "English", "Filipino", "Español", "Français", "Deutsch",
-						"日本語", "Русский", "Português", "Indonesia", "Italiano"};
-				host.pick("Display language", names, i -> {
-					sp.edit().putString("pref_language", tags[i]).apply();
-					androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
-							androidx.core.os.LocaleListCompat.forLanguageTags(tags[i]));
-				});
-			}));
 			l.add(number("Automatic keyguard", "auto_lock", new String[]{"Off", "15 seconds", "30 seconds", "1 minute", "5 minutes"},
 					new int[]{0, 15, 30, 60, 300}, 0, null));
 			l.add(row("Memory status", null, this::memory));
@@ -1134,9 +1121,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 					}));
 			l.add(screenSizeRow("Screen size"));
 			l.add(screenSwitchRow());
-			l.add(modelChoice("Screen scaling", r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_scale_entries),
-					r.getStringArray(ru.playsoftware.j2meloader.R.array.phone_scale_values),
-					m -> String.valueOf(m.screenScaleType), (m, v) -> m.screenScaleType = Integer.parseInt(v)));
 			l.add(row("Reset this phone", () -> "Back to its default settings", () -> act.screenConfirm("Reset this phone",
 					"Put every setting of this phone back to its default?", () -> {
 						ru.playsoftware.j2meloader.config.Profile ph = ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext());
@@ -1242,20 +1226,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 	private Page emulatorPage() {
 		return new Page("Emulator settings", () -> {
 			List<Row> l = new ArrayList<>();
-			l.add(modelChoice("Speed", new String[]{"Fast (no limit)", "Normal (30 FPS)", "Battery saver (20 FPS)"},
-					new String[]{"fast", "normal", "saver"},
-					m -> m.fpsLimit == 0 ? "fast" : (m.fpsLimit <= 20 ? "saver" : "normal"),
-					(m, v) -> m.fpsLimit = "fast".equals(v) ? 0 : ("saver".equals(v) ? 20 : 30)));
-			l.add(modelToggle("Show FPS", m -> m.showFps, (m, v) -> m.showFps = v));
-			l.add(modelChoice("Screen scaling", new String[]{"Original size", "Fit to window", "Fill window", "Sharp pixels"},
-					new String[]{"0", "1", "2", "3"}, m -> String.valueOf(m.screenScaleType),
-					(m, v) -> m.screenScaleType = Integer.parseInt(v)));
-			l.add(modelChoice("Screen filter", new String[]{"Off", "CRT", "Scanlines", "LCD grid", "Game Boy green", "Sepia", "Dim", "Phone glass"},
-					new String[]{"off", "crt", "scan", "lcd", "gb", "sepia", "dim", "glass"},
-					m -> m.filterMode == null ? "off" : m.filterMode, (m, v) -> m.filterMode = v));
-			l.add(modelToggle("Sharper text", m -> !m.fontAA, (m, v) -> m.fontAA = !v));
-			l.add(toggle("Game vibration", "pref_vibration_switch", true));
-			l.add(toggle("Game tools", "pref_magic_tool", true));
 			l.add(new Row("Streak reminder", () -> ru.playsoftware.j2meloader.util.StreakReminder.enabled(getContext()) ? "On" : "Off", () -> {
 				sp.edit().putBoolean(ru.playsoftware.j2meloader.util.StreakReminder.PREF,
 						!ru.playsoftware.j2meloader.util.StreakReminder.enabled(getContext())).apply();
@@ -1269,7 +1239,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 					host.toast("Can't open battery settings");
 				}
 			}));
-			l.add(sub("More options", this::moreOptions));
 			return l;
 		});
 	}

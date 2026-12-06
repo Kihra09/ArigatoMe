@@ -24,12 +24,12 @@ import ru.playsoftware.j2meloader.util.Theme;
 final class SettingsStyler {
 	private SettingsStyler() {}
 
-	/** The menu background of the active theme (or the phone's panel colour). */
+	/** The menu background of the active theme (or the phone's panel color). */
 	static Drawable bg() {
 		return new ru.playsoftware.j2meloader.home.ThemeBg();
 	}
 
-	/** A row background: optional fill (theme picture or colour) and a thin line under it. */
+	/** A row background: optional fill (theme picture or color) and a thin line under it. */
 	private static final class RowBg extends Drawable {
 		private final Drawable fill;
 		private final int line;
@@ -71,7 +71,7 @@ final class SettingsStyler {
 		Brand.setCurrent(pm.phoneBrand, "light".equals(pm.uiTheme));
 	}
 
-	/** Colours, background and fonts of one settings row. */
+	/** Colors, background and fonts of one settings row. */
 	static void rowLook(View v, boolean header, boolean selected, float titleScale) {
 		TextView t = v.findViewById(android.R.id.title);
 		TextView sm = v.findViewById(android.R.id.summary);

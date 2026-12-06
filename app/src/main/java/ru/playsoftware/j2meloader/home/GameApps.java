@@ -116,7 +116,7 @@ final class GameApps {
 		@Override
 		protected void onSizeChanged(int w, int h, int ow, int oh) {
 			super.onSizeChanged(w, h, ow, oh);
-			// tablets and landscape: keep the column readable and centred
+			// tablets and landscape: keep the column readable and centered
 			try {
 				int max = Fonts.f(560);
 				FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) col.getLayoutParams();
@@ -330,7 +330,7 @@ final class GameApps {
 			return line;
 		}
 
-		/** Starts one of your favourite games, other than the one you played last. */
+		/** Starts one of your favorite games, other than the one you played last. */
 		private void quickPlay(Properties st) {
 			final List<String[]> games = new ArrayList<>(host.games());
 			if (games.isEmpty()) {

@@ -111,3 +111,9 @@ Open
 - Game quit when rotating/restarting: the restart now waits until the phone releases the game (`MicroActivity.relaunch`).
 - Game tools: Save/Load state rows removed (they stay in the Pause menu); the game stays frozen while tools menus are open; touch Back goes up one level; "Nothing to capture" toast.
 - Known/not fixed (audit): several unreachable Settings pages (profiles, tones, shortcuts, connectivity...), duplicate "Screen scaling" rows with different labels, British/American spelling mix, raw language tag in Display language.
+
+## update155 (v2.0.10)
+- Removed: Screen scaling rows, language row (Settings + legacy preference), game-only rows from Emulator settings (Speed, Show FPS, Screen filter, Sharper text, Game vibration, Game tools toggle, More options).
+- Game tools > Display now has Screen filter, Upscaling, Sharper text, Vibration (filter/upscaling/text apply on game restart).
+- American spelling (color, center, gray...) across UI strings.
+- Still unreachable (no menu links to them): profiles, tones, home-screen shortcuts, "My shortcuts", connectivity, enhancements, configuration, security. Awaiting the user's call: delete or link.

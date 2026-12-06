@@ -1,6 +1,6 @@
 package ru.playsoftware.j2meloader.home;
 
-/** Look of a phone brand (Nokia, Sony Ericsson, Samsung): colours, boot screen and jingle. */
+/** Look of a phone brand (Nokia, Sony Ericsson, Samsung): colors, boot screen and jingle. */
 public final class Brand {
 	public final String id, name, tagline;
 	public final int title, hi, darkBg, lightBg;
@@ -10,11 +10,11 @@ public final class Brand {
 
 	private static Brand current;
 	private static boolean light;
-	/** High-contrast mode: plain black / white, no theme colours. */
+	/** High-contrast mode: plain black / white, no theme colors. */
 	public static boolean highContrast;
 	/** Pure black backgrounds on dark phones (saves battery on OLED screens). */
 	public static boolean amoled;
-	/** Own accent colour (0 = the brand's). */
+	/** Own accent color (0 = the brand's). */
 	public static int accent;
 
 	private Brand(String id, String name, String tagline, int title, int hi, int darkBg, int lightBg,
@@ -70,7 +70,7 @@ public final class Brand {
 		return light;
 	}
 
-	/** Menu background: the theme's picture when a theme is active, else the translucent panel colour. */
+	/** Menu background: the theme's picture when a theme is active, else the translucent panel color. */
 	public static void paintBg(android.graphics.Canvas c, float w, float h) {
 		android.graphics.drawable.Drawable my = ru.playsoftware.j2meloader.util.MyTheme.get(ru.playsoftware.j2meloader.util.MyTheme.MENU);
 		if (my == null) my = ru.playsoftware.j2meloader.util.MyTheme.get(ru.playsoftware.j2meloader.util.MyTheme.WALLPAPER);
@@ -103,7 +103,7 @@ public final class Brand {
 		return light ? cur().lightBg : cur().darkBg;
 	}
 
-	/** Translucent panel colour so the wallpaper stays visible behind every system screen. */
+	/** Translucent panel color so the wallpaper stays visible behind every system screen. */
 	public static int panel() {
 		if (highContrast) return light ? 0xFFFFFFFF : 0xFF000000;
 		ru.playsoftware.j2meloader.util.Theme t = ru.playsoftware.j2meloader.util.Theme.cur;

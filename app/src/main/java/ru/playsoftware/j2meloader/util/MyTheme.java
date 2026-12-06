@@ -163,7 +163,7 @@ public final class MyTheme {
 		}
 	}
 
-	/** Paints a slot's picture centre-cropped to w x h. Returns true when it is animated (the caller keeps redrawing). */
+	/** Paints a slot's picture center-cropped to w x h. Returns true when it is animated (the caller keeps redrawing). */
 	public static boolean cover(Canvas c, Drawable d, float w, float h, int alpha) {
 		if (d == null) return false;
 		try {

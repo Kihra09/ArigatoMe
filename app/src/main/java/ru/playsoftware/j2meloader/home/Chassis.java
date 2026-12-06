@@ -127,7 +127,7 @@ public final class Chassis {
 		}
 	}
 
-	/** Colour behind the glass: follows the active theme. */
+	/** Color behind the glass: follows the active theme. */
 	public static int panel() {
 		ru.playsoftware.j2meloader.util.Theme th = ru.playsoftware.j2meloader.util.Theme.cur;
 		if (th == null) return 0xFF1A2330;
@@ -256,7 +256,7 @@ public final class Chassis {
 	private static Object tintFor;
 	private static android.graphics.ColorFilter tintFilter;
 
-	/** Colour filter that paints the bezel and keys in the active theme's colours (null = original look). */
+	/** Color filter that paints the bezel and keys in the active theme's colors (null = original look). */
 	public static synchronized android.graphics.ColorFilter themeFilter() {
 		ru.playsoftware.j2meloader.util.Theme th = ru.playsoftware.j2meloader.util.Theme.cur;
 		if (th == null) {

@@ -8,7 +8,7 @@ import android.view.View;
 
 import ru.playsoftware.j2meloader.util.Theme;
 
-/** Colour of the phone body (bezel and keypad): the theme wallpaper, blurred; plain grey without a theme. */
+/** Color of the phone body (bezel and keypad): the theme wallpaper, blurred; plain grey without a theme. */
 final class BodyFill {
 	private BodyFill() {
 	}
@@ -87,7 +87,7 @@ final class BodyFill {
 		int[] loc = new int[2];
 		v.getLocationInWindow(loc);
 		int rw = Math.max(1, root.getWidth()), rh = Math.max(1, root.getHeight());
-		// centre-crop the wallpaper over the whole window
+		// center-crop the wallpaper over the whole window
 		float sc = Math.max(rw / (float) b.getWidth(), rh / (float) b.getHeight());
 		int cw = Math.round(rw / sc), ch = Math.round(rh / sc);
 		S.set((b.getWidth() - cw) / 2, (b.getHeight() - ch) / 2, (b.getWidth() + cw) / 2, (b.getHeight() + ch) / 2);

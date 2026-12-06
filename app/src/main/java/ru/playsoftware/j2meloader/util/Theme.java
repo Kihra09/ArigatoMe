@@ -21,7 +21,7 @@ import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
-/** A Nokia Series 40 theme (.nth, unpacked): colours, backgrounds, highlights, icons. Both descriptor formats. */
+/** A Nokia Series 40 theme (.nth, unpacked): colors, backgrounds, highlights, icons. Both descriptor formats. */
 public final class Theme {
 	/** The theme that is applied everywhere, or null. */
 	public static volatile Theme cur;
@@ -343,14 +343,14 @@ public final class Theme {
 		return listSelFont != 0 ? listSelFont : (lum(hi()) > 140 ? 0xFF000000 : 0xFFFFFFFF);
 	}
 
-	/** A text colour that is readable on the title bar. */
+	/** A text color that is readable on the title bar. */
 	public int titleFg() {
 		int f = headerFont != 0 ? headerFont : statusFont;
 		if (f != 0 && Math.abs(lum(f) - lum(title())) > 90) return f;
 		return lum(title()) > 140 ? 0xFF000000 : 0xFFFFFFFF;
 	}
 
-	/** An accent colour dark enough to sit under white icons. */
+	/** An accent color dark enough to sit under white icons. */
 	public int accentDark() {
 		int a = hi();
 		return lum(a) > 120 ? mix(a, 0xFF000000, 0.55f) : a;
@@ -358,7 +358,7 @@ public final class Theme {
 
 	// ---------------------------------------------------------------- drawing
 
-	/** Draws the image to cover the rectangle (centre-cropped). */
+	/** Draws the image to cover the rectangle (center-cropped). */
 	public boolean fill(Canvas c, String name, float l, float t, float r, float b) {
 		Bitmap bm = bmp(name);
 		if (bm == null) return false;

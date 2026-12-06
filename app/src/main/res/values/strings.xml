@@ -739,7 +739,7 @@
     <string name="tools_order_az">Order: A-Z (tap for default)</string>
     <string name="tools_order_default">Order: default (tap for A-Z)</string>
     <string name="pref_font_outline">Text outline</string>
-    <string name="help_text">Menu opens the main menu. Options (left key) on the home screen adds widgets, switches profiles, locks the keypad or changes the phone. Unlock with Menu then *. Phones are separate: install the same game on each phone and set its own screen size. Themes (.nth) change colours, icons, sounds, wallpaper and the keypad. Problems? Phone settings, Tools, Log.</string>
+    <string name="help_text">Menu opens the main menu. Options (left key) on the home screen adds widgets, switches profiles, locks the keypad or changes the phone. Unlock with Menu then *. Phones are separate: install the same game on each phone and set its own screen size. Themes (.nth) change colors, icons, sounds, wallpaper and the keypad. Problems? Phone settings, Tools, Log.</string>
     <string name="keypad_mode">Keypad mode</string>
     <string-array name="keypad_mode_entries">
         <item>Normal (T9 keypad)</item>

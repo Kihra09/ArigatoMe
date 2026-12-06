@@ -993,7 +993,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		root.post(this::placeSlideHandle);
 	}
 
-	/** Portrait: on the bottom edge of the game screen. Landscape: bottom centre of the display. */
+	/** Portrait: on the bottom edge of the game screen. Landscape: bottom center of the display. */
 	private void placeSlideHandle() {
 		if (slideHandle == null || screenFrame == null) return;
 		android.widget.FrameLayout root = findViewById(R.id.midletFrame);
@@ -1695,7 +1695,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 	// ---------------------------------------------------------------- key settings
 	private static final String[] COLOR_NAMES = {"Default", "White", "Black", "Red", "Orange", "Yellow", "Green", "Cyan",
-			"Blue", "Purple", "Pink", "Grey"};
+			"Blue", "Purple", "Pink", "Gray"};
 	private static final int[] COLOR_VALS = {0, 0xFFFFFFFF, 0xFF000000, 0xFFE53935, 0xFFFB8C00, 0xFFFDD835, 0xFF43A047,
 			0xFF00ACC1, 0xFF1E88E5, 0xFF8E24AA, 0xFFEC407A, 0xFF757575};
 
@@ -1747,8 +1747,8 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				"Auto-fire: " + (turbo == 0 ? "Off" : turbo + " per second"),
 				"Combo: " + ru.playsoftware.j2meloader.home.PadCodes.comboName(v.getCombo()),
 				"Shape: " + shapes[Math.max(0, Math.min(3, v.getProp("shape")))],
-				"Button colour: " + colorName(v.getProp("bg")),
-				"Label colour: " + colorName(v.getProp("fg")),
+				"Button color: " + colorName(v.getProp("bg")),
+				"Label color: " + colorName(v.getProp("fg")),
 				"Feedback: " + hapN[Math.max(0, Math.min(3, v.getProp("hap")))],
 				v.hasSkin() ? "Remove picture skin" : "Picture skin…",
 				v.isExtra() ? "Delete this button" : v.isHiddenKey() ? "Show this key" : "Hide this key"};
@@ -1790,13 +1790,13 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 					});
 					break;
 				case 6:
-					screenMenu("Button colour", colorNames, 0, i -> {
+					screenMenu("Button color", colorNames, 0, i -> {
 						v.setProp("bg", COLOR_VALS[i]);
 						showKeySettings();
 					});
 					break;
 				case 7:
-					screenMenu("Label colour", colorNames, 0, i -> {
+					screenMenu("Label color", colorNames, 0, i -> {
 						v.setProp("fg", COLOR_VALS[i]);
 						showKeySettings();
 					});
@@ -2564,7 +2564,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		gameBarPanel = panel;
 	}
 
-	/** Gamepad button of the bar: hide or show the keypad, size, colours. */
+	/** Gamepad button of the bar: hide or show the keypad, size, colors. */
 	
 	private void onCharKey(int key, int action) {
 		if (current instanceof Canvas) {

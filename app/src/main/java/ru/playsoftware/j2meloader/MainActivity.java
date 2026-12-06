@@ -225,7 +225,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	private static final String[] MUSIC_TYPES = {"audio/*", "application/zip", "application/x-zip-compressed"};
 	private int state = HOME;
 	private java.util.List<ru.playsoftware.j2meloader.applist.AppItem> favs = new java.util.ArrayList<>();
-	/** Recently played games shown in the bottom row of the home screen (not favourites). */
+	/** Recently played games shown in the bottom row of the home screen (not favorites). */
 	private java.util.List<ru.playsoftware.j2meloader.applist.AppItem> recents = new java.util.ArrayList<>();
 
 	@Override
@@ -1952,7 +1952,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		return super.dispatchTouchEvent(ev);
 	}
 
-	/** Centre soft key: Menu on the home screen, Open elsewhere. */
+	/** Center soft key: Menu on the home screen, Open elsewhere. */
 	private void doCenter() {
 		ru.woesss.j2me.installer.InstallerDialog inst0 = ru.woesss.j2me.installer.InstallerDialog.active();
 		if (inst0 != null) {
@@ -2251,7 +2251,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	private android.graphics.drawable.Drawable centerBg;
 	private android.graphics.drawable.Drawable softDefaultBar;
 
-	/** Soft-key bar: the theme's key pictures and font colour, or the plain look when no theme is on. */
+	/** Soft-key bar: the theme's key pictures and font color, or the plain look when no theme is on. */
 	private void applySoftTheme() {
 		final TextView[] ts = {findViewById(R.id.soft_left), findViewById(R.id.soft_center), findViewById(R.id.soft_right)};
 		View bar = (View) ts[0].getParent();

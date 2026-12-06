@@ -513,7 +513,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		if (l.contains("move")) return R.drawable.ic_menu_phone;
 		if (l.contains("shortcut")) return R.drawable.ic_menu_shortcuts;
 		if (l.contains("rename")) return R.drawable.ic_set_text;
-		if (l.contains("categ")) return R.drawable.ic_menu_folder_organiser;
+		if (l.contains("categ")) return R.drawable.ic_menu_folder_organizer;
 		if (l.contains("install")) return R.drawable.ic_menu_sync;
 		if (l.contains("delete")) return R.drawable.ic_set_delete;
 		return R.drawable.ic_menu_applications;
@@ -621,7 +621,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		binding.gamesInstall.setTextColor(fg);
 		binding.gamesInstall.setOnClickListener(v -> installGame());
 		binding.gamesGallery.setColorFilter(fg);
-		binding.gamesAssist.setColorFilter(0xFFFFB300); // coloured so the assistant is easy to spot
+		binding.gamesAssist.setColorFilter(0xFFFFB300); // colored so the assistant is easy to spot
 		binding.gamesAssist.setOnClickListener(v -> openAssistant());
 		final Runnable glyph = () -> binding.gamesToggle.setText(isListMode() ? "\u25A6"
 				: savedViewType() == AppsListAdapter.LAYOUT_TYPE_CARD ? "\u2630" : "\u25AD");

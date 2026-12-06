@@ -270,12 +270,6 @@
             android:icon="@drawable/ic_setting_theme"
             android:title="@string/pref_theme_title"
             app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="pref_language"
-            android:icon="@drawable/ic_setting_translate"
-            android:title="@string/pref_language"
-            app:persistent="false"
-            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory android:key="cat_storage" android:title="@string/pref_category_storage">

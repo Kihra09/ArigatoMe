@@ -1,6 +1,6 @@
 package ru.playsoftware.j2meloader.config;
 
-/** Colour sets for the on-screen keypad (shared by the game menu and the in-game keypad). */
+/** Color sets for the on-screen keypad (shared by the game menu and the in-game keypad). */
 public final class VkThemes {
 	public static final String PREF = "pref_keypad_theme";
 

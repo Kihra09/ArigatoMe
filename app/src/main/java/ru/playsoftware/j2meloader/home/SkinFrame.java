@@ -129,11 +129,11 @@ public class SkinFrame extends FrameLayout {
 		}
 	}
 
-	/** One flat colour for the whole phone body: bezel and keypad. */
+	/** One flat color for the whole phone body: bezel and keypad. */
 	public static final int BODY = 0xFF44484E;
 	private boolean match;
 
-	/** Bezel drawn to match the T9 keypad picture (same body colour and silver rim). */
+	/** Bezel drawn to match the T9 keypad picture (same body color and silver rim). */
 	public void setMatch(boolean m) {
 		if (m == match) return;
 		match = m;

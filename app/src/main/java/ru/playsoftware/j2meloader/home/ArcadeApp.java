@@ -1297,7 +1297,7 @@ final class ArcadeApp extends MiniApps.App {
 	/** Low-poly 3D endless racer: real perspective projection of flat-shaded polygons. */
 	static final class RacerView extends GameView {
 		private static final float LANE = 3.2f, CAM_BACK = 8f, CAM_H = 3.4f, DRAW = 130f;
-		// traffic: {x, z (world), speed, colour idx, passed flag}; tips: {x, z}
+		// traffic: {x, z (world), speed, color idx, passed flag}; tips: {x, z}
 		private final List<float[]> cars = new ArrayList<>(), tips = new ArrayList<>();
 		private static final int[] PAINT = {0xFFFF5FB0, 0xFF5FE6F0, 0xFFFFD84A, 0xFFB69CFF, 0xFF7CE38B};
 		private int lane = 1, score, combo;

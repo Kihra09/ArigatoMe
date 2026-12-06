@@ -72,7 +72,7 @@ public class ImageKeypadView extends View {
 	private boolean multi, preview, pinchDone;
 	private float pinchD;
 	private static final int[] TINTS = {0, 0xFFE53935, 0xFF43A047, 0xFF1E88E5, 0xFFFDD835, 0xFF8E24AA};
-	// per-key behaviour: remap, hold, double tap, auto-fire, shape, colours, feedback, combo, picture skin, hidden
+	// per-key behavior: remap, hold, double tap, auto-fire, shape, colors, feedback, combo, picture skin, hidden
 	static final int XB = 5000, MAXX = 16;
 	public static boolean tester;
 	private int nx;
@@ -747,7 +747,7 @@ public class ImageKeypadView extends View {
 		return new RectF(r.right - h, r.bottom - h, r.right + h, r.bottom + h);
 	}
 
-	/** While dragging: snap the key's centre / edges to the middle of the pad and to the other keys, and remember the guide lines. */
+	/** While dragging: snap the key's center / edges to the middle of the pad and to the other keys, and remember the guide lines. */
 	private void autoAlign() {
 		guideX = guideY = Float.NaN;
 		if (!align || selItem < 0 || !live(selItem)) return;
@@ -913,7 +913,7 @@ public class ImageKeypadView extends View {
 			dst.set(ox, 0, ox + bw * s, (bot - top) * s);
 		}
 		if (flat) {
-			// only the keys: the body behind them is the theme colour
+			// only the keys: the body behind them is the theme color
 			for (int i = 0; i < ch.keys.size(); i++) {
 				Chassis.Key k = ch.keys.get(i);
 				if (cut(k.r)) continue;
@@ -1033,7 +1033,7 @@ public class ImageKeypadView extends View {
 
 	private int[] patch;
 
-	/** Colour of the body just outside a key, to cover the place the key used to be in. */
+	/** Color of the body just outside a key, to cover the place the key used to be in. */
 	private int patchColor(Bitmap b, int i) {
 		if (patch == null || patch.length != items()) patch = new int[items()];
 		if (patch[i] == 0) {
@@ -1143,7 +1143,7 @@ public class ImageKeypadView extends View {
 		else c.drawRoundRect(r, dp(10), dp(10), p);
 	}
 
-	/** Keys with their own shape, colour or picture, extra buttons, sticks and swipe zones. */
+	/** Keys with their own shape, color or picture, extra buttons, sticks and swipe zones. */
 	private void drawCustomKeys(Canvas c) {
 		try {
 			int n = ch.keys.size();
@@ -1290,7 +1290,7 @@ public class ImageKeypadView extends View {
 		return best;
 	}
 
-	/** Hit test in screen pixels: every key is at least 48 dp to hit; where those areas overlap the nearest centre wins. */
+	/** Hit test in screen pixels: every key is at least 48 dp to hit; where those areas overlap the nearest center wins. */
 	private int hitCustom(float x, float y) {
 		int n = ch.keys.size();
 		for (int i = items() - 1; i > n; i--) {
@@ -1382,7 +1382,7 @@ public class ImageKeypadView extends View {
 						if (resizing) {
 							RectF base = baseRect(selItem);
 							float bw = Math.max(1f, base.width()), bh = Math.max(1f, base.height());
-							// the far corner stays put: growing by d moves the centre by d/2
+							// the far corner stays put: growing by d moves the center by d/2
 							csx[selItem] = Math.max(0.4f, Math.min(3f, csx[selItem] + mx / bw));
 							csy[selItem] = Math.max(0.4f, Math.min(3f, csy[selItem] + my / bh));
 							cdx[selItem] += mx / 2f / s;
@@ -1730,7 +1730,7 @@ public class ImageKeypadView extends View {
 		}
 	}
 
-	/** Size of the D-pad's centre (fire) zone, from the Control feel settings. */
+	/** Size of the D-pad's center (fire) zone, from the Control feel settings. */
 	private float dead() {
 		return pi("pad_dead", 32) / 100f;
 	}

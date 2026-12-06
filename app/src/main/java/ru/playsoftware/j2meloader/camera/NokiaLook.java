@@ -6,7 +6,7 @@ import android.graphics.Matrix;
 
 import java.util.Random;
 
-/** Makes a photo look like a 2 MP fixed-focus Nokia C2-03: soft detail, punchy daylight colours,
+/** Makes a photo look like a 2 MP fixed-focus Nokia C2-03: soft detail, punchy daylight colors,
  * low dynamic range, noisy shadows and a little vignette. */
 final class NokiaLook {
 	private NokiaLook() {
@@ -46,7 +46,7 @@ final class NokiaLook {
 				int c = px[y * ow + x];
 				float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
 				float lum = 0.299f * r + 0.587f * g + 0.114f * b;
-				// punchy colour: boost saturation
+				// punchy color: boost saturation
 				r = lum + (r - lum) * 1.35f;
 				g = lum + (g - lum) * 1.35f;
 				b = lum + (b - lum) * 1.35f;

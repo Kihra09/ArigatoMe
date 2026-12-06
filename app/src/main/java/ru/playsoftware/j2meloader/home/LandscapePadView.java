@@ -25,7 +25,7 @@ public class LandscapePadView extends View {
 			R.drawable.pad_k_2, R.drawable.pad_k_4, R.drawable.pad_k_6, R.drawable.pad_k_8,
 			R.drawable.pad_k_7, R.drawable.pad_k_9, R.drawable.pad_k_3, R.drawable.pad_k_1,
 			R.drawable.pad_ok, R.drawable.pad_k_star, R.drawable.pad_k_0, R.drawable.pad_k_hash};
-	/** centre x, centre y (fractions of width / height) and size (fraction of height) per key. */
+	/** center x, center y (fractions of width / height) and size (fraction of height) per key. */
 	private static final float[][] POS = {
 			{0.065f, 0.075f, 0.24f}, {0.935f, 0.075f, 0.24f},
 			{0.097f, 0.305f, 0.19f}, {0.057f, 0.39f, 0.19f}, {0.134f, 0.39f, 0.19f}, {0.097f, 0.47f, 0.19f},

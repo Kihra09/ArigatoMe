@@ -160,7 +160,7 @@ public final class Fonts {
 		p.setTextScaleX(1f);
 	}
 
-	/** Outline colour that reads against the given text colour (dark for light text, light for dark text). */
+	/** Outline color that reads against the given text color (dark for light text, light for dark text). */
 	public static int outlineFor(int color) {
 		int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
 		int lum = (r * 299 + g * 587 + b * 114) / 1000;

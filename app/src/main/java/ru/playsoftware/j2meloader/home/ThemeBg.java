@@ -5,7 +5,7 @@ import android.graphics.ColorFilter;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 
-/** Background that always paints the active theme's menu picture (or the phone panel colour). */
+/** Background that always paints the active theme's menu picture (or the phone panel color). */
 public final class ThemeBg extends Drawable {
 	@Override
 	public void draw(Canvas c) {

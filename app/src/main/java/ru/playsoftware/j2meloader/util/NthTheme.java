@@ -155,7 +155,7 @@ public final class NthTheme {
 		}
 	}
 
-	/** Downloads and installs one theme from the catalogue (does not apply it). Call off the main thread. */
+	/** Downloads and installs one theme from the catalog (does not apply it). Call off the main thread. */
 	public static boolean download(Context c, String id) {
 		if (id == null || !id.matches("[A-Za-z0-9_.-]+")) return false;
 		try {
