@@ -60,7 +60,7 @@ public final class HomeKeypadView {
 				l.onTab(-1);
 			} else if (key == PhoneKeypadView.POUND) {
 				l.onTab(1);
-			} else if (key >= PhoneKeypadView.NUM0 + 1 && key <= PhoneKeypadView.NUM0 + 9) {
+			} else if (key >= PhoneKeypadView.NUM0 && key <= PhoneKeypadView.NUM0 + 9) {
 				l.onNumber(key - PhoneKeypadView.NUM0);
 			}
 		};

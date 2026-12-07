@@ -15,8 +15,7 @@ final class GameTools {
 
 	/** Game tools: four groups, each opening its own short list (A-Z order is optional). */
 	private String[] groupNames() {
-		return new String[]{act.getString(R.string.tools_group_display),
-				act.getString(R.string.tools_group_speed), "Layout & phones", "Saves & sound", "Capture"};
+		return new String[]{act.getString(R.string.tools_group_display), "Layout & controls", "Saves & sound", "Capture"};
 	}
 
 	/** Keeps the game frozen while a tools menu is open; closing the menu resumes it. */
@@ -34,7 +33,7 @@ final class GameTools {
 		System.arraycopy(groups, 0, all, 0, groups.length);
 		all[groups.length] = az ? act.getString(R.string.tools_order_az) : act.getString(R.string.tools_order_default);
 		act.screenMenu.setIcons(new int[]{R.drawable.ic_game_screen_scale,
-				R.drawable.ic_game_speed, R.drawable.ic_bar_edit_layout, R.drawable.ic_app_music, R.drawable.ic_cam_record_video,
+				R.drawable.ic_bar_edit_layout, R.drawable.ic_app_music, R.drawable.ic_cam_record_video,
 				R.drawable.ic_opt_sort_az});
 		act.screenMenu(act.getString(R.string.bar_tools), all, 0, which -> {
 			if (which == groups.length) {
@@ -114,7 +113,7 @@ final class GameTools {
 						ru.playsoftware.j2meloader.config.Config.startApp(app, n, p, false);
 					}, 1500);
 				}));
-		act.screenMenu.backAction = () -> showToolGroup(3, "Saves & sound", false);
+		act.screenMenu.backAction = () -> showToolGroup(2, "Saves & sound", false);
 	}
 
 	/** Picks a MIDI soundfont for just this game (applies after the game restarts). */
@@ -133,7 +132,7 @@ final class GameTools {
 			PadPrefs.get(act).edit().putString("sb_" + act.gameKey, banks.get(i)).apply();
 			act.toast("Applies after the game restarts");
 		});
-		act.screenMenu.backAction = () -> showToolGroup(3, "Saves & sound", false);
+		act.screenMenu.backAction = () -> showToolGroup(2, "Saves & sound", false);
 	}
 
 	private ru.playsoftware.j2meloader.config.ProfileModel model() {
@@ -147,17 +146,6 @@ final class GameTools {
 
 	private boolean vibrationOn() {
 		return androidx.preference.PreferenceManager.getDefaultSharedPreferences(act).getBoolean("pref_vibration_switch", true);
-	}
-
-	private void filterMenu() {
-		final String[] n = {"Off", "CRT", "Scanlines", "LCD grid", "Game Boy green", "Sepia", "Dim", "Phone glass"};
-		final String[] v = {"off", "crt", "scan", "lcd", "gb", "sepia", "dim", "glass"};
-		act.screenMenu("Screen filter", n, 0, i -> {
-			ru.playsoftware.j2meloader.config.ProfileModel m = model();
-			m.filterMode = v[i];
-			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
-			act.toast("Filter applies when the game restarts");
-		});
 	}
 
 	private void upscaleMenu() {
@@ -178,45 +166,44 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.x_hd), R.drawable.ic_set_smooth, act::showHd);
 				addTool(names, icons, acts, act.getString(R.string.x_game_scale), R.drawable.ic_game_screen_scale, act::showGameScale);
 				addTool(names, icons, acts, act.getString(R.string.bar_resolution), R.drawable.ic_set_screen, act::showScreenSizeDialog);
-				addTool(names, icons, acts, "Landscape / portrait", R.drawable.ic_pm_rotate, act::toggleLandscape);
 				addTool(names, icons, acts, act.getString(R.string.x_rotation), R.drawable.ic_game_rotation_lock, act::showRotationLock);
 				addTool(names, icons, acts, act.getString(R.string.x_show_fps), R.drawable.ic_game_show_fps, act::toggleFps);
-				addTool(names, icons, acts, "Screen filter", R.drawable.ic_set_smooth, this::filterMenu);
-				addTool(names, icons, acts, "Upscaling", R.drawable.ic_set_smooth, this::upscaleMenu);
-				addTool(names, icons, acts, textSharp() ? "Sharper text: on" : "Sharper text: off", R.drawable.ic_set_screen, () -> {
+				addTool(names, icons, acts, "Upscaling", R.drawable.ic_set_scale, this::upscaleMenu);
+				addTool(names, icons, acts, textSharp() ? "Sharper text: on" : "Sharper text: off", R.drawable.ic_set_text, () -> {
 					ru.playsoftware.j2meloader.config.ProfileModel m = model();
 					m.fontAA = !m.fontAA;
 					ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
 					act.toast("Text change applies when the game restarts");
 					showToolGroup(group, title, az);
 				});
-				addTool(names, icons, acts, vibrationOn() ? "Vibration: on" : "Vibration: off", R.drawable.ic_game_rotation_lock, () -> {
+				addTool(names, icons, acts, vibrationOn() ? "Vibration: on" : "Vibration: off", R.drawable.ic_set_vibrate, () -> {
 					android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(act);
 					sp.edit().putBoolean("pref_vibration_switch", !vibrationOn()).apply();
 					showToolGroup(group, title, az);
 				});
 				addTool(names, icons, acts, act.getString(R.string.x_battery_saver), R.drawable.ic_game_battery_saver, act::toggleSaver);
-				break;
-			case 1: // speed
 				addTool(names, icons, acts, act.getString(R.string.x_speed), R.drawable.ic_game_speed, act::showSpeed);
-				addTool(names, icons, acts, act.getString(R.string.x_fast), R.drawable.ic_game_fast_forward, act::toggleFast);
 				break;
-			case 2: // layout and phones
+			case 1: // layout and controls
 				addTool(names, icons, acts, act.getString(R.string.x_layouts), R.drawable.ic_game_layouts, act::showLayouts);
 				addTool(names, icons, acts, act.getString(R.string.bar_layout_editor), R.drawable.ic_bar_edit_layout, act::startEditControls);
 				addTool(names, icons, acts, act.getString(R.string.bar_next_layout), R.drawable.ic_bar_next_layout, act::cycleLayout);
 				addTool(names, icons, acts, act.getString(R.string.bar_quick_switch), R.drawable.ic_bar_switch, act::quickSwitchPhone);
+				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
+					act.toggleTilt();
+					showToolGroup(group, title, az);
+				});
 				break;
-			case 3: // saves and sound
+			case 2: // saves and sound
 				addTool(names, icons, acts, act.autoSaveOn() ? "Auto save when leaving: on" : "Auto save when leaving: off",
 						R.drawable.ic_app_music, () -> {
 							PadPrefs.get(act).edit().putBoolean("autosave_" + act.gameKey, !act.autoSaveOn()).apply();
-							showToolGroup(3, title, az);
+							showToolGroup(2, title, az);
 						});
 				addTool(names, icons, acts, act.autoLoadOn() ? "Auto load on start: on" : "Auto load on start: off",
 						R.drawable.ic_rotate_bar, () -> {
 							PadPrefs.get(act).edit().putBoolean("autoload_" + act.gameKey, !act.autoLoadOn()).apply();
-							showToolGroup(3, title, az);
+							showToolGroup(2, title, az);
 						});
 				addTool(names, icons, acts, "Back up saves now", R.drawable.ic_app_music, () -> {
 					java.io.File z = ru.playsoftware.j2meloader.util.SaveBackup.backup(act.dataDir(), act.gameKey, true);
@@ -229,20 +216,11 @@ final class GameTools {
 					boolean now = !PadPrefs.get(act).getBoolean("bg_mute", true);
 					PadPrefs.get(act).edit().putBoolean("bg_mute", now).apply();
 					act.toast(now ? "Phones behind another phone play silently" : "Phones behind another phone keep their sound");
-					showToolGroup(3, title, az);
+					showToolGroup(2, title, az);
 				});
 				break;
 			default: // capture
-				addTool(names, icons, acts, act.getString(R.string.bar_screenshot), R.drawable.ic_game_screenshot, () -> {
-					if (act.current instanceof Canvas) act.takeScreenshot();
-					else act.toast("Nothing to capture");
-				});
 				addTool(names, icons, acts, act.getString(R.string.x_record), R.drawable.ic_cam_record_video, act::toggleRecording);
-				addTool(names, icons, acts, "Restart game", R.drawable.ic_pm_restart, this::restartGame);
-				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
-					act.toggleTilt();
-					showToolGroup(group, title, az);
-				});
 				break;
 		}
 		if (az) {

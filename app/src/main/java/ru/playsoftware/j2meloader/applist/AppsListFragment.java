@@ -410,7 +410,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 			return;
 		}
 		String key = new java.io.File(item.getPathExt()).getName();
-		boolean fav = preferences.getBoolean("fav_" + item.getPathExt(), false);
+		boolean fav = preferences.getStringSet("pref_favorites", new java.util.HashSet<>()).contains(item.getPathExt());
 		boolean isApp = preferences.getBoolean("isapp_" + item.getPathExt(), false);
 		final java.util.List<String> names = new java.util.ArrayList<>();
 		final java.util.List<Runnable> acts = new java.util.ArrayList<>();
@@ -418,7 +418,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		acts.add(() -> PhoneProfiles.showResolutionDialog(requireActivity(), key));
 		names.add(getString(fav ? R.string.opt_favorite_remove : R.string.opt_favorite_add));
 		acts.add(() -> {
-			preferences.edit().putBoolean("fav_" + item.getPathExt(), !fav).apply();
+			toggleFavorite(item);
 			adapter.refreshOwner();
 		});
 		if (fav) {

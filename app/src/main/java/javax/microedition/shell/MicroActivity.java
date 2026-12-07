@@ -624,14 +624,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	}
 
 	@Override
-	public void openOptionsMenu() {
-		if (!actionBarEnabled && current instanceof Canvas) {
-			showSystemUI();
-		}
-		super.openOptionsMenu();
-	}
-
-	@Override
 	public boolean onKeyLongPress(int keyCode, KeyEvent event) {
 		if (keyCode == menuKey || keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU) {
 			showExitConfirmation();
@@ -722,97 +714,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		// Intentionally overridden by empty due to support for back-key remapping.
 	}
 
-	@Override
-	public boolean onCreateOptionsMenu(Menu menu) {
-		MenuInflater inflater = getMenuInflater();
-		inflater.inflate(R.menu.midlet_displayable, menu);
-		menu.findItem(R.id.action_lock_orientation).setVisible(true);
-		if (actionBarEnabled) {
-			menu.findItem(R.id.action_ime_keyboard).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-			menu.findItem(R.id.action_take_screenshot).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-		}
-		menu.findItem(R.id.action_magic_tool).setVisible(
-				PreferenceManager.getDefaultSharedPreferences(this).getBoolean("pref_magic_tool", true));
-		if (inputMethodManager == null) {
-			menu.findItem(R.id.action_ime_keyboard).setVisible(false);
-		}
-		if (ContextHolder.getVk() == null) {
-			menu.findItem(R.id.action_submenu_vk).setVisible(false);
-		}
-		return true;
-	}
-
-	@Override
-	public boolean onPrepareOptionsMenu(Menu menu) {
-		if (current instanceof Canvas) {
-			menu.setGroupVisible(R.id.action_group_canvas, true);
-			VirtualKeyboard vk = ContextHolder.getVk();
-			if (vk != null) {
-				boolean visible = vk.getLayoutEditMode() != VirtualKeyboard.LAYOUT_EOF;
-				menu.findItem(R.id.action_layout_edit_finish).setVisible(visible);
-			}
-		} else {
-			menu.setGroupVisible(R.id.action_group_canvas, false);
-		}
-		return true;
-	}
-
-	@Override
-	public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-		int id = item.getItemId();
-		if (id == R.id.action_exit_midlet) {
-			showExitConfirmation();
-		} else if (id == R.id.action_save_log) {
-			saveLog();
-		} else if (id == R.id.action_screen_size) {
-			showScreenSizeDialog();
-		} else if (id == R.id.action_magic_tool) {
-			showMagicTool();
-		} else if (id == R.id.action_lock_orientation) {
-			if (item.isChecked()) {
-				VirtualKeyboard vk = ContextHolder.getVk();
-				int orientation = vk != null && vk.isPhone() ? ORIENTATION_PORTRAIT : microLoader.getOrientation();
-				setOrientation(orientation);
-				item.setChecked(false);
-			} else {
-				item.setChecked(true);
-				setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
-			}
-		} else if (id == R.id.action_ime_keyboard) {
-			inputMethodManager.toggleSoftInputFromWindow(binding.displayableContainer.getWindowToken(),
-					InputMethodManager.SHOW_FORCED, 0);
-		} else if (id == R.id.action_take_screenshot) {
-			takeScreenshot();
-		} else if (id == R.id.action_limit_fps) {
-			showLimitFpsDialog();
-		} else if (ContextHolder.getVk() != null) {
-			// Handled only when virtual keyboard is enabled
-			handleVkOptions(id);
-		}
-		return true;
-	}
-
-	private void handleVkOptions(int id) {
-		VirtualKeyboard vk = ContextHolder.getVk();
-		if (id == R.id.action_layout_edit_mode) {
-			vk.setLayoutEditMode(VirtualKeyboard.LAYOUT_KEYS);
-			gameToast(R.string.layout_edit_mode);
-		} else if (id == R.id.action_layout_scale_mode) {
-			vk.setLayoutEditMode(VirtualKeyboard.LAYOUT_SCALES);
-			gameToast(R.string.layout_scale_mode);
-		} else if (id == R.id.action_layout_edit_finish) {
-			vk.setLayoutEditMode(VirtualKeyboard.LAYOUT_EOF);
-			gameToast(R.string.layout_edit_finished);
-			showSaveVkAlert(false);
-		} else if (id == R.id.action_keypad_size) {
-			showKeypadSizeDialog();
-		} else if (id == R.id.action_layout_switch) {
-			showSetLayoutDialog();
-		} else if (id == R.id.action_hide_buttons) {
-			showHideButtonDialog();
-		}
-	}
-
 	@SuppressLint("CheckResult")
 	void takeScreenshot() {
 		microLoader.takeScreenshot((Canvas) current, new SingleObserver<String>() {
@@ -832,63 +733,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				gameToast(R.string.error);
 			}
 		});
-	}
-
-	private void saveLog() {
-		try {
-			LogUtils.writeLog();
-			gameToast(R.string.log_saved);
-		} catch (IOException e) {
-			e.printStackTrace();
-			gameToast(R.string.error);
-		}
-	}
-
-	private void showHideButtonDialog() {
-		final VirtualKeyboard vk = ContextHolder.getVk();
-		boolean[] states = vk.getKeysVisibility();
-		boolean[] changed = states.clone();
-		new AlertDialog.Builder(this)
-				.setTitle(R.string.hide_buttons)
-				.setMultiChoiceItems(vk.getKeyNames(), changed, (dialog, which, isChecked) -> {})
-				.setPositiveButton(android.R.string.ok, (dialog, which) -> {
-					if (!Arrays.equals(states, changed)) {
-						vk.setKeysVisibility(changed);
-						showSaveVkAlert(true);
-					}
-				}).show();
-	}
-
-	private void showSaveVkAlert(boolean keepScreenPreferred) {
-		AlertDialog.Builder builder = new AlertDialog.Builder(this);
-		builder.setTitle(R.string.CONFIRMATION_REQUIRED);
-		builder.setMessage(R.string.pref_vk_save_alert);
-		builder.setNegativeButton(android.R.string.no, null);
-		AlertDialog dialog = builder.create();
-
-		final VirtualKeyboard vk = ContextHolder.getVk();
-		if (vk.isPhone()) {
-			AppCompatCheckBox cb = new AppCompatCheckBox(this);
-			cb.setText(R.string.opt_save_screen_params);
-			cb.setChecked(keepScreenPreferred);
-
-			TypedValue out = new TypedValue();
-			getTheme().resolveAttribute(androidx.appcompat.R.attr.dialogPreferredPadding, out, true);
-			int paddingH = getResources().getDimensionPixelOffset(out.resourceId);
-			int paddingT = getResources().getDimensionPixelOffset(androidx.appcompat.R.dimen.abc_dialog_padding_top_material);
-			dialog.setView(cb, paddingH, paddingT, paddingH, 0);
-
-			dialog.setButton(dialog.BUTTON_POSITIVE, getText(android.R.string.yes), (d, w) -> {
-				if (cb.isChecked()) {
-					vk.saveScreenParams();
-				}
-				vk.onLayoutChanged(VirtualKeyboard.TYPE_CUSTOM);
-			});
-		} else {
-			dialog.setButton(dialog.BUTTON_POSITIVE, getText(android.R.string.yes), (d, w) ->
-					ContextHolder.getVk().onLayoutChanged(VirtualKeyboard.TYPE_CUSTOM));
-		}
-		dialog.show();
 	}
 
 	PhoneLayout phoneLayout;
@@ -1134,7 +978,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	private ScreenFilterView filterView;
 	private final android.util.SparseIntArray padMap = new android.util.SparseIntArray();
 	View gameMenuButton;
-	View gameBarPanel;
 	View editBar;
 	String gameKey = "";
 	int layoutSlot;
@@ -1203,35 +1046,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 			PadPrefs.get(this).edit().putInt("scale_" + gameKey, i - 1).apply();
 			if (i > 0) Canvas.setScaleType(i - 1);
 			screenMessage(getString(R.string.x_game_scale), getString(R.string.x_scale_next));
-		});
-	}
-
-	private void showExtras() {
-		String[] items = {getString(R.string.x_show_fps), getString(R.string.x_battery_saver),
-				getString(R.string.x_game_scale), getString(R.string.x_rotation), getString(R.string.x_speed), getString(R.string.x_fast), getString(R.string.x_stick_size),
-				getString(R.string.x_button_size), getString(R.string.x_layouts), getString(R.string.x_copy_layout),
-				getString(R.string.x_gp_buttons), getString(R.string.x_hd), getString(R.string.x_record)};
-		screenMenu.setIcons(new int[]{R.drawable.ic_game_show_fps, R.drawable.ic_game_battery_saver,
-				R.drawable.ic_game_screen_scale, R.drawable.ic_game_rotation_lock, R.drawable.ic_game_speed,
-				R.drawable.ic_game_fast_forward, R.drawable.ic_game_stick_size, R.drawable.ic_game_button_size,
-				R.drawable.ic_game_layouts, R.drawable.ic_game_copy_layout, R.drawable.ic_game_gamepad_buttons,
-				R.drawable.ic_game_screen_scale, R.drawable.ic_game_screenshot});
-		screenMenu(getString(R.string.x_title), items, 0, which -> {
-			switch (which) {
-				case 0: toggleFps(); break;
-				case 1: toggleSaver(); break;
-				case 2: showGameScale(); break;
-				case 3: showRotationLock(); break;
-				case 4: showSpeed(); break;
-				case 5: toggleFast(); break;
-				case 6: showScaleMenu("pad_stick_scale"); break;
-				case 7: showScaleMenu("pad_face_scale"); break;
-				case 8: showLayouts(); break;
-				case 9: showCopyLayout(); break;
-				case 10: showGamepadMap(); break;
-				case 11: showHd(); break;
-				default: toggleRecording(); break;
-			}
 		});
 	}
 
@@ -1472,17 +1286,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		}
 	}
 
-	private void showScaleMenu(String key) {
-		final int[] v = {70, 85, 100, 115, 130};
-		String[] n = {"70%", "85%", "100%", "115%", "130%"};
-		int now = PadPrefs.get(this).getInt(key, 100), cur = 2;
-		for (int i = 0; i < v.length; i++) if (v[i] == now) cur = i;
-		screenMenu(getString(R.string.x_stick_size), n, cur, i -> {
-			PadPrefs.get(this).edit().putInt(key, v[i]).apply();
-			phoneLayout.refresh();
-		});
-	}
-
 	void showLayouts() {
 		final java.util.List<String> styles = ru.playsoftware.j2meloader.home.PadStyles.all(this);
 		final String cur = PadPrefs.get(this).getString("style_" + gameKey, "");
@@ -1580,22 +1383,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				ed.apply();
 				showGamepadMap();
 			});
-		});
-	}
-
-	/** Per-game screen layout: everything here is saved for this game only. */
-	void showScreenLayout() {
-		final String[] items = {getString(R.string.x_layouts), getString(R.string.x_game_scale),
-				getString(R.string.x_rotation), getString(R.string.bar_resolution)};
-		screenMenu.setIcons(new int[]{R.drawable.ic_game_layouts, R.drawable.ic_game_screen_scale,
-				R.drawable.ic_game_rotation_lock, R.drawable.ic_set_screen});
-		screenMenu(getString(R.string.bar_screen_layout), items, 0, which -> {
-			switch (which) {
-				case 0: showLayouts(); break;
-				case 1: showGameScale(); break;
-				case 2: showRotationLock(); break;
-				default: showScreenSizeDialog(); break;
-			}
 		});
 	}
 
@@ -1870,7 +1657,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				"Load layout file…",
 				"Gamepad buttons…",
 				"Landscape controls: " + landMode(),
-				"Control notes for this game…",
 				"Layout lock: " + (PadPrefs.get(this).getInt("pad_locked", 0) == 1 ? "Locked" : "Unlocked"),
 				"Show key labels (6 s)",
 				"Game profile…"};
@@ -1921,29 +1707,23 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				case 6:
 					showGamepadMap();
 					break;
-				case 8:
-					askName("Control notes (shown when the game starts)", PadPrefs.get(this).getString("note_" + gameKey, ""), n -> {
-						PadPrefs.get(this).edit().putString("note_" + gameKey, n).apply();
-						toast(n.isEmpty() ? "Notes removed" : "Notes saved");
-					});
-					break;
-				case 9: {
+				case 8: {
 					android.content.SharedPreferences lk = PadPrefs.get(this);
 					boolean on = lk.getInt("pad_locked", 0) != 1;
 					lk.edit().putInt("pad_locked", on ? 1 : 0).apply();
 					toast(on ? "Layout locked" : "Layout unlocked");
 					break;
 				}
-				case 10:
+				case 9:
 					phoneLayout.editTutorial();
 					break;
-				case 11:
+				case 10:
 					showGameProfile();
 					break;
 				default: {
 					// cycle Box keys -> Classic -> Phone skin
 					android.content.SharedPreferences lp = PadPrefs.get(this);
-					boolean box = lp.getBoolean("land_box", true), classic = lp.getBoolean("land_classic", true);
+					boolean box = lp.getBoolean("land_box", false), classic = lp.getBoolean("land_classic", false);
 					if (box) lp.edit().putBoolean("land_box", false).putBoolean("land_classic", true).apply();
 					else if (classic) lp.edit().putBoolean("land_classic", false).apply();
 					else lp.edit().putBoolean("land_box", true).putBoolean("land_classic", true).apply();
@@ -1957,8 +1737,8 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 	private String landMode() {
 		android.content.SharedPreferences lp = PadPrefs.get(this);
-		if (lp.getBoolean("land_box", true)) return "Box keys";
-		return lp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
+		if (lp.getBoolean("land_box", false)) return "Box keys";
+		return lp.getBoolean("land_classic", false) ? "Classic" : "Phone skin";
 	}
 
 	private GameProfile profile;
@@ -2298,27 +2078,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		return super.dispatchTouchEvent(ev);
 	}
 
-	private void closeGameBar() {
-		gameBarPanel.setVisibility(View.GONE);
-		gameMenuButton.setVisibility(View.VISIBLE);
-		wakeMenuButton();
-	}
-
-	/** Bar button with a fixed square slot and a long-press label with its exact name. */
-	private android.widget.ImageButton tipButton(int icon, int name, View.OnClickListener click) {
-		android.widget.ImageButton b = barButton(icon, click);
-		b.setPadding(dp(12), dp(12), dp(12), dp(12));
-		b.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-		b.setLayoutParams(new android.widget.LinearLayout.LayoutParams(dp(52), dp(52)));
-		final String label = getString(name);
-		b.setContentDescription(label);
-		b.setOnLongClickListener(v -> {
-			gameToast(label);
-			return true;
-		});
-		return b;
-	}
-
 	private GameTools tools;
 
 	/** Turns the screen sideways; 240x320, 360x640 and 480x800 games also flip their resolution and restart. */
@@ -2427,54 +2186,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		});
 		wakeMenuButton();
 
-		android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
-		panel.setOrientation(android.widget.LinearLayout.VERTICAL);
-		panel.setGravity(android.view.Gravity.END);
-		android.widget.ImageButton close = barButton(R.drawable.ic_close_bar, v -> {
-			gameBarPanel.setVisibility(View.GONE);
-			gameMenuButton.setVisibility(View.VISIBLE); wakeMenuButton();
-		});
-		close.setBackground(pillBg(20));
-		panel.addView(close, new android.widget.LinearLayout.LayoutParams(dp(64), dp(40)));
-		android.widget.LinearLayout row = new android.widget.LinearLayout(this);
-		row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-		row.setBackground(pillBg(28));
-		row.setPadding(dp(6), 0, dp(6), 0);
-		row.addView(tipButton(R.drawable.ic_app_music, R.string.bar_save_state, v -> {
-			closeGameBar();
-			pickStateSlot(true);
-		}));
-		row.addView(tipButton(R.drawable.ic_rotate_bar, R.string.bar_load_state, v -> {
-			closeGameBar();
-			pickStateSlot(false);
-		}));
-		row.addView(tipButton(R.drawable.ic_game_fast_forward, R.string.x_fast, v -> {
-			toggleFast();
-		}));
-		row.addView(tipButton(R.drawable.ic_camera_bar, R.string.bar_screenshot, v -> {
-			if (current instanceof Canvas) {
-				takeScreenshot();
-			}
-		}));
-		row.addView(tipButton(R.drawable.ic_rotate_bar, R.string.bar_landscape, v -> {
-			closeGameBar();
-			toggleLandscape();
-		}));
-		row.addView(tipButton(R.drawable.ic_bar_phones, R.string.home_change_phones, v -> {
-			closeGameBar();
-			Intent it = new Intent(this, ru.playsoftware.j2meloader.MainActivity.class);
-			it.putExtra("open_phones", true);
-			it.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-			startActivity(it);
-		}));
-		row.addView(tipButton(R.drawable.ic_tools_bar, R.string.bar_tools, v -> {
-			closeGameBar();
-			showGameTools();
-		}));
-		android.widget.LinearLayout.LayoutParams rlp = new android.widget.LinearLayout.LayoutParams(
-				android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(52));
-		rlp.topMargin = dp(8);
-		panel.addView(row, rlp);
 		android.widget.LinearLayout eb = new android.widget.LinearLayout(this);
 		eb.setOrientation(android.widget.LinearLayout.VERTICAL);
 		eb.setBackground(pillBg(24));
@@ -2554,14 +2265,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		elp.setMargins(0, dp(48), 0, 0);
 		root.addView(eb, elp);
 		editBar = eb;
-		panel.setVisibility(View.GONE);
-		android.widget.FrameLayout.LayoutParams plp = new android.widget.FrameLayout.LayoutParams(
-				android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-				android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-				android.view.Gravity.TOP | android.view.Gravity.END);
-		plp.setMargins(0, dp(48), dp(8), 0);
-		root.addView(panel, plp);
-		gameBarPanel = panel;
 	}
 
 	/** Gamepad button of the bar: hide or show the keypad, size, colors. */
@@ -2657,45 +2360,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		PhoneProfiles.showResolutionDialog(this, new File(appPath).getName());
 	}
 
-	/** Quick tools: one list with the most used in-game actions. */
-	private void showMagicTool() {
-		final VirtualKeyboard vk = ContextHolder.getVk();
-		screenMenu(getString(R.string.magic_tool), getResources().getStringArray(R.array.magic_tool_entries), 0,
-				which -> {
-					switch (which) {
-						case 0:
-							takeScreenshot();
-							break;
-						case 1:
-							showLimitFpsDialog();
-							break;
-						case 2:
-							showScreenSizeDialog();
-							break;
-						case 3:
-							showKeypadSizeDialog();
-							break;
-						case 4:
-							if (vk != null) {
-								showSetLayoutDialog();
-							}
-							break;
-						case 6:
-							showFilterDialog();
-							break;
-						case 5:
-							if (inputMethodManager != null) {
-								inputMethodManager.toggleSoftInputFromWindow(
-										binding.displayableContainer.getWindowToken(),
-										InputMethodManager.SHOW_FORCED, 0);
-							}
-							break;
-						default:
-							break;
-					}
-				});
-	}
-
 	/** Screen filter for this session (the phone's default is set in Phone settings). */
 	void showFilterDialog() {
 		final String[] values = getResources().getStringArray(R.array.phone_filter_values);
@@ -2729,56 +2393,6 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 					vk.applyPhonePreset(which);
 					d.dismiss();
 				})
-				.show();
-	}
-
-	private void showSetLayoutDialog() {
-		final VirtualKeyboard vk = ContextHolder.getVk();
-		AlertDialog.Builder builder = new AlertDialog.Builder(this)
-				.setTitle(R.string.layout_switch)
-				.setSingleChoiceItems(R.array.PREF_VK_TYPE_ENTRIES, vk.getLayout(), null)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					vk.setLayout(((AlertDialog) d).getListView().getCheckedItemPosition());
-					if (vk.isPhone()) {
-						setOrientation(ORIENTATION_PORTRAIT);
-					} else {
-						setOrientation(microLoader.getOrientation());
-					}
-				});
-		builder.show();
-	}
-
-	private void showLimitFpsDialog() {
-		EditText editText = new EditText(this);
-		editText.setHint(R.string.unlimited);
-		editText.setInputType(InputType.TYPE_CLASS_NUMBER);
-		editText.setKeyListener(DigitsKeyListener.getInstance("0123456789"));
-		editText.setMaxLines(1);
-		editText.setSingleLine(true);
-		float density = getResources().getDisplayMetrics().density;
-		LinearLayout linearLayout = new LinearLayout(this);
-		LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-				ViewGroup.LayoutParams.WRAP_CONTENT);
-		int margin = (int) (density * 20);
-		params.setMargins(margin, 0, margin, 0);
-		linearLayout.addView(editText, params);
-		int paddingVertical = (int) (density * 16);
-		int paddingHorizontal = (int) (density * 8);
-		editText.setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical);
-		new AlertDialog.Builder(this)
-				.setTitle(R.string.PREF_LIMIT_FPS)
-				.setView(linearLayout)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					Editable text = editText.getText();
-					int fps = 0;
-					try {
-						fps = TextUtils.isEmpty(text) ? 0 : Integer.parseInt(text.toString().trim());
-					} catch (NumberFormatException ignored) {
-					}
-					microLoader.setLimitFps(fps);
-				})
-				.setNegativeButton(android.R.string.cancel, null)
-				.setNeutralButton(R.string.reset, ((d, which) -> microLoader.setLimitFps(-1)))
 				.show();
 	}
 

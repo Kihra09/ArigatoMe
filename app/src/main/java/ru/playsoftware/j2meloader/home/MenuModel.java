@@ -41,38 +41,15 @@ public final class MenuModel {
 
 	static {
 		i(MenuGridView.GAMES, "Games", R.drawable.ic_menu_games, "applications");
-		i(MenuGridView.APPS, "Collection", R.drawable.ic_menu_applications, "services");
 		i(MenuGridView.SETTINGS, "All settings", R.drawable.ic_menu_settings, "settings");
 		i(MenuGridView.PHONE, "Emulator settings", R.drawable.ic_set_perf, "callregister");
 		i(MenuGridView.FILES, "All files", R.drawable.ic_menu_files, "");
 		i(MenuGridView.MUSIC, "Music player", R.drawable.ic_menu_music_player, "media");
 		i(MenuGridView.GALLERY, "Photos", R.drawable.ic_menu_gallery, "gallery");
 		i(MenuGridView.CAMERA, "Camera", R.drawable.ic_menu_camera, "");
-		i(MenuGridView.CALC, "Calculator", R.drawable.ic_menu_calculator, "");
-		i(MenuGridView.ALARM, "Alarm clock", R.drawable.ic_menu_alarm_clock, "");
-		i(MenuGridView.STOPWATCH, "Stopwatch", R.drawable.ic_menu_stopwatch_timer, "");
-		i(MenuGridView.RECORDER, "Voice recorder", R.drawable.ic_menu_voice_recorder, "");
-		i(MenuGridView.CONTACTS, "Phonebook", R.drawable.ic_menu_contacts_messages, "contacts");
-		i(MenuGridView.MEMO, "Notes", R.drawable.ic_menu_memo, "");
-		i(MenuGridView.CALENDAR, "Calendar", R.drawable.ic_menu_calendar, "organizer");
 		i(MenuGridView.MAPS, "Maps", R.drawable.ic_menu_maps, "");
-		i(MenuGridView.TODO, "To-do list", R.drawable.ic_menu_todo, "");
-		i(MenuGridView.TIMER, "Countdown timer", R.drawable.ic_menu_timer, "");
-		i(MenuGridView.CONVERT, "Converter", R.drawable.ic_menu_convert, "");
-		i(MenuGridView.WORLD, "World clock", R.drawable.ic_menu_world, "");
-		i(MenuGridView.LOG, "Game log", R.drawable.ic_menu_log, "");
-		i(MenuGridView.EQ, "Equalizer", R.drawable.ic_menu_eq, "");
 		i(MenuGridView.INTERNET, "Browser", R.drawable.ic_menu_internet, "");
 		i(MenuGridView.RADIO, "Radio", R.drawable.ic_menu_radio, "");
-		i(MenuGridView.EMAIL, "E-mail", R.drawable.ic_menu_email, "");
-		i(MenuGridView.SMS, "Text messages", R.drawable.ic_menu_sms, "");
-		i(MenuGridView.MMS, "Multimedia msgs", R.drawable.ic_menu_mms, "");
-		i(MenuGridView.CHAT, "Chat", R.drawable.ic_menu_chat, "");
-		i(MenuGridView.GROUPS, "Groups", R.drawable.ic_menu_groups, "");
-		i(MenuGridView.SPEED, "Speed dials", R.drawable.ic_menu_speed, "");
-		i(MenuGridView.CALLS, "Recent calls", R.drawable.ic_menu_calls, "callregister");
-		i(MenuGridView.DURATION, "Call duration", R.drawable.ic_menu_duration, "");
-		i(MenuGridView.DATA, "Packet data counter", R.drawable.ic_menu_data, "");
 		i(MenuGridView.PROFILES, "Profiles", R.drawable.ic_menu_profiles, "");
 		i(MenuGridView.THEMES, "Themes", R.drawable.ic_menu_themes, "");
 		i(MenuGridView.DISPLAY, "Display", R.drawable.ic_menu_display, "");
@@ -80,7 +57,6 @@ public final class MenuModel {
 		i(MenuGridView.CONNECT, "Connectivity", R.drawable.ic_menu_connect, "");
 		i(MenuGridView.VIDEO, "Video", R.drawable.ic_menu_video, "");
 		i(MenuGridView.BOOKMARKS, "Bookmarks", R.drawable.ic_menu_bookmarks, "");
-		i(MenuGridView.STORE, "Store", R.drawable.ic_menu_store, "");
 		i(MenuGridView.VIDEOCLIPS, "Video clips", R.drawable.ic_menu_video, "");
 		i(MenuGridView.MUSICFILES, "Music files", R.drawable.ic_menu_music_player, "");
 		i(MenuGridView.TONES, "Tones", R.drawable.ic_menu_tones, "");
@@ -92,7 +68,6 @@ public final class MenuModel {
 		i(MenuGridView.GAMEASSIST, "Game tools", R.drawable.ic_menu_game_tools, "");
 		i(MenuGridView.GAMEGALLERY, "Game gallery", R.drawable.ic_menu_gallery, "");
 		i(MenuGridView.PHONES, "Change phone", R.drawable.ic_menu_phone, "");
-		i(MenuGridView.FACEBOOK, "Facebook", R.drawable.ic_menu_facebook, "");
 		i(MenuGridView.ARCADE, "Arcade", R.drawable.ic_menu_arcade, "");
 		i(MenuGridView.DLSTORE, "Game store", R.drawable.ic_menu_download, "");
 	}

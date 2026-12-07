@@ -136,8 +136,24 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 		}
 	}
 
+	/** One-time move of the old per-game "fav_<path>" flags into the single "pref_favorites" set. */
+	private static void migrateFavorites(SharedPreferences prefs) {
+		if (prefs.getBoolean("fav_migrated", false)) return;
+		Set<String> set = new HashSet<>(prefs.getStringSet("pref_favorites", new HashSet<>()));
+		SharedPreferences.Editor ed = prefs.edit();
+		for (java.util.Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
+			String k = e.getKey();
+			if (k.startsWith("fav_") && e.getValue() instanceof Boolean) {
+				if ((Boolean) e.getValue()) set.add(k.substring(4));
+				ed.remove(k);
+			}
+		}
+		ed.putStringSet("pref_favorites", set).putBoolean("fav_migrated", true).apply();
+	}
+
 	void setPreferences(SharedPreferences prefs) {
 		this.prefs = prefs;
+		migrateFavorites(prefs);
 		reloadFavorites();
 	}
 
@@ -289,8 +305,9 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 	List<AppItem> favorites() {
 		List<AppItem> out = new ArrayList<>();
 		if (prefs == null) return out;
+		reloadFavorites();
 		for (AppItem a : list) {
-			if (prefs.getBoolean("fav_" + a.getPathExt(), false)) out.add(a);
+			if (favorites.contains(a.getPathExt())) out.add(a);
 		}
 		final List<String> order = new ArrayList<>(java.util.Arrays.asList(prefs.getString("fav_order", "").split("\\|")));
 		Collections.sort(out, (x, y) -> {

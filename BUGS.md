@@ -117,3 +117,12 @@ Open
 - Game tools > Display now has Screen filter, Upscaling, Sharper text, Vibration (filter/upscaling/text apply on game restart).
 - American spelling (color, center, gray...) across UI strings.
 - Still unreachable (no menu links to them): profiles, tones, home-screen shortcuts, "My shortcuts", connectivity, enhancements, configuration, security. Awaiting the user's call: delete or link.
+
+## update156 (v2.0.11)
+- Settings: deleted the unreachable pages (profiles, tones, home-screen shortcuts, My shortcuts, connectivity, phone, more options, enhancements, configuration, security). Screen transitions moved to Look and feel; Animated wallpaper and Big clock backdrop to Home and menu; Phone settings has "Application settings". Crash log now reads the file MainActivity writes.
+- In-game: removed the dead game-bar panel, showExtras, showScreenLayout, the legacy action-bar menu, Limit FPS and stick/button size menus. Game tools no longer duplicate Pause (Fast-forward, Landscape, Screenshot, Restart); Screen filter and Control notes only in Game profile. Landscape controls default off for Box keys/Classic (phone skin).
+- Mini apps: removed the 24 unlisted built-ins (Calculator, Alarm, Stopwatch, Recorder, Phonebook, Notes, Calendar, To-do, Timer, Converter, World clock, Game log, Equalizer UI, E-mail, SMS, MMS, Chat, Groups, Speed dials, Recent calls, Call duration, Data counter, Store, Facebook) and Collection, plus 20 icons. The Equalizer engine stays for the Music player. Unknown menu ids now open the Game store.
+- Favorites: one list (`pref_favorites`); old `fav_<path>` flags migrate once.
+- Keys: 0 now reaches apps (Browser "0 = Go to", Themes preview "0 = back", Maps). QWERTY Contacts/Messages keys are left/right soft keys on home (same as in-game). "..." menu Exit has an exit icon.
+- Bookmarks: Options > Delete. Phones list refreshes after New phone.
+- Not done: Music touch Prev/Next, Camera touch shutter (say if you want them next batch).

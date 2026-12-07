@@ -323,7 +323,8 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		LinearLayout body = findViewById(R.id.home_body);
 		findViewById(R.id.home_phone_chip).setOnClickListener(this::showPhoneMenu);
 		findViewById(R.id.home_more_chip).setOnClickListener(this::showMoreMenu);
-		phoneLayout = new PhoneLayout(this, body, homeSkin, (key, action) -> {
+		phoneLayout = new PhoneLayout(this, body, homeSkin, (rawKey, action) -> {
+			int key = rawKey;
 			if (lockedKey(key, action)) return;
 			ru.woesss.j2me.installer.InstallerDialog inst = ru.woesss.j2me.installer.InstallerDialog.active();
 			if (inst != null) {
@@ -363,12 +364,10 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 				}
 				return;
 			}
-			if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_CONTACTS
-					|| key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_MESSAGES) {
-				if (action == PhoneKeypadView.ACTION_DOWN) {
-					onMenuItem(MenuGridView.GAMES);
-				}
-				return;
+			if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_CONTACTS) {
+				key = PhoneKeypadView.SOFT_LEFT;
+			} else if (key == ru.playsoftware.j2meloader.home.QwertyKeys.KEY_MESSAGES) {
+				key = PhoneKeypadView.SOFT_RIGHT;
 			}
 			if (screenMenu.handleKey(key, action)) {
 				updateSoftLabels();
@@ -501,6 +500,15 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			t = "";
 		}
 		f.delete();
+		// the same persistent log that Settings > Send crash log reads
+		try {
+			File cl = new File(getFilesDir(), "crash.log");
+			if (cl.exists() && cl.length() > 0) {
+				String all = new String(java.nio.file.Files.readAllBytes(cl.toPath()), "UTF-8");
+				t = all.length() > 700 ? all.substring(all.length() - 700) : all;
+			}
+		} catch (Exception ignored) {
+		}
 		String where = "";
 		try {
 			File out = new File(Config.getEmulatorDir(), "crash_report.txt");
@@ -2220,7 +2228,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	private void showMoreMenu(View anchor) {
 		if (screenMenu.isShowing()) return;
 		final String[] items = {"Settings", "Fullscreen", "Exit"};
-		icons(R.drawable.ic_menu_settings, R.drawable.ic_menu_display, R.drawable.ic_menu_settings);
+		icons(R.drawable.ic_menu_settings, R.drawable.ic_menu_display, R.drawable.ic_game_exit);
 		screenMenu(getString(R.string.home_options), items, 0, which -> {
 			if (which == 0) {
 				openMini(MenuGridView.SETTINGS);

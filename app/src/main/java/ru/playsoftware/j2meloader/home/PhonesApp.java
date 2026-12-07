@@ -32,12 +32,13 @@ final class PhonesApp extends MiniApps.App {
 	private final List<TextView> states = new ArrayList<>();
 	private final LinearLayout col;
 	private final Handler h = new Handler(Looper.getMainLooper());
-	private final String active;
+	private String active;
 	private int focus;
 
 	private final Runnable tick = new Runnable() {
 		@Override
 		public void run() {
+			resync();
 			refresh();
 			h.postDelayed(this, 1500);
 		}
@@ -59,6 +60,20 @@ final class PhonesApp extends MiniApps.App {
 		addView(sv, new FrameLayout.LayoutParams(-1, -1));
 		build();
 		h.post(tick);
+	}
+
+	/** Rebuilds the grid when a phone was added, removed or switched (e.g. after New phone). */
+	private void resync() {
+		List<Profile> now = PhoneProfiles.list();
+		String act = PhoneProfiles.active(getContext()).getName();
+		boolean same = now.size() == phones.size() && act.equals(active);
+		for (int i = 0; same && i < now.size(); i++) same = now.get(i).getName().equals(phones.get(i).getName());
+		if (same) return;
+		phones.clear();
+		phones.addAll(now);
+		active = act;
+		for (int i = 0; i < phones.size(); i++) if (phones.get(i).getName().equals(active)) focus = i;
+		build();
 	}
 
 	private void build() {

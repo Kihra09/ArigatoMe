@@ -290,63 +290,6 @@ final class SettingsApp extends MiniApps.App {
 		}));
 	}
 
-	private Row text(String l, String key, String def) {
-		return new Row(l, () -> sp.getString(key, def), () ->
-				MiniApps.input(getContext(), l, sp.getString(key, def), false, s -> {
-					sp.edit().putString(key, s).apply();
-					refresh();
-				}));
-	}
-
-	private Row intent(String l, String action) {
-		return new Row(l, null, () -> {
-			try {
-				getContext().startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-			} catch (Exception e) {
-				host.toast("Not available");
-			}
-		});
-	}
-
-	private static String[] appNames(Context c, boolean none) {
-		int n = MenuGridView.N;
-		String[] a = new String[n + (none ? 1 : 0)];
-		if (none) a[0] = "Default";
-		for (int i = 0; i < n; i++) a[i + (none ? 1 : 0)] = MenuGridView.labelOf(c, i);
-		return a;
-	}
-
-	private Row appPick(String l, String key) {
-		return new Row(l, () -> {
-			int id = sp.getInt(key, -1);
-			return id < 0 ? "Default" : MenuGridView.labelOf(getContext(), id);
-		}, () -> host.pick(l, appNames(getContext(), true), i -> {
-			sp.edit().putInt(key, i - 1).apply();
-			refresh();
-		}));
-	}
-
-	private String toneName(String key) {
-		String p = sp.getString(key, null);
-		return p == null || !new File(p).isFile() ? "Default" : new File(p).getName();
-	}
-
-	private Row tonePick(String l, String key) {
-		return new Row(l, () -> toneName(key), () -> {
-			final List<File> files = new ArrayList<>();
-			for (File f : PhoneStore.list(PhoneStore.dir(PhoneStore.TONES))) if (f.isFile()) files.add(f);
-			for (File f : PhoneStore.list(PhoneStore.dir(PhoneStore.MUSIC))) if (f.isFile() && PhoneStore.isAudio(f.getName())) files.add(f);
-			String[] names = new String[files.size() + 1];
-			names[0] = "Default";
-			for (int i = 0; i < files.size(); i++) names[i + 1] = files.get(i).getName();
-			host.pick(l, names, i -> {
-				if (i == 0) sp.edit().remove(key).apply();
-				else sp.edit().putString(key, files.get(i - 1).getPath()).apply();
-				refresh();
-			});
-		});
-	}
-
 	// ------------------------------------------------------------ root
 	private Page root() {
 		return new Page("Settings", () -> {
@@ -383,56 +326,6 @@ final class SettingsApp extends MiniApps.App {
 		});
 	}
 
-	// ------------------------------------------------------------ 1 Profiles
-	private Page profiles() {
-		return new Page("Profiles", () -> {
-			List<Row> l = new ArrayList<>();
-			for (int i = 0; i < PhoneState.PROFILES.length; i++) {
-				final int pi = i;
-				l.add(row((PhoneState.profile(getContext()) == i ? "✓ " : "   ") + PhoneState.PROFILES[i], null, () -> {
-					PhoneState.setProfile(getContext(), pi);
-					act.settingsRestyle();
-					refresh();
-					host.toast(PhoneState.PROFILES[pi] + " activated");
-				}));
-			}
-			return l;
-		});
-	}
-
-	// ------------------------------------------------------------ 2 Tones
-	private Page tones() {
-		return new Page("Tones", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(tonePick("Ringing tone", "tone_ring"));
-			l.add(tonePick("Message alert tone", "tone_msg"));
-			l.add(choice("Keypad tones", "pref_key_sound", new String[]{"Off", "Tap", "Beep", "Pip", "Soft click", "Mechanical", "Bubble", "Wood", "Custom"},
-					new String[]{"off", "tap", "beep", "pip", "soft", "mech", "bubble", "wood", "custom"}, "off"));
-			l.add(number("Ringing volume", "ring_vol", new String[]{"1", "2", "3", "4", "5", "6", "7"},
-					new int[]{1, 2, 3, 4, 5, 6, 7}, 5, null));
-			l.add(toggle("Vibrating alert", "pref_key_vibrate", true));
-			l.add(row("Play ringing tone", null, () -> {
-				String p = sp.getString("tone_ring", null);
-				if (p == null || !new File(p).isFile()) {
-					host.toast("Default tone");
-					return;
-				}
-				try {
-					final android.media.MediaPlayer mp = new android.media.MediaPlayer();
-					mp.setDataSource(p);
-					mp.prepare();
-					float v = sp.getInt("ring_vol", 5) / 7f;
-					mp.setVolume(v, v);
-					mp.start();
-					postDelayed(mp::release, 4000);
-				} catch (Exception e) {
-					host.toast("Can't play");
-				}
-			}));
-			return l;
-		});
-	}
-
 	// ------------------------------------------------------------ 3 Display
 	private Page display() {
 		return new Page("Display", this::displayRows);
@@ -444,10 +337,11 @@ final class SettingsApp extends MiniApps.App {
 			List<Row> l = new ArrayList<>();
 			l.add(sub("Phone", this::phoneDetails));
 			l.add(sub("Look and feel", () -> new Page("Look and feel", () -> only("Fullscreen", "Accent color",
-					"AMOLED black", "High contrast", "Font size", "Font outline", "Menu icons"))));
+					"Screen transitions", "AMOLED black", "High contrast", "Font size", "Font outline", "Menu icons"))));
 			l.add(sub("Home and menu", () -> new Page("Home and menu", () -> only("Wallpaper", "Weather", "Main menu view",
-					"Recent games on home screen", "Games bar on home screen"))));
+					"Animated wallpaper", "Big clock backdrop", "Recent games on home screen", "Games bar on home screen"))));
 			l.add(sub("Controls", this::controlFeel));
+			l.add(sub("Application settings", this::appSettings));
 			l.add(sub("Restore factory settings", this::factory));
 			return l;
 		});
@@ -641,36 +535,6 @@ final class SettingsApp extends MiniApps.App {
 			return l;
 	}
 
-	private Page homeScreenPage() {
-		return new Page("Home screen", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(new Row("Shortcut bar", () -> sp.getBoolean("sc_on", true) ? "On" : "Off", () -> {
-				sp.edit().putBoolean("sc_on", !sp.getBoolean("sc_on", true)).apply();
-				act.settingsRestyle();
-				refresh();
-			}));
-			final int[] def = {MenuGridView.FACEBOOK, MenuGridView.CAMERA, MenuGridView.SMS, MenuGridView.STORE};
-			for (int k = 0; k < 4; k++) {
-				final int slot = k;
-				l.add(new Row("Shortcut " + (k + 1), () -> {
-					int id = sp.getInt("sc_" + slot, def[slot]);
-					MenuModel.Item it = MenuModel.item(id);
-					return it == null ? "Empty" : it.label;
-				}, () -> {
-					String[] names = new String[MenuGridView.N + 1];
-					names[0] = "Empty";
-					for (int i = 0; i < MenuGridView.N; i++) names[i + 1] = MenuGridView.labelOf(getContext(), i);
-					host.pick("Shortcut " + (slot + 1), names, i -> {
-						sp.edit().putInt("sc_" + slot, i - 1).apply();
-						act.settingsRestyle();
-						refresh();
-					});
-				}));
-			}
-			return l;
-		});
-	}
-
 	// ------------------------------------------------------------ 4 Date and time
 	private Page dateTime() {
 		return new Page("Date and time", () -> {
@@ -723,44 +587,6 @@ final class SettingsApp extends MiniApps.App {
 	private static long parseMin(String hhmm) {
 		String[] p = hhmm.split(":");
 		return Long.parseLong(p[0]) * 60 + Long.parseLong(p[1]);
-	}
-
-	// ------------------------------------------------------------ 5 My shortcuts
-	private Page shortcuts() {
-		return new Page("My shortcuts", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(appPick("Left selection key", "sk_left"));
-			l.add(appPick("Right selection key", "sk_right"));
-			l.add(sub("Navigation key", () -> new Page("Navigation key", () -> {
-				List<Row> n = new ArrayList<>();
-				n.add(appPick("Scroll up", "nav_up"));
-				n.add(appPick("Scroll down", "nav_down"));
-				n.add(appPick("Scroll left", "nav_left"));
-				n.add(appPick("Scroll right", "nav_right"));
-				return n;
-			})));
-			l.add(row("Go to menu", () -> {
-				int n = 0;
-				for (String s : sp.getString("goto_ids", "").split(",")) if (!s.trim().isEmpty()) n++;
-				return n + " shortcut(s)";
-			}, () -> host.pick("Go to menu", new String[]{"Add shortcut", "Remove last", "Clear"}, w -> {
-				String csv = sp.getString("goto_ids", "");
-				if (w == 0) {
-					host.pick("Add shortcut", appNames(getContext(), false), i -> {
-						sp.edit().putString("goto_ids", csv.isEmpty() ? String.valueOf(i) : csv + "," + i).apply();
-						refresh();
-					});
-				} else if (w == 1) {
-					int k = csv.lastIndexOf(',');
-					sp.edit().putString("goto_ids", k < 0 ? "" : csv.substring(0, k)).apply();
-					refresh();
-				} else {
-					sp.edit().remove("goto_ids").apply();
-					refresh();
-				}
-			})));
-			return l;
-		});
 	}
 
 	// ------------------------------------------------------------ 6 Sync and backup
@@ -970,32 +796,6 @@ final class SettingsApp extends MiniApps.App {
 		}));
 	}
 
-	// ------------------------------------------------------------ 7 Connectivity
-	private Page connectivity() {
-		return new Page("Connectivity", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(intent("WLAN", Settings.ACTION_WIFI_SETTINGS));
-			l.add(intent("Bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS));
-l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
-			l.add(intent("Mobile data", Settings.ACTION_DATA_ROAMING_SETTINGS));
-			return l;
-		});
-	}
-
-	// ------------------------------------------------------------ 9 Phone
-	private Page phone() {
-		return new Page("Phone", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(number("Automatic keyguard", "auto_lock", new String[]{"Off", "15 seconds", "30 seconds", "1 minute", "5 minutes"},
-					new int[]{0, 15, 30, 60, 300}, 0, null));
-			l.add(row("Memory status", null, this::memory));
-			l.add(sub("Phone settings", this::phonePage));
-			l.add(sub("Emulator settings", this::emulatorPage));
-			l.add(sub("Application settings", this::appSettings));
-			return l;
-		});
-	}
-
 	// ------------------------------------------------------------ emulator (same look as the other pages)
 	private Row modelChoice(String l, String[] names, String[] vals, java.util.function.Function<ru.playsoftware.j2meloader.config.ProfileModel, String> get,
 							java.util.function.BiConsumer<ru.playsoftware.j2meloader.config.ProfileModel, String> set) {
@@ -1166,28 +966,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 		});
 	}
 
-	/** Emulator settings > More options: resolution, upscaling and MIDI music. */
-	private Page moreOptions() {
-		return new Page("More options", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(screenSizeRow("Resolution"));
-			l.add(screenSwitchRow());
-			l.add(padRow("HD by default", "hd_default", new String[]{"Off", "2x", "3x"}, new int[]{1, 2, 3}, 1));
-			l.add(padRow("Upscaling", "upscale_mode", new String[]{"Pixel-art (Scale2x/3x)", "Smooth", "Off"},
-					new int[]{0, 1, 2}, 0));
-			final List<String> banks = new ArrayList<>();
-			banks.add("");
-			File[] fs = new File(Config.getSoundbanksDir()).listFiles();
-			if (fs != null) for (File f : fs) if (f.isFile()) banks.add(f.getName());
-			final String[] names = new String[banks.size()];
-			for (int i = 0; i < names.length; i++) names[i] = i == 0 ? "Default" : banks.get(i);
-			l.add(modelChoice("MIDI music", names, banks.toArray(new String[0]),
-					m -> m.soundBank == null ? "" : m.soundBank, (m, v) -> m.soundBank = v.isEmpty() ? null : v));
-			return l;
-		});
-	}
-
-
 	/** Application settings: games manager, file folder, log and one game option, in the same list style. */
 	private Page appSettings() {
 		return new Page("Application settings", () -> {
@@ -1240,102 +1018,6 @@ l.add(intent("Network", Settings.ACTION_WIRELESS_SETTINGS));
 				}
 			}));
 			return l;
-		});
-	}
-
-	private void memory() {
-		new Thread(() -> {
-			StringBuilder sb = new StringBuilder();
-			long total = 0;
-			for (String f : PhoneStore.FOLDERS) {
-				long n = size(PhoneStore.dir(f));
-				total += n;
-				sb.append(f).append(": ").append(mb(n)).append('\n');
-			}
-			File r = PhoneStore.root();
-			sb.append("Used: ").append(mb(total)).append("\nFree: ").append(mb(r.getUsableSpace()));
-			final String m = sb.toString();
-			post(() -> act.screenMessage("Memory status", m));
-		}, "Memory").start();
-	}
-
-	private static long size(File f) {
-		if (f.isFile()) return f.length();
-		long n = 0;
-		File[] l = f.listFiles();
-		if (l != null) for (File c : l) n += size(c);
-		return n;
-	}
-
-	private static String mb(long b) {
-		return b < 1024 * 1024 ? (b / 1024) + " kB" : String.format(Locale.US, "%.1f MB", b / 1048576f);
-	}
-
-	// ------------------------------------------------------------ 10 Enhancements
-	private Page enhancements() {
-		return new Page("Enhancements", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(row("Headset", () -> headset() ? "Connected" : "Not connected", null));
-			l.add(row("Charger", () -> charging() ? "Connected" : "Not connected", null));
-return l;
-		});
-	}
-
-	private boolean headset() {
-		try {
-			android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-			for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
-				int t = d.getType();
-				if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES
-						|| t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET) return true;
-			}
-		} catch (Throwable ignored) {
-		}
-		return false;
-	}
-
-	private boolean charging() {
-		try {
-			Intent i = getContext().registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-			return i != null && i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
-		} catch (Throwable t) {
-			return false;
-		}
-	}
-
-	// ------------------------------------------------------------ 11 Configuration
-	private Page configuration() {
-		return new Page("Configuration", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(text("Default internet access point", "cfg_internet_ap", "internet"));
-			l.add(text("MMS access point", "cfg_mms_ap", "mms"));
-			l.add(text("Browser home page", "web_home", "https://duckduckgo.com/lite/"));
-l.add(intent("Carrier settings", Settings.ACTION_APN_SETTINGS));
-			return l;
-		});
-	}
-
-	// ------------------------------------------------------------ 12 Security
-	private Page security() {
-		return new Page("Security", () -> {
-			List<Row> l = new ArrayList<>();
-			l.add(row("Phone lock", () -> PhoneState.codeLockOn(getContext()) ? "On (code needed)" : "Off", () ->
-					askCode("Lock code (default 12345)", () -> {
-						PhoneState.setCodeLock(getContext(), !PhoneState.codeLockOn(getContext()));
-						refresh();
-					})));
-			l.add(row("Change lock code", null, () -> askCode("Current lock code (default 12345)", () ->
-					MiniApps.input(getContext(), "New lock code (4-8 digits)", "", false, s -> {
-						if (!s.matches("\\d{4,8}")) {
-							host.toast("4-8 digits");
-							return;
-						}
-						PhoneState.setCode(getContext(), s);
-						host.toast("Code changed");
-					}))));
-			l.add(row("Lock keypad now", null, act::lockKeypad));
-			l.add(toggle("Lock at start-up", "lock_on_start", false));
-return l;
 		});
 	}
 
