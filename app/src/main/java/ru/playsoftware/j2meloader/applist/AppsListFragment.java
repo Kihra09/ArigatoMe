@@ -513,7 +513,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		if (l.contains("move")) return R.drawable.ic_menu_phone;
 		if (l.contains("shortcut")) return R.drawable.ic_menu_shortcuts;
 		if (l.contains("rename")) return R.drawable.ic_set_text;
-		if (l.contains("categ")) return R.drawable.ic_menu_folder_organizer;
+		if (l.contains("categ")) return R.drawable.ic_menu_folder_organiser;
 		if (l.contains("install")) return R.drawable.ic_menu_sync;
 		if (l.contains("delete")) return R.drawable.ic_set_delete;
 		return R.drawable.ic_menu_applications;
