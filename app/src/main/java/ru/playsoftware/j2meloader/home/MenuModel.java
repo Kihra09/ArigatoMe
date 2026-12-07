@@ -69,7 +69,6 @@ public final class MenuModel {
 		i(MenuGridView.GAMEGALLERY, "Game gallery", R.drawable.ic_menu_gallery, "");
 		i(MenuGridView.PHONES, "Change phone", R.drawable.ic_menu_phone, "");
 		i(MenuGridView.ARCADE, "Arcade", R.drawable.ic_menu_arcade, "");
-		i(MenuGridView.DLSTORE, "Game store", R.drawable.ic_menu_download, "");
 	}
 
 	private static Folder leaf(int id) {
@@ -82,7 +81,7 @@ public final class MenuModel {
 			leaf(MenuGridView.GAMES), leaf(MenuGridView.CAMERA), leaf(MenuGridView.VIDEO), leaf(MenuGridView.MUSIC),
 			leaf(MenuGridView.RADIO), leaf(MenuGridView.GALLERY), leaf(MenuGridView.FILES), leaf(MenuGridView.THEMES),
 			leaf(MenuGridView.PHONESET), leaf(MenuGridView.PHONE), leaf(MenuGridView.TIME), leaf(MenuGridView.BACKUP),
-			leaf(MenuGridView.ARCADE), leaf(MenuGridView.DLSTORE),
+			leaf(MenuGridView.ARCADE),
 			new Folder("Web", R.drawable.ic_menu_folder_web, "",
 					MenuGridView.INTERNET, MenuGridView.BOOKMARKS, MenuGridView.MAPS)};
 

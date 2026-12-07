@@ -375,8 +375,28 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			}
 			keys.onKey(key, action);
 		}, true);
+		phoneLayout.setFoldAspect(true);
+		if (preferences.getBoolean("fs_home", false)) phoneLayout.setHidden(true);
 		phoneLayout.apply(getResources().getConfiguration().orientation
 				== android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+		foldGesture = new ru.playsoftware.j2meloader.home.FoldGesture(findViewById(R.id.home_root),
+				new ru.playsoftware.j2meloader.home.FoldGesture.Host() {
+					@Override
+					public boolean folded() {
+						return phoneLayout.isHidden();
+					}
+
+					@Override
+					public void setFolded(boolean f) {
+						preferences.edit().putBoolean("fs_home", f).apply();
+						phoneLayout.setHidden(f);
+					}
+				});
+		if (!preferences.getBoolean("hint_fs_home", false)) {
+			preferences.edit().putBoolean("hint_fs_home", true).apply();
+			findViewById(R.id.home_root).postDelayed(
+					() -> screenToast("Swipe up from the bottom edge for fullscreen"), 3000);
+		}
 		homeScreen.setListener(i -> {
 			updateSoftLabels();
 			if (homeScreen.shortcutAt(i) >= 0) onMenuItem(homeScreen.shortcutAt(i));
@@ -1943,8 +1963,18 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		return true;
 	}
 
+	private ru.playsoftware.j2meloader.home.FoldGesture foldGesture;
+
 	@Override
-	public boolean dispatchTouchEvent(MotionEvent ev) {
+	public boolean dispatchTouchEvent(final MotionEvent ev) {
+		if (foldGesture != null && !PhoneState.locked && foldGesture.onTouch(ev, () -> {
+			MotionEvent c = MotionEvent.obtain(ev);
+			c.setAction(MotionEvent.ACTION_CANCEL);
+			super.dispatchTouchEvent(c);
+			c.recycle();
+		})) {
+			return true;
+		}
 		if (PhoneState.locked && ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
 			View soft = findViewById(R.id.soft_bar);
 			if (soft != null) {

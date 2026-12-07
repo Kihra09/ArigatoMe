@@ -126,3 +126,10 @@ Open
 - Keys: 0 now reaches apps (Browser "0 = Go to", Themes preview "0 = back", Maps). QWERTY Contacts/Messages keys are left/right soft keys on home (same as in-game). "..." menu Exit has an exit icon.
 - Bookmarks: Options > Delete. Phones list refreshes after New phone.
 - Not done: Music touch Prev/Next, Camera touch shutter (say if you want them next batch).
+- Game store (Market) removed completely: GameStoreApp, `store/` folder, main-menu entry, "Download games" chip in the Game assistant, its icon. Themes download is separate and stays.
+
+## update157 (v2.0.12)
+- Fullscreen everywhere: swipe UP from the bottom edge folds the keypad (fullscreen), swipe DOWN from the bottom edge brings it back. Same on the home screen and in games; the old "swipe down on keypad hides" is gone. The handle pill in games still toggles on tap.
+- Home screen fullscreen keeps a 480x800 shape (800x480 in landscape), centered; games keep their own resolution. D-pad, soft keys, call/end, Home and Recents stay on the folded image keypad.
+- Fullscreen is remembered: per game (`fs_<game>` in pad_layout) and for home (`fs_home`).
+- Untested on device: the bottom edge may overlap the Android gesture-navigation zone; the swipe zone is the bottom 56 dp of the app area. Code-drawn (non-image) keypads have no Home/Recents in folded mode.

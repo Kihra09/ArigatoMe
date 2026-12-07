@@ -208,7 +208,6 @@ public final class MiniApps {
 			case MenuGridView.SETTINGS: return new SettingsApp(c, h);
 			case MenuGridView.THEMES: return new ThemesApp(c, h);
 			case MenuGridView.ARCADE: return new ArcadeApp(c, h);
-			case MenuGridView.DLSTORE: return new GameStoreApp(c, h);
 			default: return MoreApps.create(id, c, h);
 		}
 	}

@@ -4,7 +4,7 @@ A fork of J2ME Loader (GPL-3.0 / Apache-2.0 parts, see LICENSE) that plays J2ME 
 
 Changes from upstream:
 - Renamed to arigatoMe, new package id `com.arigatome.app`, new original icon/colors
-- Network is used only for what you start: theme downloads, the game-info/cover database and the game store. No crash upload or analytics.
+- Network is used only for what you start: theme downloads and the game-info/cover database. No crash upload or analytics.
 - Phone-style UI: home screen, menus, standalone Themes app, game assistant, card/grid/list game views, offline game database
 - GitHub Actions workflow builds an installable APK
 

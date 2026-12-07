@@ -264,8 +264,9 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		MidletSystem.setSpeed(PadPrefs.get(this).getFloat("speed_" + gameKey, 1f));
 		phoneLayout = new PhoneLayout(this, padBody, skinFrame, this::onPadKey, true);
 		phoneLayout.setGamepad(false);
-		if (microLoader.isTouchPhone() || "fullscreen".equals(
-				PreferenceManager.getDefaultSharedPreferences(this).getString("pref_keypad_mode", "normal"))) {
+		boolean fsDefault = microLoader.isTouchPhone() || "fullscreen".equals(
+				PreferenceManager.getDefaultSharedPreferences(this).getString("pref_keypad_mode", "normal"));
+		if (PadPrefs.get(this).getBoolean("fs_" + gameKey, fsDefault)) {
 			phoneLayout.setHidden(true);
 		}
 		applyPadLayout();
@@ -273,10 +274,10 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		setupSlideHandle();
 		startPhoneBeat();
 		registerPhoneOff();
-		if (!sp.getBoolean("hint_slide", false)) {
-			sp.edit().putBoolean("hint_slide", true).apply();
+		if (!sp.getBoolean("hint_fs2", false)) {
+			sp.edit().putBoolean("hint_fs2", true).apply();
 			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-					() -> gameToast("Swipe the keypad down to hide the number keys"), 2500);
+					() -> gameToast("Swipe up from the bottom edge for fullscreen, down to bring the keypad back"), 2500);
 		}
 		final String note = PadPrefs.get(this).getString("note_" + gameKey, "");
 		if (!note.isEmpty()) {
@@ -863,19 +864,13 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				&& y >= r[1] - dp(18) && y <= r[1] + slideHandle.getHeight() + dp(18);
 	}
 
+	/** Bottom edge of the display area: swipe up here = fullscreen, swipe down here = keypad back. */
 	private boolean inSlideZone(android.view.MotionEvent ev) {
-		float x = ev.getRawX(), y = ev.getRawY();
+		android.widget.FrameLayout root = findViewById(R.id.midletFrame);
 		int[] r = new int[2];
-		if (phoneLayout.isHidden()) {
-			android.widget.FrameLayout root = findViewById(R.id.midletFrame);
-			root.getLocationOnScreen(r);
-			return y >= r[1] + root.getHeight() - dp(130);
-		}
-		padBody.getLocationOnScreen(r);
-		boolean inPad = x >= r[0] && x <= r[0] + padBody.getWidth() && y >= r[1] && y <= r[1] + padBody.getHeight();
-		screenFrame.getLocationOnScreen(r);
-		boolean inScreen = x >= r[0] && x <= r[0] + screenFrame.getWidth() && y >= r[1] && y <= r[1] + screenFrame.getHeight();
-		return inPad && !inScreen;
+		root.getLocationOnScreen(r);
+		float y = ev.getRawY();
+		return y >= r[1] + root.getHeight() - dp(56) && y <= r[1] + root.getHeight();
 	}
 
 	private boolean slideBusy;
@@ -884,6 +879,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	private void toggleKeypad() {
 		if (slideBusy) return;
 		final boolean hide = !phoneLayout.isHidden();
+		PadPrefs.get(this).edit().putBoolean("fs_" + gameKey, hide).apply();
 		final View[] pads = phoneLayout.pads();
 		if (hide && pads.length > 0) {
 			slideBusy = true;
@@ -945,7 +941,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				if (slideCand && !sliding && ev.getPointerCount() == 1) {
 					float dy = ev.getRawY() - slideY0, dx = Math.abs(ev.getRawX() - slideX0);
 					boolean hidden = phoneLayout.isHidden();
-					if ((!hidden && dy > dp(40) && dy > dx * 1.2f) || (hidden && -dy > dp(30) && -dy > dx)) {
+					if ((!hidden && -dy > dp(40) && -dy > dx * 1.2f) || (hidden && dy > dp(40) && dy > dx * 1.2f)) {
 						sliding = true;
 						slideCand = false;
 						android.view.MotionEvent c = android.view.MotionEvent.obtain(ev);

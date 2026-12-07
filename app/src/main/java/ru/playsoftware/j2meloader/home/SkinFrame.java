@@ -83,6 +83,19 @@ public class SkinFrame extends FrameLayout {
 				setPadding(l, Math.max(0, t), r, Math.max(0, bt));
 			}
 		}
+		if (chassis == null && aspect > 0f) {
+			int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
+			int iw = w - bl - br, ih = h - bt - bb;
+			if (iw > 0 && ih > 0) {
+				int ex = 0, ey = 0;
+				if (iw / (float) ih > aspect) ex = Math.round((iw - ih * aspect) / 2f);
+				else ey = Math.round((ih - iw / aspect) / 2f);
+				if (getPaddingLeft() != bl + ex || getPaddingTop() != bt + ey
+						|| getPaddingRight() != br + ex || getPaddingBottom() != bb + ey) {
+					setPadding(bl + ex, bt + ey, br + ex, bb + ey);
+				}
+			}
+		}
 		super.onMeasure(wSpec, hSpec);
 	}
 
@@ -140,12 +153,32 @@ public class SkinFrame extends FrameLayout {
 		setSkin(skin, land);
 	}
 
+	private int bl, bt, br, bb;
+	private float aspect;
+
+	private void basePad(int l, int t, int r, int b) {
+		bl = l;
+		bt = t;
+		br = r;
+		bb = b;
+		setPadding(l, t, r, b);
+	}
+
+	/** Keeps the inner screen at this width/height shape, centered (0 = fill). Used for the folded home screen. */
+	public void setAspect(float a) {
+		if (a == aspect) return;
+		aspect = a;
+		if (a <= 0f && chassis == null) setPadding(bl, bt, br, bb);
+		requestLayout();
+		invalidate();
+	}
+
 	public void setSkin(boolean on, boolean landscape) {
 		skin = on;
 		land = landscape;
 		if (match && skin && !land && chassis == null) {
 			int sw = getResources().getDisplayMetrics().widthPixels;
-			setPadding(Math.round(sw * 0.055f), dp(34), Math.round(sw * 0.055f), dp(10));
+			basePad(Math.round(sw * 0.055f), dp(34), Math.round(sw * 0.055f), dp(10));
 			invalidate();
 			return;
 		}
@@ -154,11 +187,11 @@ public class SkinFrame extends FrameLayout {
 			return;
 		}
 		if (!skin) {
-			setPadding(0, 0, 0, 0);
+			basePad(0, 0, 0, 0);
 		} else if (land) {
-			setPadding(dp(7), dp(9), dp(7), dp(9));
+			basePad(dp(7), dp(9), dp(7), dp(9));
 		} else {
-			setPadding(dp(14), dp(42), dp(14), dp(10));
+			basePad(dp(14), dp(42), dp(14), dp(10));
 		}
 		invalidate();
 	}

@@ -28,7 +28,7 @@ final class NewApps {
 			case MenuGridView.PHONES:
 				return new PhonesApp(c, h);
 			default:
-				return new GameStoreApp(c, h);
+				return new GameApps.Assistant(c, h);
 		}
 	}
 

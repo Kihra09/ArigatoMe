@@ -727,9 +727,6 @@ final class GameApps {
 			TextView qp = chip("\u26A1 Quick play", false);
 			qp.setOnClickListener(v -> quickPlay(st));
 			fun.addView(qp, chipLp());
-			TextView storeChip = chip("\u2B07 Download games", false);
-			storeChip.setOnClickListener(v -> host.openApp(MenuGridView.DLSTORE));
-			fun.addView(storeChip, chipLp());
 			TextView arcadeChip = chip("\uD83C\uDFAE Arcade", false);
 			arcadeChip.setOnClickListener(v -> host.openApp(MenuGridView.ARCADE));
 			fun.addView(arcadeChip, chipLp());

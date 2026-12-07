@@ -231,6 +231,13 @@ public class PhoneLayout {
 		return hidden;
 	}
 
+	private boolean foldAspect;
+
+	/** Home screen: when folded, the phone screen keeps the 480x800 shape (800x480 in landscape). */
+	public void setFoldAspect(boolean on) {
+		foldAspect = on;
+	}
+
 	public void setHidden(boolean h) {
 		hidden = h;
 		apply(land);
@@ -301,6 +308,7 @@ public class PhoneLayout {
 		if (screen instanceof SkinFrame) {
 			((SkinFrame) screen).setChassis(cz != null && !cz.keypadOnly ? cz : null);
 			((SkinFrame) screen).setMatch(cz != null && cz.keypadOnly && !cz.land && !split);
+			((SkinFrame) screen).setAspect(foldAspect && hidden ? (landscape ? 800f / 480f : 480f / 800f) : 0f);
 		}
 		full.setMode(gamepad ? PhoneKeypadView.MODE_GAMEPAD : PhoneKeypadView.MODE_FULL);
 		numbers.setMode(gamepad ? PhoneKeypadView.MODE_FACE : PhoneKeypadView.MODE_NUMBERS);
