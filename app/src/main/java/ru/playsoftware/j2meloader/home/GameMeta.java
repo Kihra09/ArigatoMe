@@ -121,7 +121,7 @@ public final class GameMeta {
 		}
 	}
 
-	private static String readHash(String game) {
+	public static String readHash(String game) {
 		try {
 			File f = new File(ru.playsoftware.j2meloader.config.Config.getAppDir(), game + "/sha1.txt");
 			if (!f.isFile()) return null;
@@ -212,10 +212,35 @@ public final class GameMeta {
 	}
 
 
-	private static String base(Context c) {
-		String b = PreferenceManager.getDefaultSharedPreferences(c).getString("meta_base",
-				"https://kihra09.github.io/j2me-metadata-db");
-		return b.endsWith("/") ? b.substring(0, b.length() - 1) : b;
+	/** Where the metadata repo is served from: GitHub Pages first, then the raw branch (always current). */
+	private static final String[] BASES = {
+			"https://kihra09.github.io/j2me-metadata-db",
+			"https://raw.githubusercontent.com/Kihra09/j2me-metadata-db/main"};
+
+	private static String[] bases(Context c) {
+		String b = PreferenceManager.getDefaultSharedPreferences(c).getString("meta_base", "");
+		if (b.isEmpty() || b.contains("kihra09.github.io") || b.contains("ArigatoMe")) return BASES;
+		return new String[]{b.endsWith("/") ? b.substring(0, b.length() - 1) : b, BASES[0], BASES[1]};
+	}
+
+	/** Downloads path from the first base that has it. */
+	private static boolean saveFromBases(Context c, String path, File to) {
+		for (String b : bases(c)) {
+			saveImage(b + path, to);
+			if (to.isFile() && to.length() > 0) return true;
+		}
+		return false;
+	}
+
+	/** Cover and screenshot of an installed game, fetched in the background (the offline entry names the files). */
+	public static void fetchImagesAsync(final Context ctx, final String game) {
+		final Context c = ctx.getApplicationContext();
+		new Thread(() -> {
+			try {
+				fetchLocalImages(c, game);
+			} catch (Throwable ignored) {
+			}
+		}, "meta-images").start();
 	}
 
 	private static boolean synced;
@@ -225,20 +250,27 @@ public final class GameMeta {
 		if (synced) return;
 		synced = true;
 		try {
-			java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(base(c) + "/version.json").openConnection();
-			h.setConnectTimeout(8000);
-			h.setReadTimeout(8000);
-			if (h.getResponseCode() != 200) return;
-			StringBuilder sb = new StringBuilder();
-			try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), "UTF-8"))) {
-				String ln;
-				while ((ln = r.readLine()) != null) sb.append(ln);
+			String v = "";
+			for (String b : bases(c)) {
+				try {
+					java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(b + "/version.json").openConnection();
+					h.setConnectTimeout(8000);
+					h.setReadTimeout(8000);
+					if (h.getResponseCode() != 200) continue;
+					StringBuilder sb = new StringBuilder();
+					try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), "UTF-8"))) {
+						String ln;
+						while ((ln = r.readLine()) != null) sb.append(ln);
+					}
+					v = new JSONObject(sb.toString()).optString("version", "");
+					if (!v.isEmpty()) break;
+				} catch (Exception ignored) {
+				}
 			}
-			String v = new JSONObject(sb.toString()).optString("version", "");
 			android.content.SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
 			if (v.isEmpty() || v.equals(sp.getString("meta_db_ver", ""))) return;
 			File tmp = new File(c.getFilesDir(), "metadata.tmp");
-			saveImage(base(c) + "/metadata.json.gz", tmp);
+			saveFromBases(c, "/metadata.json.gz", tmp);
 			boolean valid = false;
 			if (tmp.length() > 100000) {
 				try (java.util.zip.GZIPInputStream gz = new java.util.zip.GZIPInputStream(new java.io.FileInputStream(tmp))) {
@@ -267,12 +299,12 @@ public final class GameMeta {
 		String cp = m.optString("cp"), sp = m.optString("sp");
 		if (!cp.isEmpty()) {
 			File f = cover(c, game);
-			if (!f.isFile()) saveImage(base(c) + "/covers/" + cp, f);
+			if (!f.isFile()) saveFromBases(c, "/covers/" + cp, f);
 			any |= f.isFile();
 		}
 		if (!sp.isEmpty()) {
 			File f = new File(dir(c), game + "_s1.jpg");
-			if (!f.isFile()) saveImage(base(c) + "/screenshots/" + sp, f);
+			if (!f.isFile()) saveFromBases(c, "/screenshots/" + sp, f);
 			any |= f.isFile();
 		}
 		return any;
@@ -339,6 +371,7 @@ public final class GameMeta {
 			java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(url).openConnection();
 			h.setConnectTimeout(10000);
 			h.setReadTimeout(15000);
+			h.setRequestProperty("User-Agent", "ArigatoMe");
 			if (h.getResponseCode() != 200) throw new java.io.IOException("http " + h.getResponseCode());
 			long want = h.getContentLengthLong();
 			long got = 0;
@@ -350,7 +383,7 @@ public final class GameMeta {
 					got += n;
 				}
 			}
-			if (want > 0 && got != want) throw new java.io.IOException("short read");
+			if (want > 0 && got != want && h.getContentEncoding() == null) throw new java.io.IOException("short read");
 			if (!part.renameTo(to)) throw new java.io.IOException("rename");
 		} catch (Exception e) {
 			//noinspection ResultOfMethodCallIgnored

@@ -80,6 +80,19 @@ public class CameraView extends FrameLayout implements SurfaceHolder.Callback {
 		FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
 		ilp.topMargin = 6;
 		addView(info, ilp);
+		// on-screen shutter (also stops a video): the centre key still works
+		float dn = c.getResources().getDisplayMetrics().density;
+		android.view.View shutter = new android.view.View(c);
+		android.graphics.drawable.GradientDrawable sg = new android.graphics.drawable.GradientDrawable();
+		sg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+		sg.setColor(0x55FFFFFF);
+		sg.setStroke(Math.round(4 * dn), Color.WHITE);
+		shutter.setBackground(sg);
+		int sz = Math.round(60 * dn);
+		FrameLayout.LayoutParams shl = new FrameLayout.LayoutParams(sz, sz, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+		shl.bottomMargin = Math.round(14 * dn);
+		addView(shutter, shl);
+		shutter.setOnClickListener(v -> onOk());
 		addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
 			int rw = r - l, rh = b - t;
 			if (rw <= 0 || rh <= 0) return;

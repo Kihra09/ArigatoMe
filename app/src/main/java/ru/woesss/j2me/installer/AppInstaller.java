@@ -349,7 +349,9 @@ public class AppInstaller {
 		currentApp = app;
 		appRepository.insert(app);
 		try {
-			ru.playsoftware.j2meloader.home.GameMeta.applyLocal(context, new File(app.getPathExt()).getName(), name);
+			if (ru.playsoftware.j2meloader.home.GameMeta.applyLocal(context, new File(app.getPathExt()).getName(), name)) {
+				ru.playsoftware.j2meloader.home.GameMeta.fetchImagesAsync(context, new File(app.getPathExt()).getName());
+			}
 		} catch (Throwable ignored) {
 		}
 		try {

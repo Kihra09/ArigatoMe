@@ -453,15 +453,29 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 						});
 			}
 		});
-		names.add("Report broken game");
+		names.add("Send compatibility report");
 		acts.add(() -> {
-			String body = "Game: " + item.getTitle() + "\nPhone: " + android.os.Build.MANUFACTURER + " "
-					+ android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE
-					+ "\nWhat went wrong:\n";
-			Intent it = new Intent(Intent.ACTION_SEND).setType("text/plain")
-					.putExtra(Intent.EXTRA_SUBJECT, "Broken game: " + item.getTitle())
-					.putExtra(Intent.EXTRA_TEXT, body);
-			startActivity(Intent.createChooser(it, "Report broken game"));
+			int r = preferences.getInt("compat_" + key, 0);
+			String rating = r == 1 ? "Works well" : r == 2 ? "Has glitches" : r == 3 ? "Broken" : "not rated";
+			String hash = ru.playsoftware.j2meloader.home.GameMeta.readHash(key);
+			String body = "Game: " + item.getTitle() + "\nHash: " + (hash == null ? "unknown" : hash)
+					+ "\nRating: " + rating
+					+ "\nPhone: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + ", Android "
+					+ android.os.Build.VERSION.RELEASE
+					+ "\nResolution: " + preferences.getString("res_" + key, "default")
+					+ "\nApp: " + ru.playsoftware.j2meloader.BuildConfig.VERSION_NAME
+					+ "\n\nWhat works / what went wrong:\n";
+			try {
+				String url = "https://github.com/Kihra09/ArigatoMe/issues/new?labels=compat&title="
+						+ java.net.URLEncoder.encode("Compat: " + item.getTitle() + " - " + rating, "UTF-8")
+						+ "&body=" + java.net.URLEncoder.encode(body, "UTF-8");
+				startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+			} catch (Exception ex) {
+				Intent it = new Intent(Intent.ACTION_SEND).setType("text/plain")
+						.putExtra(Intent.EXTRA_SUBJECT, "Compat: " + item.getTitle())
+						.putExtra(Intent.EXTRA_TEXT, body);
+				startActivity(Intent.createChooser(it, "Send compatibility report"));
+			}
 		});
 		names.add(getString(R.string.game_backup_saves));
 		acts.add(() -> backupSaves(item));
@@ -1222,8 +1236,9 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 	}
 
 	private void showSortDialog() {
-		String[] n = {getString(R.string.order_recent), getString(R.string.order_most), getString(R.string.order_name)};
-		final String[] v = {"recent", "most", "name"};
+		String[] n = {getString(R.string.order_recent), getString(R.string.order_most), getString(R.string.order_name),
+				"Newest year first", "Genre"};
+		final String[] v = {"recent", "most", "name", "year", "genre"};
 		if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
 			((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenMenu(
 					getString(R.string.pref_app_sort_title), n, 0, i -> {

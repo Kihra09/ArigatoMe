@@ -386,6 +386,8 @@ final class SettingsApp extends MiniApps.App {
 				host.applyLook();
 				refresh();
 			})));
+			l.add(padRow("Keypad size (portrait)", "t9_size", new String[]{"Full width", "Large", "Medium", "Small"},
+					new int[]{0, 1, 2, 3}, 0));
 			l.add(padRow("Landscape keypad size", "land_size", new String[]{"Tiny", "Small", "Normal", "Large"},
 					new int[]{0, 1, 2, 3}, 2));
 			return l;

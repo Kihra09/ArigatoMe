@@ -178,6 +178,17 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 		final String order = prefs.getString("pref_list_order", "recent");
 		final java.util.Properties stats = emptyView == null ? new java.util.Properties()
 				: ru.playsoftware.j2meloader.util.GameStats.snapshot(emptyView.getContext());
+		final android.content.Context mc = emptyView == null ? null : emptyView.getContext();
+		final java.util.Map<String, String> metaKey = new java.util.HashMap<>();
+		if (mc != null && ("year".equals(order) || "genre".equals(order))) {
+			for (AppItem it : out) {
+				String k = new java.io.File(it.getPathExt()).getName();
+				org.json.JSONObject m = ru.playsoftware.j2meloader.home.GameMeta.get(mc, k);
+				String v = m == null ? "" : m.optString("year".equals(order) ? "year" : "genres", "");
+				if ("genre".equals(order) && v.contains(",")) v = v.substring(0, v.indexOf(',')).trim();
+				metaKey.put(k, v);
+			}
+		}
 		Collections.sort(out, (a, b) -> {
 			boolean fa = favorites.contains(a.getPathExt());
 			boolean fb = favorites.contains(b.getPathExt());
@@ -185,6 +196,17 @@ public class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppVie
 				return fa ? -1 : 1;
 			}
 			if ("name".equals(order)) {
+				return a.getTitle().compareToIgnoreCase(b.getTitle());
+			}
+			if ("year".equals(order) || "genre".equals(order)) {
+				String va = metaKey.get(new java.io.File(a.getPathExt()).getName());
+				String vb = metaKey.get(new java.io.File(b.getPathExt()).getName());
+				boolean ea = va == null || va.isEmpty(), eb = vb == null || vb.isEmpty();
+				if (ea != eb) return ea ? 1 : -1;
+				if (!ea) {
+					int c = "year".equals(order) ? vb.compareTo(va) : va.compareToIgnoreCase(vb);
+					if (c != 0) return c;
+				}
 				return a.getTitle().compareToIgnoreCase(b.getTitle());
 			}
 			if ("most".equals(order)) {

@@ -286,12 +286,22 @@ public class MusicPlayerView extends View {
 
 	private RectF stopRect() {
 		float w = getWidth(), h = getHeight();
-		return new RectF(w * 0.55f, h * 0.86f, w * 0.95f, h * 0.97f);
+		return new RectF(w * 0.59f, h * 0.86f, w * 0.77f, h * 0.97f);
 	}
 
 	private RectF playRect() {
 		float w = getWidth(), h = getHeight();
-		return new RectF(w * 0.05f, h * 0.86f, w * 0.45f, h * 0.97f);
+		return new RectF(w * 0.24f, h * 0.86f, w * 0.56f, h * 0.97f);
+	}
+
+	private RectF prevRect() {
+		float w = getWidth(), h = getHeight();
+		return new RectF(w * 0.03f, h * 0.86f, w * 0.21f, h * 0.97f);
+	}
+
+	private RectF nextRect() {
+		float w = getWidth(), h = getHeight();
+		return new RectF(w * 0.80f, h * 0.86f, w * 0.97f, h * 0.97f);
 	}
 
 	@Override
@@ -375,11 +385,17 @@ public class MusicPlayerView extends View {
 		RectF sr = stopRect();
 		paint.setColor(0xFFC0392B);
 		c.drawRoundRect(sr, 12, 12, paint);
+		RectF vr = prevRect(), nr = nextRect();
+		paint.setColor(Brand.cur().title);
+		c.drawRoundRect(vr, 12, 12, paint);
+		c.drawRoundRect(nr, 12, 12, paint);
 		paint.setColor(0xFFFFFFFF);
 		paint.setTextAlign(Paint.Align.CENTER);
 		paint.setTextSize(ru.playsoftware.j2meloader.util.Fonts.px(getContext()));
 		ru.playsoftware.j2meloader.util.Fonts.text(c, isPlaying() ? "⏸ Pause" : "▶ Play", pr.centerX(), pr.centerY() + h * 0.018f, paint);
 		ru.playsoftware.j2meloader.util.Fonts.text(c, "■ Stop", sr.centerX(), sr.centerY() + h * 0.018f, paint);
+		ru.playsoftware.j2meloader.util.Fonts.text(c, "⏮", vr.centerX(), vr.centerY() + h * 0.018f, paint);
+		ru.playsoftware.j2meloader.util.Fonts.text(c, "⏭", nr.centerX(), nr.centerY() + h * 0.018f, paint);
 		paint.setTextAlign(Paint.Align.LEFT);
 	}
 
@@ -387,7 +403,11 @@ public class MusicPlayerView extends View {
 	public boolean onTouchEvent(MotionEvent e) {
 		if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
 		float x = e.getX(), y = e.getY();
-		if (stopRect().contains(x, y)) {
+		if (prevRect().contains(x, y)) {
+			prev();
+		} else if (nextRect().contains(x, y)) {
+			next();
+		} else if (stopRect().contains(x, y)) {
 			stop();
 		} else if (playRect().contains(x, y)) {
 			playPause();

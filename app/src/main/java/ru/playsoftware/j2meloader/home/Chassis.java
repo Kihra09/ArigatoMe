@@ -192,7 +192,9 @@ public final class Chassis {
 			float s2 = 0.45f * big / ((cx1 - slice) * b.getWidth());
 			return Math.min(s1, s2);
 		}
-		return viewSize / ((cx1 - cx0) * b.getWidth()); // absolute: always the full width
+		int step = PadPrefs.get(c).getInt("t9_size", 0);
+		float frac = step <= 0 ? 1f : step == 1 ? 0.92f : step == 2 ? 0.84f : 0.76f;
+		return viewSize * frac / ((cx1 - cx0) * b.getWidth()); // full width unless Settings > Controls > Keypad size
 	}
 
 	// ---------------------------------------------------------------- registry

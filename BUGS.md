@@ -133,3 +133,12 @@ Open
 - Home screen fullscreen keeps a 480x800 shape (800x480 in landscape), centered; games keep their own resolution. D-pad, soft keys, call/end, Home and Recents stay on the folded image keypad.
 - Fullscreen is remembered: per game (`fs_<game>` in pad_layout) and for home (`fs_home`).
 - Untested on device: the bottom edge may overlap the Android gesture-navigation zone; the swipe zone is the bottom 56 dp of the app area. Code-drawn (non-image) keypads have no Home/Recents in folded mode.
+
+## update158 (v2.0.13)
+- Game info DB: base URLs now try GitHub Pages first, then raw.githubusercontent (main) for version.json, metadata.json.gz, covers and screenshots; a stale `meta_base` pointing at the old repo is ignored; the "short read" check no longer deletes gzip-encoded downloads; installing a game now downloads its cover/screenshot right away (before, only opening the game page did). Repo checked: 5,763 covers / 5,760 screenshots, every reference resolves, version 2026.12.02.
+- Load state: the saved screenshot of the slot covers the screen while the game restarts and the snapshot is restored (hidden when done, 9 s fallback). The restore itself is unchanged.
+- Music: touch Prev/Next buttons. Camera: on-screen round shutter (also stops video).
+- Compatibility: "Report broken game" is now "Send compatibility report": opens a prefilled GitHub issue (label compat) with game, jar hash, rating, phone, resolution, app version. Issues are public.
+- Games: sort by Newest year first or Genre (uses Game info); "Find duplicates" in the Game assistant (same cleaned title, tap one to delete); Settings > Controls > Keypad size (portrait) for the T9/QWERTY pad.
+- Cleartext traffic stays ON on purpose: J2ME games use http:// connections; every call the app makes itself is https.
+- Not done: official 3D/Bluetooth/MMAPI test list (needs real devices and games).

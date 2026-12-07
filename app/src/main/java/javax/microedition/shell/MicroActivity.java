@@ -294,11 +294,15 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		GameStats.addPlay(this, gameKey);
 		javax.microedition.lcdui.StateHook.gameStarted();
 		try {
+			if (pendingHeap != null) showStateCover(pendingSlot);
 			loadMIDlet();
 			if (pendingHeap != null) {
 				final File heap = pendingHeap;
 				pendingHeap = null;
-				javax.microedition.lcdui.StateHook.restoreAfterStart(this, heap, (ok, msg) -> runOnUiThread(() -> gameToast(msg)));
+				javax.microedition.lcdui.StateHook.restoreAfterStart(this, heap, (ok, msg) -> runOnUiThread(() -> {
+					gameToast(msg);
+					if (msg == null || !msg.startsWith("Restoring")) hideStateCover();
+				}));
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -1117,6 +1121,37 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	}
 
 	private File pendingHeap;
+	private int pendingSlot = -1;
+	private View stateCover;
+
+	/** Load state feels instant: the saved picture is shown while the game restarts and the snapshot is put back. */
+	private void showStateCover(int slot) {
+		try {
+			File f = slotShot(slot);
+			if (!f.isFile()) return;
+			android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+			if (bm == null) return;
+			android.widget.ImageView iv = new android.widget.ImageView(this);
+			iv.setImageBitmap(bm);
+			iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+			iv.setBackgroundColor(0xFF000000);
+			iv.setOutlineProvider(null);
+			iv.setZ(1000f);
+			screenFrame.addView(iv, new android.widget.FrameLayout.LayoutParams(-1, -1));
+			stateCover = iv;
+			iv.postDelayed(this::hideStateCover, 9000);
+		} catch (Throwable ignored) {
+		}
+	}
+
+	private void hideStateCover() {
+		final View v = stateCover;
+		if (v == null) return;
+		stateCover = null;
+		v.animate().alpha(0f).setDuration(180).withEndAction(() -> {
+			if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v);
+		});
+	}
 
 	/** The game's saved-data folder (used by save states). */
 	public File dataDirectory() {
@@ -1177,7 +1212,10 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		File src = stateDir(slot);
 		if (!src.exists()) return;
 		// the snapshot is registered first, so a problem with the saved-data folder can never cancel it
-		if (javax.microedition.lcdui.StateHook.hasSnapshot(src)) pendingHeap = src;
+		if (javax.microedition.lcdui.StateHook.hasSnapshot(src)) {
+			pendingHeap = src;
+			pendingSlot = slot;
+		}
 		try {
 			File dst = dataDir();
 			File from = javax.microedition.lcdui.StateHook.dataOf(src);
