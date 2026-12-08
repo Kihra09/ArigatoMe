@@ -392,6 +392,25 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 						phoneLayout.setHidden(f);
 					}
 				});
+		{
+			// small always-visible tab: tap = hide / show the keypad
+			final android.widget.FrameLayout hr = findViewById(R.id.home_root);
+			final float dd = getResources().getDisplayMetrics().density;
+			final View tab = new View(this);
+			android.graphics.drawable.GradientDrawable td = new android.graphics.drawable.GradientDrawable();
+			td.setColor(0x88CCCCCC);
+			td.setCornerRadius(3 * dd);
+			tab.setBackground(new android.graphics.drawable.InsetDrawable(td, 0, Math.round(5 * dd), 0, Math.round(5 * dd)));
+			android.widget.FrameLayout.LayoutParams tl = new android.widget.FrameLayout.LayoutParams(
+					Math.round(64 * dd), Math.round(16 * dd), android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+			tl.bottomMargin = Math.round(3 * dd);
+			tab.setOnClickListener(v -> {
+				boolean f = !phoneLayout.isHidden();
+				preferences.edit().putBoolean("fs_home", f).apply();
+				phoneLayout.setHidden(f);
+			});
+			hr.addView(tab, tl);
+		}
 		if (!preferences.getBoolean("hint_fs_home", false)) {
 			preferences.edit().putBoolean("hint_fs_home", true).apply();
 			findViewById(R.id.home_root).postDelayed(

@@ -166,3 +166,4 @@ Open
 - Duplicate finder removed.
 - Fullscreen swipe zone taller (80dp).
 - UNTESTED.
+- Home: small tap tab at the bottom centre hides/shows the keypad (games already had one).
