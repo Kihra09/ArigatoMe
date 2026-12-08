@@ -953,9 +953,9 @@ final class GameApps {
 					col.addView(line);
 					line = wrapRow();
 				}
-				TextView ch = chip((on ? "\u2605 " : "\u25CB ") + a.name, on);
-				ch.setOnClickListener(v -> host.toast(a.name + ": " + a.desc));
-				line.addView(ch, chipLp());
+				TextView achChip = chip((on ? "\u2605 " : "\u25CB ") + a.name, on);
+				achChip.setOnClickListener(v -> host.toast(a.name + ": " + a.desc));
+				line.addView(achChip, chipLp());
 			}
 			col.addView(line);
 
