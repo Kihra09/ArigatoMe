@@ -64,6 +64,11 @@ public class EmulatorApplication extends Application {
 		final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
 		Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
 			try {
+				android.content.SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+				sp.edit().putInt("crash_streak", sp.getInt("crash_streak", 0) + 1).commit();
+			} catch (Throwable ignored) {
+			}
+			try {
 				java.io.StringWriter sw = new java.io.StringWriter();
 				e.printStackTrace(new java.io.PrintWriter(sw));
 				String txt = new java.util.Date() + "\n" + sw;

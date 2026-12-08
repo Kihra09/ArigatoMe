@@ -376,6 +376,15 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			keys.onKey(key, action);
 		}, true);
 		phoneLayout.setFoldAspect(true);
+		// safe mode: two crashes in a row -> put the look back to plain defaults so the home screen opens
+		if (preferences.getInt("crash_streak", 0) >= 2) {
+			preferences.edit().putBoolean("fs_home", false).putInt("crash_streak", 0).apply();
+			ru.playsoftware.j2meloader.home.PadPrefs.get(this).edit().remove("pad_alpha").remove("land_classic").apply();
+			findViewById(R.id.home_root).postDelayed(
+					() -> screenToast("Safe mode: the look was reset after repeated crashes. Settings > Last crash has the log."), 2500);
+		}
+		// the app counts as stable once it has run for a while
+		findViewById(R.id.home_root).postDelayed(() -> preferences.edit().putInt("crash_streak", 0).apply(), 8000);
 		if (preferences.getBoolean("fs_home", false)) phoneLayout.setHidden(true);
 		phoneLayout.apply(getResources().getConfiguration().orientation
 				== android.content.res.Configuration.ORIENTATION_LANDSCAPE);
@@ -2636,7 +2645,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			// Sent by "Load state": start the game again once its old process has ended.
 			final String rname = intent.getStringExtra("relaunch_name");
 			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-					() -> Config.startApp(this, rname == null ? "" : rname, relaunch, false), 1600);
+					() -> Config.startApp(this, rname == null ? "" : rname, relaunch, false), 700);
 			return;
 		}
 		Uri uri = intent.getData();

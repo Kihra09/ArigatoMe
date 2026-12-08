@@ -302,6 +302,10 @@ public class PhoneLayout {
 
 	public void apply(boolean landscape) {
 		land = landscape;
+		{
+			float pa = PadPrefs.get(context).getInt("pad_alpha", 100) / 100f;
+			for (View v : new View[]{full, numbers, dpad, landPad, box, img, imgNum, imgCtl}) v.setAlpha(pa);
+		}
 		syncChassis();
 		final boolean split = chassisOn() && landscape && chassis.keypadOnly;
 		Chassis cz = chassisOn() ? (landscape && !split ? chassis.rot() : chassis) : null;

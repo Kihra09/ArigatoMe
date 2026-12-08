@@ -1,0 +1,37 @@
+name: Upstream check
+
+# Weekly: tells you (as an issue) when J2ME Loader has new commits since tools/upstream_base.txt.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          UP=nikita36078/J2ME-Loader
+          HEAD_SHA=$(gh api repos/$UP/commits/HEAD --jq .sha)
+          BASE=$(cat tools/upstream_base.txt 2>/dev/null | tr -d '[:space:]' || true)
+          if [ -z "$BASE" ]; then
+            BODY="Set tools/upstream_base.txt to the upstream commit this fork last merged. Upstream HEAD now: $HEAD_SHA"
+          elif [ "$BASE" = "$HEAD_SHA" ]; then
+            echo "up to date"; exit 0
+          else
+            N=$(gh api repos/$UP/compare/$BASE...$HEAD_SHA --jq .ahead_by)
+            LOG=$(gh api repos/$UP/compare/$BASE...$HEAD_SHA --jq '[.commits[-30:][] | "- " + (.sha[0:7]) + " " + (.commit.message | split("\n")[0])] | join("\n")')
+            BODY="J2ME Loader has $N new commits. Newest:\n$LOG\n\nhttps://github.com/$UP/compare/$BASE...$HEAD_SHA"
+          fi
+          OLD=$(gh issue list --label upstream --state open --json number --jq '.[0].number' || true)
+          [ -n "$OLD" ] && gh issue close "$OLD" || true
+          gh label create upstream --color 5319e7 2>/dev/null || true
+          gh issue create --title "Upstream J2ME Loader update" --label upstream --body "$(printf "$BODY")"

@@ -202,6 +202,16 @@ public final class GameMeta {
 			out.put("cp", e.optString("c"));
 			out.put("sp", e.optString("s"));
 			write(c, game, out);
+			// Known-good screen size from the database: only for the exact same file (hash match), only as a
+			// starting value, and never over a size the player already picked.
+			if (hash != null && e == h.optJSONObject(hash)) {
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{2,4})\\s*[x\u00D7]\\s*(\\d{2,4})").matcher(r);
+				if (m.find() && PreferenceManager.getDefaultSharedPreferences(c)
+						.getString(ru.playsoftware.j2meloader.config.PhoneProfiles.PREF_RES_PREFIX + game, null) == null) {
+					ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(c, game,
+							Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)));
+				}
+			}
 			return true;
 		} catch (Exception ex) {
 			return false;

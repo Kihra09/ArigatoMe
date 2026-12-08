@@ -167,3 +167,16 @@ Open
 - Fullscreen swipe zone taller (80dp).
 - UNTESTED.
 - Home: small tap tab at the bottom centre hides/shows the keypad (games already had one).
+
+## update164
+- Load state faster: shorter fixed waits (700->250 ms, relaunch 1600->700 ms), faster key-replay fallback.
+- Settings > Keypad opacity (100/80/60/40%).
+- Already existed (no change): crash log viewer, haptics, fast-forward, search, scale type, backup, key presets.
+- UNTESTED.
+
+## update165 (includes 164)
+- Auto game size: when an installed jar's hash matches the metadata DB and the entry has a screen size in `r` (like 240x320), that size becomes the game's starting resolution. Never overrides a size the player picked; title-only matches are ignored. Change it any time on the game page (Custom size / presets).
+- Safe mode: two crashes in a row reset the look (fullscreen, opacity, landscape layout) on next start; the streak clears after 8 s of stable running.
+- Weekly Action 'Upstream check' opens an issue when J2ME Loader has new commits. Put the last merged upstream commit SHA in tools/upstream_base.txt.
+- Already existed: FPS counter, gamepad mapping.
+- UNTESTED.

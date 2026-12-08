@@ -15,8 +15,8 @@ android {
         applicationId "com.arigatome.app"
         minSdk MIN_SDK
         targetSdk TARGET_SDK
-        versionCode 160
-        versionName "2.0.16"
+        versionCode 162
+        versionName "2.0.18"
         resValue 'string', 'app_name', rootProject.name
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

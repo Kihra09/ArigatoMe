@@ -20,7 +20,7 @@ public final class PhoneProfiles {
 	private static final String TAG = "PhoneProfiles";
 	public static final String PREF_ACTIVE = "pref_active_phone";
 	private static final String DEFAULT_NAME = "Phone 1";
-	private static final String PREF_RES_PREFIX = "res_";
+	public static final String PREF_RES_PREFIX = "res_";
 
 	private PhoneProfiles() {}
 

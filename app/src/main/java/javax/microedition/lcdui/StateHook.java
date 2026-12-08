@@ -230,7 +230,7 @@ public final class StateHook {
 				if (!waitFor(a, 20000L)) throw new IOException("the game never showed a screen");
 				boolean direct = true;
 				try {
-					Thread.sleep(700L);
+					Thread.sleep(250L);
 					restoreFrozen(snap);
 				} catch (Throwable e) {
 					Log.e(TAG, "direct restore failed, replaying keys", e);
@@ -240,7 +240,7 @@ public final class StateHook {
 					replaying = true;
 					long prev = 0;
 					for (long[] k : keys) {
-						Thread.sleep(Math.min(3000L, Math.max(0L, k[0] - prev)));
+						Thread.sleep(Math.min(300L, Math.max(0L, k[0] - prev) / 4));
 						prev = k[0];
 						Displayable d = a.getCurrent();
 						if (d instanceof Canvas) {
@@ -252,7 +252,7 @@ public final class StateHook {
 						}
 					}
 					replaying = false;
-					Thread.sleep(1200L);
+					Thread.sleep(500L);
 					restoreFrozen(snap);
 				}
 				Displayable d2 = a.getCurrent();
@@ -303,7 +303,7 @@ public final class StateHook {
 		long end = SystemClock.uptimeMillis() + ms;
 		while (SystemClock.uptimeMillis() < end) {
 			if ((a.getCurrent() instanceof Canvas) && a.isVisible()) return true;
-			Thread.sleep(50L);
+			Thread.sleep(15L);
 		}
 		return false;
 	}
