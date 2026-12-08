@@ -437,34 +437,47 @@ public class GamePageView extends LinearLayout {
 		}).start();
 	}
 
+	/** A pick list inside the phone screen (falls back to an Android dialog when there is no phone host). */
+	private void pick(String title, String[] items, final java.util.function.IntConsumer cb) {
+		Context c = getContext();
+		while (c instanceof android.content.ContextWrapper && !(c instanceof ru.playsoftware.j2meloader.home.ScreenHost)) {
+			c = ((android.content.ContextWrapper) c).getBaseContext();
+		}
+		if (c instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
+			((ru.playsoftware.j2meloader.home.ScreenHost) c).screenMenu(title, items, 0, cb);
+			return;
+		}
+		android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(getContext());
+		if (title != null) b.setTitle(title);
+		b.setItems(items, (d, k) -> cb.accept(k)).show();
+	}
+
 	private void menu(final AppItem it) {
 		if (actions == null) return;
 		final boolean fav = actions.isFavorite(it);
-		new android.app.AlertDialog.Builder(getContext()).setTitle(it.getTitle())
-				.setItems(new String[]{fav ? "Remove from favorites" : "Add to favorites", "Rename", "Delete"}, (d, k) -> {
-					if (k == 0) actions.toggleFavorite(it);
-					else if (k == 1) actions.rename(it);
-					else actions.delete(it);
-				}).show();
+		pick(it.getTitle(), new String[]{fav ? "Remove from favorites" : "Add to favorites", "Rename", "Delete"}, k -> {
+			if (k == 0) actions.toggleFavorite(it);
+			else if (k == 1) actions.rename(it);
+			else actions.delete(it);
+		});
 	}
 
 	private void shotMenu(final AppItem it, final String key, final File f) {
-		new android.app.AlertDialog.Builder(getContext())
-				.setItems(new String[]{"Set as cover", "Delete screenshot"}, (d, k) -> {
-					if (k == 0) {
-						try {
-							Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
-							if (b != null) try (java.io.FileOutputStream o = new java.io.FileOutputStream(GameMeta.cover(getContext(), key))) {
-								b.compress(Bitmap.CompressFormat.JPEG, 90, o);
-							}
-						} catch (Exception ignored) {
-						}
-					} else {
-						//noinspection ResultOfMethodCallIgnored
-						f.delete();
+		pick("Screenshot", new String[]{"Set as cover", "Delete screenshot"}, k -> {
+			if (k == 0) {
+				try {
+					Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
+					if (b != null) try (java.io.FileOutputStream o = new java.io.FileOutputStream(GameMeta.cover(getContext(), key))) {
+						b.compress(Bitmap.CompressFormat.JPEG, 90, o);
 					}
-					showCard();
-				}).show();
+				} catch (Exception ignored) {
+				}
+			} else {
+				//noinspection ResultOfMethodCallIgnored
+				f.delete();
+			}
+			showCard();
+		});
 	}
 
 	/** Fullscreen picture pager with an n/N counter. */

@@ -4,9 +4,7 @@
     <string name="exit">Avsluta</string>
     <string name="about">Om</string>
     <string name="help">Hjälp</string>
-    <string name="more">Mer</string>
     <string name="search">Sök</string>
-    <string name="licenses">Licenser</string>
     <string name="version">Version: </string>
     <string name="action_settings">Inställningar</string>
     <string name="action_context_delete">Radera</string>

@@ -1,0 +1,28 @@
+# Copy this file to .github/workflows/metadata-db.yml and check_db.py to the root of Kihra09/j2me-metadata-db.
+name: Check and version
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'metadata.json.gz'
+      - 'covers/**'
+      - 'screenshots/**'
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check files and write version.json
+        run: python3 check_db.py
+      - name: Commit version.json
+        run: |
+          git config user.name "metadata-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add version.json
+          git diff --cached --quiet || (git commit -m "version" && git push)

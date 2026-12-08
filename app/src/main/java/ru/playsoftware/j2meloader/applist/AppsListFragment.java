@@ -444,7 +444,11 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		names.add("Rate compatibility");
 		acts.add(() -> {
 			if (getActivity() instanceof ru.playsoftware.j2meloader.home.ScreenHost) {
-				((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenMenu("Does it work?",
+				ru.playsoftware.j2meloader.util.CommunityRatings.refresh(requireContext());
+				String comm = ru.playsoftware.j2meloader.util.CommunityRatings.summary(requireContext(),
+						ru.playsoftware.j2meloader.home.GameMeta.readHash(key));
+				((ru.playsoftware.j2meloader.home.ScreenHost) getActivity()).screenMenu(
+						comm.isEmpty() ? "Does it work?" : "Does it work?  " + comm,
 						new String[]{"Works well", "Has glitches", "Broken", "Clear rating"}, 0, w -> {
 							android.content.SharedPreferences.Editor e = preferences.edit();
 							if (w == 3) e.remove("compat_" + key); else e.putInt("compat_" + key, w + 1);

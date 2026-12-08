@@ -129,7 +129,7 @@ final class ArcadeApp extends MiniApps.App {
 		box.removeAllViews();
 		sv.setVisibility(VISIBLE);
 		Context c = getContext();
-		box.addView(glitchTitle("ARCADE"));
+		box.addView(glitchTitle("FREE GAMES"));
 		long xp = Progress.xp(c);
 		int lv = Progress.level(xp);
 		View head = card(BG2);

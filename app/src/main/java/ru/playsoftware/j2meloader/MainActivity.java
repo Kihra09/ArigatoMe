@@ -1077,12 +1077,14 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	}
 
 	private static final String[][] TOUR = {
-			{"1/4  Add a game", "Open Games, press + and pick a .jar or .jad file. Use the D-pad and OK to install."},
-			{"2/4  Play it", "Select the game and press OK. Open the 3-bar button in a game for screenshots, rotate, game tools and phones."},
-			{"3/4  Edit layout", "In a game: 3-bar menu > Edit layout. Drag, resize and fade every key; Snap, Mirror and Undo help."},
-			{"4/4  Pull-down bar", "Drag down from the top of the game screen for time, battery, weather and music controls."}};
+			{"1/6  Add a game", "Open Games, press + and pick a .jar or .jad file. Use the D-pad and OK to install."},
+			{"2/6  Play it", "Select the game and press OK. Open the 3-bar button in a game for screenshots, rotate, game tools and phones."},
+			{"3/6  Fullscreen", "Swipe up from the bottom edge, on the home screen or in a game, to hide the keypad. Swipe down from the bottom edge to bring it back. Each game remembers its choice."},
+			{"4/6  Edit layout", "In a game: 3-bar menu > Edit layout. Drag, resize and fade every key; Snap, Mirror and Undo help."},
+			{"5/6  Free games", "Games > Game assistant > Free games: six built-in games. Your streaks, XP and badges are shared with everything you play."},
+			{"6/6  Pull-down bar", "Drag down from the top of the game screen for time, battery, weather and music controls."}};
 
-	/** Four short cards, shown once and replayable from Settings. */
+	/** Six short cards, shown once and replayable from Settings. */
 	public void showTour() {
 		showTourStep(0);
 	}

@@ -19,6 +19,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Check resource references
+        run: python3 tools/check_resources.py
+
       - name: Install Android NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true

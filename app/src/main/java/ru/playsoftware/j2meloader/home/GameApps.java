@@ -727,7 +727,7 @@ final class GameApps {
 			TextView qp = chip("\u26A1 Quick play", false);
 			qp.setOnClickListener(v -> quickPlay(st));
 			fun.addView(qp, chipLp());
-			TextView arcadeChip = chip("\uD83C\uDFAE Arcade", false);
+			TextView arcadeChip = chip("\uD83C\uDFAE Free games", false);
 			arcadeChip.setOnClickListener(v -> host.openApp(MenuGridView.ARCADE));
 			fun.addView(arcadeChip, chipLp());
 			TextView rc = chip("\uD83D\uDCE4 Weekly recap", false);
@@ -939,25 +939,23 @@ final class GameApps {
 						+ "  \u00B7  " + sesN + " total", 0.8f, false));
 			}
 
-			// achievements
+			// achievements: one system, shared with the free games (Progress)
 			final int gamesPlayed = sorted.size();
-			final int shots = shotCount(c);
 			final long fTotal = total;
 			final int fPlays = plays;
 			final int fStreak = streak;
-			String[] an = {"First game", "10 hours", "100 launches", "7-day streak", "5 games played", "10 screenshots"};
-			boolean[] ad = {fPlays >= 1, fTotal >= 10 * 3600000L, fPlays >= 100, fStreak >= 7, gamesPlayed >= 5, shots >= 10};
-			col.addView(head("Achievements"));
-			LinearLayout ar = wrapRow();
-			android.widget.LinearLayout line = ar;
-			int onCount = 0;
-			for (int i = 0; i < an.length; i++) {
-				if (ad[i]) onCount++;
-				if (i == 3) {
+			col.addView(head("Achievements (" + Progress.unlockedCount(c) + "/" + Progress.ACHS.length + ")"));
+			LinearLayout line = wrapRow();
+			for (int i = 0; i < Progress.ACHS.length; i++) {
+				final Progress.Ach a = Progress.ACHS[i];
+				boolean on = Progress.unlocked(c, a.id);
+				if (i > 0 && i % 3 == 0) {
 					col.addView(line);
 					line = wrapRow();
 				}
-				line.addView(chip((ad[i] ? "\u2605 " : "\u25CB ") + an[i], ad[i]), chipLp());
+				TextView ch = chip((on ? "\u2605 " : "\u25CB ") + a.name, on);
+				ch.setOnClickListener(v -> host.toast(a.name + ": " + a.desc));
+				line.addView(ch, chipLp());
 			}
 			col.addView(line);
 

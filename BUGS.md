@@ -142,3 +142,14 @@ Open
 - Games: sort by Newest year first or Genre (uses Game info); "Find duplicates" in the Game assistant (same cleaned title, tap one to delete); Settings > Controls > Keypad size (portrait) for the T9/QWERTY pad.
 - Cleartext traffic stays ON on purpose: J2ME games use http:// connections; every call the app makes itself is https.
 - Not done: official 3D/Bluetooth/MMAPI test list (needs real devices and games).
+
+## update159 (v2.0.14)
+- One achievement system: the Game assistant now shows the same 18 badges as the free games (tap a badge for what it needs); the 6 local chips are gone. XP and level are shared.
+- Arcade is now "Free games" inside the Games app (Game assistant chip and the level line). It is no longer on the main menu.
+- CI: `tools/check_resources.py` runs first in the build and fails when code points at a missing drawable/string/layout (the update155 failure). Removed 136 unused strings (all languages), 27 unused icons, 7 unused drawables.
+- Tour has 6 cards (fullscreen swipe, free games).
+- Community compat: `Send compatibility report` issues (label compat) are collected by the "Compat ratings" Action into `compat/ratings.json`; the Rate compatibility menu shows "Community: n works, n glitches, n broken" for that jar.
+- Metadata repo: `tools/metadata-db/` holds a workflow + check script for Kihra09/j2me-metadata-db (checks every cover/screenshot exists, writes version.json on every push). Copy them there.
+- Game page menus (favorite/rename/delete, screenshot menu) are in-phone menus now.
+- Not done on purpose: splitting MicroActivity/MainActivity (too risky without a compiler), translating strings (no language setting), removing Save/Load state from Pause (kept, ask).
+- Still Android dialogs: text input (rename, new phone, MobyGames key), installer, a few confirms in the legacy settings screens.

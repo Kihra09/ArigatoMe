@@ -1,0 +1,30 @@
+name: Compat ratings
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  issues:
+    types: [opened, edited, labeled, closed, reopened]
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  ratings:
+    # only runs for compat issues (or the daily schedule / manual run)
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'compat')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build compat/ratings.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/compat_build.py
+      - name: Commit if changed
+        run: |
+          git config user.name "arigatome-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add compat/ratings.json
+          git diff --cached --quiet || (git commit -m "compat ratings" && git push)
