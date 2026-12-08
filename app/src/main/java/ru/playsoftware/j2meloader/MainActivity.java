@@ -1808,29 +1808,22 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 		}
 	}
 
-	/** Asks for a new name for the active phone inside an Android dialog; done runs after a successful rename. */
+	/** Asks for a new name for the active phone inside the phone screen; done runs after a successful rename. */
 	public void renamePhone(Runnable done) {
 		final ru.playsoftware.j2meloader.config.Profile phone = ru.playsoftware.j2meloader.config.PhoneProfiles.active(this);
-		final android.widget.EditText edit = new android.widget.EditText(this);
-		edit.setText(phone.getName());
-		ru.playsoftware.j2meloader.util.ScreenBounds.showContained(new androidx.appcompat.app.AlertDialog.Builder(this)
-				.setTitle(R.string.phone_name)
-				.setView(edit)
-				.setNegativeButton(android.R.string.cancel, null)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					String n = edit.getText().toString().trim();
-					if (n.isEmpty() || n.contains("/") || new java.io.File(
-							ru.playsoftware.j2meloader.config.Config.getProfilesDir(), n).exists()) {
-						screenToast(getString(R.string.phone_name_invalid));
-						return;
-					}
-					String oldName = phone.getName();
-					if (phone.renameTo(n)) {
-						ru.playsoftware.j2meloader.config.PhoneProfiles.renameOwner(this, oldName, n);
-						ru.playsoftware.j2meloader.config.PhoneProfiles.setActive(this, n);
-						if (done != null) done.run();
-					}
-				}).create());
+		ru.playsoftware.j2meloader.home.MiniApps.input(this, getString(R.string.phone_name), phone.getName(), false, n -> {
+			if (n.isEmpty() || n.contains("/") || new java.io.File(
+					ru.playsoftware.j2meloader.config.Config.getProfilesDir(), n).exists()) {
+				screenToast(getString(R.string.phone_name_invalid));
+				return;
+			}
+			String oldName = phone.getName();
+			if (phone.renameTo(n)) {
+				ru.playsoftware.j2meloader.config.PhoneProfiles.renameOwner(this, oldName, n);
+				ru.playsoftware.j2meloader.config.PhoneProfiles.setActive(this, n);
+				if (done != null) done.run();
+			}
+		});
 	}
 
 	public void openLegacy(String mode) {
@@ -2049,6 +2042,73 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	}
 
 	@Override
+	public boolean screenInput(String title, String init, boolean multiline, final java.util.function.Consumer<String> ok) {
+		final android.view.ViewGroup parent = (android.view.ViewGroup) screenMenu.getParent();
+		if (parent == null || !(parent instanceof android.widget.FrameLayout)) return false;
+		final float d = getResources().getDisplayMetrics().density;
+		final android.widget.EditText et = new android.widget.EditText(this);
+		et.setText(init == null ? "" : init);
+		et.setTextColor(ru.playsoftware.j2meloader.home.Brand.fg());
+		et.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ru.playsoftware.j2meloader.util.Fonts.px(this) * 1.1f);
+		android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+		bg.setColor(0x22FFFFFF);
+		bg.setStroke(Math.round(2 * d), ru.playsoftware.j2meloader.home.Brand.fg());
+		bg.setCornerRadius(6 * d);
+		et.setBackground(bg);
+		int pd = Math.round(8 * d);
+		et.setPadding(pd, pd, pd, pd);
+		if (multiline) {
+			et.setMinLines(4);
+			et.setGravity(android.view.Gravity.TOP);
+		} else {
+			et.setSingleLine(true);
+			et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+		}
+		et.setSelection(et.getText().length());
+		final boolean ime = ru.playsoftware.j2meloader.home.MultiTap.imeAllowed;
+		et.setShowSoftInputOnFocus(ime);
+		android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-1, -2);
+		lp.topMargin = Math.round(screenMenu.chromeTop() + 12 * d);
+		lp.leftMargin = lp.rightMargin = Math.round(10 * d);
+		parent.addView(et, lp);
+		screenMenu.showInput(title, () -> ok.accept(et.getText().toString().trim()));
+		screenMenu.inputHide = () -> {
+			ru.playsoftware.j2meloader.home.MultiTap.hideIme(this);
+			try {
+				android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+						getSystemService(INPUT_METHOD_SERVICE);
+				if (imm != null) imm.hideSoftInputFromWindow(et.getWindowToken(), 0);
+			} catch (Throwable ignored) {
+			}
+			parent.removeView(et);
+		};
+		screenMenu.inputNav = k -> {
+			int code = k == PhoneKeypadView.UP ? android.view.KeyEvent.KEYCODE_DPAD_UP
+					: k == PhoneKeypadView.DOWN ? android.view.KeyEvent.KEYCODE_DPAD_DOWN
+					: k == PhoneKeypadView.LEFT ? android.view.KeyEvent.KEYCODE_DPAD_LEFT : android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
+			et.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
+			et.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+		};
+		et.setOnEditorActionListener((v, actionId, event) -> {
+			screenMenu.leftSoft();
+			return true;
+		});
+		et.requestFocus();
+		if (ime) {
+			et.post(() -> {
+				try {
+					android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+							getSystemService(INPUT_METHOD_SERVICE);
+					if (imm != null) imm.showSoftInput(et, 0);
+				} catch (Throwable ignored) {
+				}
+			});
+		}
+		updateSoftLabels();
+		return true;
+	}
+
+	@Override
 	public void screenMessage(String title, String message) {
 		screenMenu.showMessage(title, message);
 		updateSoftLabels();
@@ -2237,23 +2297,16 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 	}
 
 	private void promptNewPhone() {
-		EditText edit = new EditText(this);
-		edit.setText(getString(R.string.phone_new));
-		ru.playsoftware.j2meloader.util.ScreenBounds.showContained(new AlertDialog.Builder(this)
-				.setTitle(R.string.phone_new)
-				.setView(edit)
-				.setNegativeButton(android.R.string.cancel, null)
-				.setPositiveButton(android.R.string.ok, (d, w) -> {
-					String n = edit.getText().toString().trim();
-					if (n.isEmpty() || n.contains("/") || new File(Config.getProfilesDir(), n).exists()) {
-						screenToast(R.string.phone_name_invalid);
-						return;
-					}
-					PhoneProfiles.create(this, n);
-					PhoneProfiles.setActive(this, n);
-					applyHomeStyle();
-					refreshGames();
-				}).create());
+		ru.playsoftware.j2meloader.home.MiniApps.input(this, getString(R.string.phone_new), getString(R.string.phone_new), false, n -> {
+			if (n.isEmpty() || n.contains("/") || new File(Config.getProfilesDir(), n).exists()) {
+				screenToast(R.string.phone_name_invalid);
+				return;
+			}
+			PhoneProfiles.create(this, n);
+			PhoneProfiles.setActive(this, n);
+			applyHomeStyle();
+			refreshGames();
+		});
 	}
 
 	/** The three-dot menu on the home screen, drawn in the phone's own style. */

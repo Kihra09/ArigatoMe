@@ -128,7 +128,7 @@ public class BatchInstallerDialog extends DialogFragment {
 	@Override
 	public void onStart() {
 		super.onStart();
-		ru.playsoftware.j2meloader.util.ScreenBounds.contain(getDialog());
+		ru.playsoftware.j2meloader.util.ScreenBounds.fill(getDialog());
 		if (started) {
 			return;
 		}

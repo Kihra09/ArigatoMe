@@ -21,7 +21,8 @@ import java.net.URLEncoder;
 import java.util.List;
 
 /**
- * Game info (year, genre, description, cover) from the official MobyGames API, using the user's own API key.
+ * Game info (year, genre, description, cover, screenshot) from the offline database in the app, kept up to date from the
+ * j2me-metadata-db repo (see BASES).
  * Stored once per game under files/game_meta and shown on the Game tools game page.
  */
 public final class GameMeta {
@@ -29,10 +30,6 @@ public final class GameMeta {
 	private static final Handler UI = new Handler(Looper.getMainLooper());
 
 	private GameMeta() {
-	}
-
-	public static String key(Context c) {
-		return PreferenceManager.getDefaultSharedPreferences(c).getString("moby_key", "").trim();
 	}
 
 	private static File dir(Context c) {
@@ -310,51 +307,6 @@ public final class GameMeta {
 		return any;
 	}
 
-	private static long lastCall;
-
-	/** MobyGames' free key allows one request every ten seconds: wait here so every caller stays inside the limit. */
-	private static synchronized void throttle() throws InterruptedException {
-		long wait = lastCall + 10500 - System.currentTimeMillis();
-		if (wait > 0) Thread.sleep(wait);
-		lastCall = System.currentTimeMillis();
-	}
-
-	private static String http(String u) throws Exception {
-		throttle();
-		HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-		c.setConnectTimeout(10000);
-		c.setReadTimeout(15000);
-		c.setRequestProperty("User-Agent", "ArigatoMe");
-		if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-		StringBuilder sb = new StringBuilder();
-		try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
-			String line;
-			while ((line = r.readLine()) != null) sb.append(line).append('\n');
-		}
-		return sb.toString();
-	}
-
-	/** The MobyGames id of the J2ME platform, looked up once and remembered. */
-	private static int j2mePlatform(Context c, String key) {
-		SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);
-		int id = p.getInt("moby_j2me", 0);
-		if (id > 0) return id;
-		try {
-			JSONArray ps = new JSONObject(http("https://api.mobygames.com/v1/platforms?api_key="
-					+ URLEncoder.encode(key, "UTF-8"))).optJSONArray("platforms");
-			if (ps != null) for (int i = 0; i < ps.length(); i++) {
-				String n = ps.getJSONObject(i).optString("platform_name");
-				if (n.equalsIgnoreCase("J2ME") || n.toLowerCase(java.util.Locale.ROOT).startsWith("j2me")) {
-					id = ps.getJSONObject(i).optInt("platform_id", 0);
-					break;
-				}
-			}
-		} catch (Exception ignored) {
-		}
-		if (id > 0) p.edit().putInt("moby_j2me", id).apply();
-		return id;
-	}
-
 	/** Up to three screenshots of a game, saved next to its info. */
 	public static List<File> shots(Context c, String game) {
 		List<File> l = new java.util.ArrayList<>();
@@ -394,74 +346,10 @@ public final class GameMeta {
 	/** Looks one game up and stores the result. Blocking: call from a thread. Returns true when something was saved. */
 	public static boolean fetchNow(Context ctx, String game, String title) {
 		Context c = ctx.getApplicationContext();
-		String key = key(c);
 		syncRemote(c);
 		boolean local = applyLocal(c, game, title);
-		if (local) {
-			fetchLocalImages(c, game);
-			return true;
-		}
-		if (key.isEmpty()) return false;
-		try {
-			int plat = j2mePlatform(c, key);
-			String base = "https://api.mobygames.com/v1/games?title=" + URLEncoder.encode(title, "UTF-8")
-					+ "&limit=5&format=normal&api_key=" + URLEncoder.encode(key, "UTF-8");
-			JSONArray gs = new JSONObject(http(plat > 0 ? base + "&platform=" + plat : base)).optJSONArray("games");
-			if ((gs == null || gs.length() == 0) && plat > 0) gs = new JSONObject(http(base)).optJSONArray("games");
-			if (gs == null || gs.length() == 0) {
-				if (!local) write(c, game, new JSONObject().put("none", true));
-				return local;
-			}
-			JSONObject g = gs.getJSONObject(0);
-			for (int i = 0; i < gs.length(); i++) {
-				if (title.equalsIgnoreCase(gs.getJSONObject(i).optString("title"))) {
-					g = gs.getJSONObject(i);
-					break;
-				}
-			}
-			JSONObject out = new JSONObject();
-			out.put("title", g.optString("title"));
-			out.put("url", g.optString("moby_url"));
-			String desc = g.optString("description", "").replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
-			out.put("description", desc.length() > 700 ? desc.substring(0, 700) + "…" : desc);
-			StringBuilder genres = new StringBuilder();
-			JSONArray ga = g.optJSONArray("genres");
-			if (ga != null) for (int i = 0; i < ga.length(); i++) {
-				if (i > 0) genres.append(", ");
-				genres.append(ga.getJSONObject(i).optString("genre_name"));
-			}
-			out.put("genres", genres.toString());
-			String year = "";
-			JSONArray pa = g.optJSONArray("platforms");
-			if (pa != null) for (int i = 0; i < pa.length(); i++) {
-				String d = pa.getJSONObject(i).optString("first_release_date", "");
-				if (d.length() >= 4 && (year.isEmpty() || d.substring(0, 4).compareTo(year) < 0)) year = d.substring(0, 4);
-			}
-			out.put("year", year);
-			out.put("id", g.optInt("game_id", 0));
-			write(c, game, out);
-			JSONObject sc = g.optJSONObject("sample_cover");
-			String img = sc == null ? "" : sc.optString("thumbnail_image", sc.optString("image", ""));
-			if (!img.isEmpty()) {
-				saveImage(img, cover(c, game));
-			}
-			// screenshots on the J2ME page of this game
-			int gid = g.optInt("game_id", 0);
-			if (gid > 0 && plat > 0) {
-				try {
-					JSONArray sh = new JSONObject(http("https://api.mobygames.com/v1/games/" + gid + "/platforms/" + plat
-							+ "/screenshots?api_key=" + URLEncoder.encode(key, "UTF-8"))).optJSONArray("screenshots");
-					for (int i = 0; sh != null && i < Math.min(3, sh.length()); i++) {
-						String u = sh.getJSONObject(i).optString("thumbnail_image", sh.getJSONObject(i).optString("image", ""));
-						if (!u.isEmpty()) saveImage(u, new File(dir(c), game + "_s" + (i + 1) + ".jpg"));
-					}
-				} catch (Exception ignored) {
-				}
-			}
-			return true;
-		} catch (Exception e) {
-			return local;
-		}
+		if (local) fetchLocalImages(c, game);
+		return local;
 	}
 
 	private static void write(Context c, String game, JSONObject o) throws Exception {
@@ -481,7 +369,7 @@ public final class GameMeta {
 		}, "meta-one").start();
 	}
 
-	/** Every game that has no info yet, paced to the MobyGames rate limit. */
+	/** Every game that has no info yet. */
 	public static void fetchAll(final Context ctx, final List<String[]> games, final MiniApps.Host host) {
 		if (running) {
 			host.toast("Already running");

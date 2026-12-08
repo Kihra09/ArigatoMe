@@ -122,6 +122,34 @@ public class ScreenMenuView extends View {
 		else accept();
 	}
 
+	private boolean inputMode;
+	/** Runs once when a text entry closes (removes the field). */
+	public Runnable inputHide;
+	/** Arrow keys while a text entry is shown (cursor moves). */
+	public IntConsumer inputNav;
+
+	/** Bottom edge of the title bar: a text field sits below it. */
+	public float chromeTop() {
+		return titleH();
+	}
+
+	/** Text entry screen: the field itself is a view placed over this one; OK runs ok, Cancel just closes. */
+	public void showInput(String t, Runnable ok) {
+		backAction = null;
+		tabAction = null;
+		icons = null;
+		title = t;
+		items = null;
+		message = null;
+		onYes = ok;
+		onPick = null;
+		leftAct = null;
+		leftLabel = "OK";
+		rightLabel = "Cancel";
+		inputMode = true;
+		open();
+	}
+
 	public void showConfirm(String t, String msg, Runnable yes) {
 		tabAction = null;
 		icons = null;
@@ -176,6 +204,14 @@ public class ScreenMenuView extends View {
 		tabAction = null;
 		if (!isShowing()) return;
 		setVisibility(GONE);
+		if (inputMode) {
+			inputMode = false;
+			if (inputHide != null) {
+				Runnable r = inputHide;
+				inputHide = null;
+				r.run();
+			}
+		}
 		if (onHidePause != null) {
 			Runnable r = onHidePause;
 			onHidePause = null;
@@ -258,13 +294,31 @@ public class ScreenMenuView extends View {
 		if (action == PhoneKeypadView.ACTION_UP) return true;
 		switch (key) {
 			case PhoneKeypadView.UP:
+				if (inputMode && inputNav != null) {
+					inputNav.accept(key);
+					return true;
+				}
 				if (items != null && sel > 0) sel--;
 				break;
 			case PhoneKeypadView.DOWN:
+				if (inputMode && inputNav != null) {
+					inputNav.accept(key);
+					return true;
+				}
 				if (items != null && sel < items.length - 1) sel++;
 				break;
+			case PhoneKeypadView.POUND:
+				if (inputMode && action == PhoneKeypadView.ACTION_DOWN) {
+					QwertyKeys.dispatch((android.app.Activity) getContext(), QwertyKeys.CHAR + '\b', PhoneKeypadView.ACTION_DOWN);
+					QwertyKeys.dispatch((android.app.Activity) getContext(), QwertyKeys.CHAR + '\b', PhoneKeypadView.ACTION_UP);
+				}
+				return true;
 			case PhoneKeypadView.LEFT:
 			case PhoneKeypadView.RIGHT:
+				if (inputMode && inputNav != null) {
+					inputNav.accept(key);
+					return true;
+				}
 				if (tabAction != null) {
 					if (action == PhoneKeypadView.ACTION_DOWN) tabAction.accept(key == PhoneKeypadView.LEFT ? -1 : 1);
 					return true;

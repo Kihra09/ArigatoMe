@@ -13,6 +13,11 @@ public interface ScreenHost {
 
 	void screenConfirm(String title, String message, Runnable onYes);
 
+	/** Text entry inside the phone screen (number keys type with multi-tap, # deletes). False if this host cannot. */
+	default boolean screenInput(String title, String init, boolean multiline, java.util.function.Consumer<String> ok) {
+		return false;
+	}
+
 	void screenMessage(String title, String message);
 
 	default void screenToast(String text) {

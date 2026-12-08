@@ -152,4 +152,10 @@ Open
 - Metadata repo: `tools/metadata-db/` holds a workflow + check script for Kihra09/j2me-metadata-db (checks every cover/screenshot exists, writes version.json on every push). Copy them there.
 - Game page menus (favorite/rename/delete, screenshot menu) are in-phone menus now.
 - Not done on purpose: splitting MicroActivity/MainActivity (too risky without a compiler), translating strings (no language setting), removing Save/Load state from Pause (kept, ask).
-- Still Android dialogs: text input (rename, new phone, MobyGames key), installer, a few confirms in the legacy settings screens.
+- Still Android dialogs: legacy settings screens, a few storage-permission prompts. The installer is a full-phone-screen page (not a floating popup).
+
+## update160
+- MobyGames removed completely (code, Settings row, API key). Game info comes only from the offline j2me-metadata-db.
+- Text input (rename phone, new phone, all MiniApps.input) now typed inside the phone screen: number keys multi-tap, # = backspace, arrows move cursor, left soft = OK, right soft = Cancel. Falls back to a dialog only in legacy screens.
+- Batch installer fills the phone screen like the single installer.
+- UNTESTED on device.

@@ -187,6 +187,11 @@ public final class MiniApps {
 	}
 
 	public static void input(Context c, String title, String init, boolean multiline, Consumer<String> ok) {
+		Context host = c;
+		while (host instanceof android.content.ContextWrapper && !(host instanceof ScreenHost)) {
+			host = ((android.content.ContextWrapper) host).getBaseContext();
+		}
+		if (host instanceof ScreenHost && ((ScreenHost) host).screenInput(title, init, multiline, ok)) return;
 		final EditText e = new EditText(c);
 		e.setText(init);
 		if (multiline) {

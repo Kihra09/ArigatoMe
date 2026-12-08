@@ -317,11 +317,6 @@ final class SettingsApp extends MiniApps.App {
 				}
 			}));
 			l.add(row("Quick tour", () -> "6 short tips", act::showTour));
-			l.add(row("Game info key", () -> GameMeta.key(getContext()).isEmpty() ? "Optional (offline database in use)" : "Set",
-					() -> MiniApps.input(getContext(), "MobyGames API key", GameMeta.key(getContext()), false, k -> {
-						sp.edit().putString("moby_key", k.trim()).apply();
-						refresh();
-					})));
 			return l;
 		});
 	}
