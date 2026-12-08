@@ -102,12 +102,19 @@ public final class PhoneProfiles {
 		labels.add(context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_default));
 		if (canFlip) labels.add("\u21C4  Switch to " + fh + " x " + fw + (fh > fw ? " (landscape)" : " (portrait)"));
 		for (String s : ScreenSizes.labels()) labels.add(s);
+		labels.add(ScreenSizes.CUSTOM);
 		final int off = canFlip ? 2 : 1;
 		java.util.function.IntConsumer pick = which -> {
 			if (which == 0) {
 				clearGameResolution(context, gameKey);
 			} else if (canFlip && which == 1) {
 				setGameResolution(context, gameKey, fh, fw);
+			} else if (which - off >= ScreenSizes.BASE.length) {
+				ScreenSizes.askCustom(context, fw, fh, (nw, nh) -> {
+					setGameResolution(context, gameKey, nw, nh);
+					ru.playsoftware.j2meloader.util.ScreenToast.show(context, ru.playsoftware.j2meloader.R.string.phone_resolution_saved);
+				});
+				return;
 			} else {
 				String v = ScreenSizes.choose(ScreenSizes.BASE[which - off], fw > fh);
 				String[] wh = v.split("x");

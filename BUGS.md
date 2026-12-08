@@ -159,3 +159,10 @@ Open
 - Text input (rename phone, new phone, all MiniApps.input) now typed inside the phone screen: number keys multi-tap, # = backspace, arrows move cursor, left soft = OK, right soft = Cancel. Falls back to a dialog only in legacy screens.
 - Batch installer fills the phone screen like the single installer.
 - UNTESTED on device.
+
+## update162
+- Landscape default is now the theme-drawn keypad (3x4 number block left, soft keys/D-pad/call-end right) inside the bezel; keys never cover the screen. Old 'Phone skin' still selectable in Settings. Existing saved choices are kept.
+- Resolutions: 240x320, 320x240, 360x640, 640x360, 480x800, 800x480 (+ old small ones) as direct picks, plus 'Custom size...' (WxH). Per game via game page; default via Settings > Screen size.
+- Duplicate finder removed.
+- Fullscreen swipe zone taller (80dp).
+- UNTESTED.

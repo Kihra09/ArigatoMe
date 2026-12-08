@@ -24,7 +24,7 @@ public final class FoldGesture {
 		this.root = root;
 		this.host = host;
 		float d = root.getResources().getDisplayMetrics().density;
-		zone = 56 * d;
+		zone = 80 * d;
 		need = 40 * d;
 	}
 

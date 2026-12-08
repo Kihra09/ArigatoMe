@@ -1757,7 +1757,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 				default: {
 					// cycle Box keys -> Classic -> Phone skin
 					android.content.SharedPreferences lp = PadPrefs.get(this);
-					boolean box = lp.getBoolean("land_box", false), classic = lp.getBoolean("land_classic", false);
+					boolean box = lp.getBoolean("land_box", false), classic = lp.getBoolean("land_classic", true);
 					if (box) lp.edit().putBoolean("land_box", false).putBoolean("land_classic", true).apply();
 					else if (classic) lp.edit().putBoolean("land_classic", false).apply();
 					else lp.edit().putBoolean("land_box", true).putBoolean("land_classic", true).apply();
@@ -1772,7 +1772,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 	private String landMode() {
 		android.content.SharedPreferences lp = PadPrefs.get(this);
 		if (lp.getBoolean("land_box", false)) return "Box keys";
-		return lp.getBoolean("land_classic", false) ? "Classic" : "Phone skin";
+		return lp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
 	}
 
 	private GameProfile profile;

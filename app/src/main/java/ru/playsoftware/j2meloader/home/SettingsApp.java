@@ -374,7 +374,7 @@ final class SettingsApp extends MiniApps.App {
 			l.add(row("Landscape controls", () -> {
 				android.content.SharedPreferences pp = PadPrefs.get(getContext());
 				if (pp.getBoolean("land_box", false)) return "Box keys (customizable)";
-				return pp.getBoolean("land_classic", false) ? "Classic" : "Phone skin";
+				return pp.getBoolean("land_classic", true) ? "Classic" : "Phone skin";
 			}, () -> host.pick("Landscape controls", new String[]{"Box keys (customizable)", "Classic", "Phone skin"}, i -> {
 				PadPrefs.get(getContext()).edit().putBoolean("land_box", i == 0)
 						.putBoolean("land_classic", i != 2).apply();
@@ -831,13 +831,23 @@ final class SettingsApp extends MiniApps.App {
 
 	/** Screen size row: the presets (portrait form), keeping the phone turned the way it is now. */
 	private Row screenSizeRow(String label) {
-		final String[] names = ru.playsoftware.j2meloader.config.ScreenSizes.labels();
 		final String[] vals = ru.playsoftware.j2meloader.config.ScreenSizes.BASE;
+		final String[] names = java.util.Arrays.copyOf(ru.playsoftware.j2meloader.config.ScreenSizes.labels(), vals.length + 1);
+		names[vals.length] = ru.playsoftware.j2meloader.config.ScreenSizes.CUSTOM;
 		return new Row(label, () -> {
 			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
 			return ru.playsoftware.j2meloader.config.ScreenSizes.text(m.screenWidth, m.screenHeight);
 		}, () -> host.pick(label, names, i -> {
-			ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			final ru.playsoftware.j2meloader.config.ProfileModel m = activeModel();
+			if (i >= vals.length) {
+				ru.playsoftware.j2meloader.config.ScreenSizes.askCustom(getContext(), m.screenWidth, m.screenHeight, (nw, nh) -> {
+					m.screenWidth = nw;
+					m.screenHeight = nh;
+					ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(m);
+					refresh();
+				});
+				return;
+			}
 			String v = ru.playsoftware.j2meloader.config.ScreenSizes.choose(vals[i], m.screenWidth > m.screenHeight);
 			String[] wh = v.split("x");
 			m.screenWidth = Integer.parseInt(wh[0]);

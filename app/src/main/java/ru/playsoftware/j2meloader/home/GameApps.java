@@ -1000,38 +1000,6 @@ final class GameApps {
 			acts3.addView(btn("Share card", () -> shareCard(st)), weight(1f));
 			acts3.addView(btn("Get all game info", () -> GameMeta.fetchAll(c, host.games(), host)), weight(1f));
 			col.addView(acts3, new LinearLayout.LayoutParams(-1, -2));
-			LinearLayout acts4 = new LinearLayout(c);
-			acts4.addView(btn("Find duplicates", () -> findDuplicates()), weight(1f));
-			col.addView(acts4, new LinearLayout.LayoutParams(-1, -2));
-		}
-
-		/** Games with the same cleaned-up title (any size or version); pick one to delete. */
-		private void findDuplicates() {
-			java.util.Map<String, java.util.List<String[]>> byTitle = new java.util.LinkedHashMap<>();
-			for (String[] g : host.games()) {
-				String t = g[1] == null ? "" : g[1].toLowerCase(java.util.Locale.ROOT)
-						.replaceAll("\\(.*?\\)|\\[.*?\\]", " ").replaceAll("\\b\\d{2,4}x\\d{2,4}\\b", " ")
-						.replaceAll("[^a-z0-9]+", " ").trim();
-				if (t.isEmpty()) continue;
-				java.util.List<String[]> bl = byTitle.get(t);
-				if (bl == null) byTitle.put(t, bl = new java.util.ArrayList<>());
-				bl.add(g);
-			}
-			final java.util.List<String> labels = new java.util.ArrayList<>();
-			final java.util.List<String> keys = new java.util.ArrayList<>();
-			for (java.util.List<String[]> l : byTitle.values()) {
-				if (l.size() < 2) continue;
-				for (String[] g : l) {
-					labels.add(g[1] + "  [" + g[0] + "]");
-					keys.add(g[0]);
-				}
-			}
-			if (labels.isEmpty()) {
-				host.toast("No duplicates found");
-				return;
-			}
-			host.pick("Duplicates (tap one to delete)", labels.toArray(new String[0]), i ->
-					host.confirm("Delete game", "Delete " + labels.get(i) + "?", () -> host.deleteGame(keys.get(i))));
 		}
 
 		private int parseIntSafe(String v) {

@@ -274,7 +274,7 @@ public class PhoneLayout {
 
 	private boolean chassisOn() {
 		return chassis != null && hasKeypad && !gamepad && !boxOn()
-				&& !(land && PadPrefs.get(context).getBoolean("land_classic", false));
+				&& !(land && PadPrefs.get(context).getBoolean("land_classic", true));
 	}
 
 	public int panelColor() {
