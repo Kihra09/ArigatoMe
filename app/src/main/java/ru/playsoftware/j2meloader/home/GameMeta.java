@@ -39,6 +39,36 @@ public final class GameMeta {
 		return d;
 	}
 
+	/** Version of the database in use (the downloaded one, else the one bundled with the app). */
+	private static String dbVer(Context c) {
+		String v = PreferenceManager.getDefaultSharedPreferences(c).getString("meta_db_ver", "");
+		return v.isEmpty() ? "bundled" : v;
+	}
+
+	/** True when a game's info should be looked up again: none yet, an old-style entry, a missing cover, or a newer database. */
+	public static boolean stale(Context c, String game) {
+		JSONObject h = get(c, game);
+		if (h == null || !h.optBoolean("local")) return true;
+		if (!h.optString("cp").isEmpty() && !cover(c, game).isFile()) return true;
+		return !dbVer(c).equals(h.optString("dbv"));
+	}
+
+	/** Quietly refreshes every stale game in the background (no messages). */
+	public static void autoRefresh(final Context ctx, final List<String[]> games) {
+		if (running) return;
+		running = true;
+		new Thread(() -> {
+			try {
+				for (String[] g : games) {
+					if (stale(ctx.getApplicationContext(), g[0])) fetchNow(ctx, g[0], g[1]);
+				}
+			} catch (Throwable ignored) {
+			} finally {
+				running = false;
+			}
+		}, "meta-auto").start();
+	}
+
 	public static File cover(Context c, String game) {
 		return new File(dir(c), game + ".jpg");
 	}
@@ -198,6 +228,7 @@ public final class GameMeta {
 			String r = e.optString("r");
 			if (!r.isEmpty()) out.put("description", out.optString("description") + (out.optString("description").isEmpty() ? "" : "\n") + "Screen " + r);
 			out.put("local", true);
+			out.put("dbv", dbVer(c));
 			out.put("res", r);
 			out.put("cp", e.optString("c"));
 			out.put("sp", e.optString("s"));
@@ -392,10 +423,7 @@ public final class GameMeta {
 			JSONObject keepDb = loadDb(ctx.getApplicationContext());
 			try {
 				for (String[] g : games) {
-					JSONObject have = get(ctx, g[0]);
-					boolean needImg = have != null && have.optBoolean("local") && !have.optString("cp").isEmpty()
-							&& !cover(ctx.getApplicationContext(), g[0]).isFile();
-					if (have != null && !needImg) continue;
+					if (!stale(ctx.getApplicationContext(), g[0])) continue;
 					total++;
 					if (fetchNow(ctx, g[0], g[1])) ok++;
 				}

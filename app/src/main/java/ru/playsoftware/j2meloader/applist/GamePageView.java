@@ -420,10 +420,7 @@ public class GamePageView extends LinearLayout {
 
 	private void autoFetch(final AppItem it, final String key) {
 		final Context c = getContext();
-		JSONObject have = GameMeta.get(c, key);
-		boolean needImg = have != null && have.optBoolean("local") && !have.optString("cp").isEmpty()
-				&& !GameMeta.cover(c, key).isFile();
-		if ((have != null && !needImg) || !tried.add(key)) return;
+		if (!GameMeta.stale(c, key) || !tried.add(key)) return;
 		new Thread(() -> {
 			boolean got;
 			try {

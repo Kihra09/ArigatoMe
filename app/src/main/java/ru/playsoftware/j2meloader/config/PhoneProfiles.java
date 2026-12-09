@@ -96,19 +96,15 @@ public final class PhoneProfiles {
 			cw = m.screenWidth;
 			ch = m.screenHeight;
 		}
-		final boolean canFlip = ScreenSizes.switchable(cw, ch);
 		final int fw = cw, fh = ch;
 		java.util.List<String> labels = new java.util.ArrayList<>();
 		labels.add(context.getString(ru.playsoftware.j2meloader.R.string.phone_resolution_default));
-		if (canFlip) labels.add("\u21C4  Switch to " + fh + " x " + fw + (fh > fw ? " (landscape)" : " (portrait)"));
 		for (String s : ScreenSizes.labels()) labels.add(s);
 		labels.add(ScreenSizes.CUSTOM);
-		final int off = canFlip ? 2 : 1;
+		final int off = 1;
 		java.util.function.IntConsumer pick = which -> {
 			if (which == 0) {
 				clearGameResolution(context, gameKey);
-			} else if (canFlip && which == 1) {
-				setGameResolution(context, gameKey, fh, fw);
 			} else if (which - off >= ScreenSizes.BASE.length) {
 				ScreenSizes.askCustom(context, fw, fh, (nw, nh) -> {
 					setGameResolution(context, gameKey, nw, nh);
@@ -232,14 +228,6 @@ public final class PhoneProfiles {
 					String[] wh = res.split("x");
 					m.screenWidth = Integer.parseInt(wh[0]);
 					m.screenHeight = Integer.parseInt(wh[1]);
-				}
-				// 360x640 games start in fullscreen landscape (640x360) unless the player chose portrait
-				SharedPreferences pp = ru.playsoftware.j2meloader.home.PadPrefs.get(context);
-				if (m.screenWidth == 360 && m.screenHeight == 640 && pp.getInt("rot_" + gameKey, 0) == 0) {
-					m.screenWidth = 640;
-					m.screenHeight = 360;
-					pp.edit().putInt("rot_" + gameKey, 2).apply();
-					setGameResolution(context, gameKey, 640, 360);
 				}
 				ProfilesManager.saveConfig(m);
 			}

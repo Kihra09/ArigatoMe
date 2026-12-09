@@ -180,3 +180,8 @@ Open
 - Weekly Action 'Upstream check' opens an issue when J2ME Loader has new commits. Put the last merged upstream commit SHA in tools/upstream_base.txt.
 - Already existed: FPS counter, gamepad mapping.
 - UNTESTED.
+
+## update166
+- Resolution and orientation are separate: no resolution forces landscape any more. Orientation comes only from Game options (portrait / landscape / rotate). Removed the 360x640 -> 640x360 auto flip, the 'Switch to' row and the resolution flip on rotate.
+- Covers/screenshots: games whose saved info was old-style (not from the offline DB), had no cover yet, or came from an older DB version were skipped forever. Now they are looked up again (game page, 'Get all game info', and quietly 6 s after start). Data in j2me-metadata-db checked: 214052 entries, 0 missing cover/screenshot files.
+- UNTESTED.

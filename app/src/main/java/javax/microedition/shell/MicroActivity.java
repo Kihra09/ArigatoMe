@@ -2114,25 +2114,13 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 	private GameTools tools;
 
-	/** Turns the screen sideways; 240x320, 360x640 and 480x800 games also flip their resolution and restart. */
+	/** Turns the screen sideways. The game's resolution is its own setting and stays as it is. */
 	void toggleLandscape() {
 		boolean land = getResources().getConfiguration().orientation
 				== android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+		PadPrefs.get(this).edit().putInt("rot_" + gameKey, land ? 1 : 2).apply();
 		setRequestedOrientation(land ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
 				: ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-		int w = microLoader.getScreenWidth(), h = microLoader.getScreenHeight();
-		if (!ru.playsoftware.j2meloader.config.ScreenSizes.switchable(w, h)) return;
-		// switchable sizes (240x320, 360x640, 480x800) turn with the phone; remember it for the next start
-		int nw = land ? Math.min(w, h) : Math.max(w, h), nh = land ? Math.max(w, h) : Math.min(w, h);
-		if (nw == w && nh == h) return;
-		PadPrefs.get(this).edit().putInt("rot_" + gameKey, land ? 1 : 2).apply();
-		ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(this, gameKey, nw, nh);
-		if (new File(appPath).isDirectory()) {
-			// flip now: close this run and start the game again at the new size
-			relaunch();
-		} else {
-			android.widget.Toast.makeText(this, nw + "x" + nh + " on next start", android.widget.Toast.LENGTH_SHORT).show();
-		}
 	}
 
 	/**

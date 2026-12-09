@@ -383,6 +383,16 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			findViewById(R.id.home_root).postDelayed(
 					() -> screenToast("Safe mode: the look was reset after repeated crashes. Settings > Last crash has the log."), 2500);
 		}
+		// covers/screenshots: quietly refresh games whose info is missing or old
+		findViewById(R.id.home_root).postDelayed(() -> {
+			AppsListFragment fl = list();
+			if (fl == null) return;
+			java.util.List<String[]> gl = new java.util.ArrayList<>();
+			for (ru.playsoftware.j2meloader.applist.AppItem a : fl.allItems()) {
+				if (!a.isBuiltin()) gl.add(new String[]{new File(a.getPathExt()).getName(), a.getTitle()});
+			}
+			ru.playsoftware.j2meloader.home.GameMeta.autoRefresh(this, gl);
+		}, 6000);
 		// the app counts as stable once it has run for a while
 		findViewById(R.id.home_root).postDelayed(() -> preferences.edit().putInt("crash_streak", 0).apply(), 8000);
 		if (preferences.getBoolean("fs_home", false)) phoneLayout.setHidden(true);
