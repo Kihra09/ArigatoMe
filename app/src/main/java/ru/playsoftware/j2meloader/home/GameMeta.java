@@ -248,7 +248,9 @@ public final class GameMeta {
 					: "Game info updated (" + dbVer(c) + "). " + ok + " of " + games.size() + " games found.";
 			UI.post(() -> MiniApps.message(c, "Game info", msg));
 		}, "meta-force").start();
-	} next to the installed game so it can be looked up later. */
+	}
+
+	/** Remembers the jar hash next to the installed game so it can be looked up later. */
 	public static void saveHash(File appDir, String hash) {
 		if (hash == null) return;
 		try (FileOutputStream o = new FileOutputStream(new File(appDir, "sha1.txt"))) {
