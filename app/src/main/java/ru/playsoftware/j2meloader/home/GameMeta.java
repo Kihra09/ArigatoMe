@@ -252,8 +252,39 @@ public final class GameMeta {
 
 	/** Where the metadata repo is served from: GitHub Pages first, then the raw branch (always current). */
 	private static final String[] BASES = {
-			"https://kihra09.github.io/j2me-metadata-db",
-			"https://raw.githubusercontent.com/Kihra09/j2me-metadata-db/main"};
+			"https://raw.githubusercontent.com/Kihra09/j2me-metadata-db/main",
+			"https://kihra09.github.io/j2me-metadata-db"};
+
+	/** Plain-text report of what works: each source, the database in use, and how many installed games have info. Blocking. */
+	public static String diagnose(Context ctx, List<String[]> games) {
+		Context c = ctx.getApplicationContext();
+		StringBuilder sb = new StringBuilder();
+		for (String b : bases(c)) {
+			String host = b.replace("https://", "");
+			try {
+				java.net.HttpURLConnection h = (java.net.HttpURLConnection) new URL(b + "/version.json").openConnection();
+				h.setConnectTimeout(8000);
+				h.setReadTimeout(8000);
+				h.setRequestProperty("User-Agent", "ArigatoMe");
+				sb.append(host.length() > 34 ? host.substring(0, 34) : host).append(": HTTP ").append(h.getResponseCode()).append('\n');
+			} catch (Exception e) {
+				sb.append(host.length() > 34 ? host.substring(0, 34) : host).append(": ").append(e.getClass().getSimpleName())
+						.append(' ').append(String.valueOf(e.getMessage())).append('\n');
+			}
+		}
+		JSONObject db = loadDb(c);
+		sb.append("Database: ").append(db == null ? "NOT LOADED" : db.length() + " games").append(" (").append(dbVer(c)).append(")\n");
+		int hashed = 0, info = 0, covers = 0;
+		for (String[] g : games) {
+			if (readHash(g[0]) != null) hashed++;
+			JSONObject m = get(c, g[0]);
+			if (m != null && m.optBoolean("local")) info++;
+			if (cover(c, g[0]).isFile()) covers++;
+		}
+		sb.append("Installed: ").append(games.size()).append(", with file hash: ").append(hashed)
+				.append(", with info: ").append(info).append(", with cover: ").append(covers);
+		return sb.toString();
+	}
 
 	private static String[] bases(Context c) {
 		String b = PreferenceManager.getDefaultSharedPreferences(c).getString("meta_base", "");

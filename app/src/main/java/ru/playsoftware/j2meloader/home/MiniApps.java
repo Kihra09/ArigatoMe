@@ -186,6 +186,16 @@ public final class MiniApps {
 		}
 	}
 
+	/** A short message page inside the phone screen (falls back to a toast). */
+	public static void message(Context c, String title, String text) {
+		Context host = c;
+		while (host instanceof android.content.ContextWrapper && !(host instanceof ScreenHost)) {
+			host = ((android.content.ContextWrapper) host).getBaseContext();
+		}
+		if (host instanceof ScreenHost) ((ScreenHost) host).screenMessage(title, text);
+		else android.widget.Toast.makeText(c, text, android.widget.Toast.LENGTH_LONG).show();
+	}
+
 	public static void input(Context c, String title, String init, boolean multiline, Consumer<String> ok) {
 		Context host = c;
 		while (host instanceof android.content.ContextWrapper && !(host instanceof ScreenHost)) {

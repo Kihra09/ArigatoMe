@@ -1000,6 +1000,16 @@ final class GameApps {
 			acts3.addView(btn("Share card", () -> shareCard(st)), weight(1f));
 			acts3.addView(btn("Get all game info", () -> GameMeta.fetchAll(c, host.games(), host)), weight(1f));
 			col.addView(acts3, new LinearLayout.LayoutParams(-1, -2));
+			LinearLayout acts4 = new LinearLayout(c);
+			acts4.addView(btn("Check game info connection", () -> {
+				host.toast("Checking…");
+				final java.util.List<String[]> gl = host.games();
+				new Thread(() -> {
+					final String r = GameMeta.diagnose(c, gl);
+					new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> MiniApps.message(c, "Game info", r));
+				}, "meta-check").start();
+			}), weight(1f));
+			col.addView(acts4, new LinearLayout.LayoutParams(-1, -2));
 		}
 
 		private int parseIntSafe(String v) {
