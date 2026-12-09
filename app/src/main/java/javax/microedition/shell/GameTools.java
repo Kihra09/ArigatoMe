@@ -55,8 +55,8 @@ final class GameTools {
 
 	/** PPSSPP-style pause menu: Back or the menu key opens it, Back again resumes. */
 	void showPause() {
-		final String[] items = {"Resume", "Save state", "Load state", "Fast-forward", "Rotate screen", "Game tools", "Screenshot", "Restart game", "Exit game"};
-		act.screenMenu.setIcons(new int[]{R.drawable.ic_pm_play, R.drawable.ic_pm_save, R.drawable.ic_pm_load,
+		final String[] items = {"Resume", "Save state", "Load state", "Rewind", "Fast-forward", "Rotate screen", "Game tools", "Screenshot", "Restart game", "Exit game"};
+		act.screenMenu.setIcons(new int[]{R.drawable.ic_pm_play, R.drawable.ic_pm_save, R.drawable.ic_pm_load, R.drawable.ic_pm_load,
 				R.drawable.ic_pm_ff, R.drawable.ic_pm_rotate, R.drawable.ic_pm_tools, R.drawable.ic_pm_shot, R.drawable.ic_pm_restart, R.drawable.ic_pm_exit});
 		javax.microedition.lcdui.StateHook.pause();
 		act.screenMenu.onHidePause = javax.microedition.lcdui.StateHook::resume;
@@ -71,19 +71,22 @@ final class GameTools {
 					act.pickStateSlot(false);
 					break;
 				case 3:
-					act.toggleFast();
+					act.doRewind();
 					break;
 				case 4:
-					act.toggleLandscape();
+					act.toggleFast();
 					break;
 				case 5:
-					show();
+					act.toggleLandscape();
 					break;
 				case 6:
+					show();
+					break;
+				case 7:
 					if (act.current instanceof Canvas) act.takeScreenshot();
 					else act.toast("Nothing to capture");
 					break;
-				case 7:
+				case 8:
 					restartGame();
 					break;
 				default:

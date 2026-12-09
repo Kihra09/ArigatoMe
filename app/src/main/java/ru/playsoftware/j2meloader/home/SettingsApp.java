@@ -383,6 +383,8 @@ final class SettingsApp extends MiniApps.App {
 			})));
 			l.add(padRow("Keypad size (portrait)", "t9_size", new String[]{"Full width", "Large", "Medium", "Small"},
 					new int[]{0, 1, 2, 3}, 0));
+			l.add(padRow("Rewind points", "rewind_secs", new String[]{"Off", "Every 15 s", "Every 30 s", "Every 60 s"},
+					new int[]{0, 15, 30, 60}, 0));
 			l.add(padRow("Keypad opacity", "pad_alpha", new String[]{"100%", "80%", "60%", "40%"},
 					new int[]{100, 80, 60, 40}, 100));
 			l.add(padRow("Landscape keypad size", "land_size", new String[]{"Tiny", "Small", "Normal", "Large"},

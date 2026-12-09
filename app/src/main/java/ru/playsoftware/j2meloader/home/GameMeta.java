@@ -54,11 +54,14 @@ public final class GameMeta {
 	}
 
 	/** Quietly refreshes every stale game in the background (no messages). */
-	public static void autoRefresh(final Context ctx, final List<String[]> games) {
+	public static void autoRefresh(final Context ctx, final List<String[]> games, final java.util.function.Consumer<String> warn) {
 		if (running) return;
 		running = true;
 		new Thread(() -> {
 			try {
+				want(games);
+				syncRemote(ctx.getApplicationContext());
+				want(games);
 				for (String[] g : games) {
 					if (stale(ctx.getApplicationContext(), g[0])) fetchNow(ctx, g[0], g[1]);
 				}
@@ -66,6 +69,8 @@ public final class GameMeta {
 			} finally {
 				running = false;
 			}
+			final String prob = problem(ctx.getApplicationContext());
+			if (prob != null && warn != null) UI.post(() -> warn.accept(prob));
 		}, "meta-auto").start();
 	}
 
@@ -124,22 +129,126 @@ public final class GameMeta {
 				if (!part.renameTo(f)) throw new java.io.IOException("rename");
 				PreferenceManager.getDefaultSharedPreferences(c).edit().remove("meta_db_ver").apply();
 			}
-			try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
-					new java.util.zip.GZIPInputStream(new java.io.BufferedInputStream(new java.io.FileInputStream(f))), "UTF-8"))) {
-				StringBuilder sb = new StringBuilder();
-				char[] b = new char[16384];
-				int n;
-				while ((n = r.read(b)) > 0) sb.append(b, 0, n);
-				JSONObject h = new JSONObject(sb.toString()).optJSONObject("h");
-				if (h != null) dbRef = new java.lang.ref.WeakReference<>(h);
-				return h;
+			JSONObject h = readSlice(f);
+			if (h != null) {
+				dbRef = new java.lang.ref.WeakReference<>(h);
+				loadedH = new java.util.HashSet<>(wantH);
+				loadedT = new java.util.HashSet<>(wantT);
 			}
+			return h;
 		} catch (Throwable e) {
+			PreferenceManager.getDefaultSharedPreferences(c).edit().putString("meta_err", String.valueOf(e)).apply();
 			return null;
 		}
 	}
 
-	/** Remembers the jar hash next to the installed game so it can be looked up later. */
+	/**
+	 * The full database has hundreds of thousands of entries (about 19 MB of text); loading it whole runs a phone
+	 * out of memory. So it is read as a stream and only the useful entries are kept: ones with a cover or
+	 * screenshot, and the ones that match an installed game by jar hash or by title.
+	 */
+	private static JSONObject readSlice(File f) throws Exception {
+		JSONObject keep = new JSONObject();
+		try (android.util.JsonReader r = new android.util.JsonReader(new java.io.InputStreamReader(
+				new java.util.zip.GZIPInputStream(new java.io.BufferedInputStream(new java.io.FileInputStream(f), 65536)), "UTF-8"))) {
+			r.beginObject();
+			while (r.hasNext()) {
+				if (!"h".equals(r.nextName())) {
+					r.skipValue();
+					continue;
+				}
+				r.beginObject();
+				while (r.hasNext()) {
+					String key = r.nextName();
+					String t = "", y = "", p = "", rs = "", c = "", sp = "";
+					r.beginObject();
+					while (r.hasNext()) {
+						String n = r.nextName();
+						if (r.peek() != android.util.JsonToken.STRING) {
+							r.skipValue();
+							continue;
+						}
+						String v = r.nextString();
+						switch (n) {
+							case "t": t = v; break;
+							case "y": y = v; break;
+							case "p": p = v; break;
+							case "r": rs = v; break;
+							case "c": c = v; break;
+							case "s": sp = v; break;
+							default: break;
+						}
+					}
+					r.endObject();
+					if (!(!c.isEmpty() || !sp.isEmpty() || wantH.contains(key) || (!t.isEmpty() && wantT.contains(norm(t))))) continue;
+					JSONObject o = new JSONObject();
+					o.put("t", t);
+					o.put("y", y);
+					o.put("p", p);
+					o.put("r", rs);
+					o.put("c", c);
+					o.put("s", sp);
+					keep.put(key, o);
+				}
+				r.endObject();
+			}
+		}
+		return keep;
+	}
+
+	private static final java.util.Set<String> wantH = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+	private static final java.util.Set<String> wantT = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+	private static java.util.Set<String> loadedH = new java.util.HashSet<>(), loadedT = new java.util.HashSet<>();
+
+	/** Tells the loader which installed games to keep entries for; the database is re-read only if something new is wanted. */
+	public static synchronized void want(List<String[]> games) {
+		boolean grew = false;
+		for (String[] g : games) {
+			String hh = readHash(g[0]);
+			if (hh != null && wantH.add(hh) && !loadedH.contains(hh)) grew = true;
+			String nt = g[1] == null ? "" : norm(g[1]);
+			if (!nt.isEmpty() && wantT.add(nt) && !loadedT.contains(nt)) grew = true;
+		}
+		if (grew) {
+			dbRef = null;
+			titleIdx = null;
+		}
+	}
+
+	/** Why the game info database is not usable, or null when it is fine. */
+	public static String problem(Context c) {
+		android.content.SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
+		JSONObject db = loadDb(c.getApplicationContext());
+		if (db == null) return "The database could not be read (" + sp.getString("meta_err", "unknown") + ")";
+		String st = sp.getString("meta_sync", "");
+		if (!st.isEmpty() && !st.equals("ok")) return st;
+		return null;
+	}
+
+	/** Manual update: forces a fresh download of the database, then looks every game up again. */
+	public static void forceUpdate(final Context ctx, final List<String[]> games, final MiniApps.Host host) {
+		host.toast("Updating game info…");
+		new Thread(() -> {
+			Context c = ctx.getApplicationContext();
+			synced = false;
+			PreferenceManager.getDefaultSharedPreferences(c).edit().remove("meta_db_ver").apply();
+			dbRef = null;
+			titleIdx = null;
+			want(games);
+			syncRemote(c);
+			dbRef = null;
+			titleIdx = null;
+			want(games);
+			int ok = 0;
+			for (String[] g : games) {
+				if (fetchNow(ctx, g[0], g[1])) ok++;
+			}
+			final String prob = problem(c);
+			final String msg = prob != null ? "Game info did NOT update:\n" + prob
+					: "Game info updated (" + dbVer(c) + "). " + ok + " of " + games.size() + " games found.";
+			UI.post(() -> MiniApps.message(c, "Game info", msg));
+		}, "meta-force").start();
+	} next to the installed game so it can be looked up later. */
 	public static void saveHash(File appDir, String hash) {
 		if (hash == null) return;
 		try (FileOutputStream o = new FileOutputStream(new File(appDir, "sha1.txt"))) {
@@ -210,6 +319,7 @@ public final class GameMeta {
 	/** Offline lookup by jar hash, then by exact title. Returns true when something was stored. */
 	public static boolean applyLocal(Context ctx, String game, String title) {
 		Context c = ctx.getApplicationContext();
+		want(java.util.Collections.singletonList(new String[]{game, title}));
 		JSONObject h = loadDb(c);
 		if (h == null) return false;
 		JSONObject e = null;
@@ -272,8 +382,9 @@ public final class GameMeta {
 						.append(' ').append(String.valueOf(e.getMessage())).append('\n');
 			}
 		}
+		want(games);
 		JSONObject db = loadDb(c);
-		sb.append("Database: ").append(db == null ? "NOT LOADED" : db.length() + " games").append(" (").append(dbVer(c)).append(")\n");
+		sb.append("Database: ").append(db == null ? "NOT LOADED" : db.length() + " entries kept").append(" (").append(dbVer(c)).append(")\n");
 		int hashed = 0, info = 0, covers = 0;
 		for (String[] g : games) {
 			if (readHash(g[0]) != null) hashed++;
@@ -337,7 +448,14 @@ public final class GameMeta {
 				}
 			}
 			android.content.SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
-			if (v.isEmpty() || v.equals(sp.getString("meta_db_ver", ""))) return;
+			if (v.isEmpty()) {
+				sp.edit().putString("meta_sync", "Could not reach the database server (no internet or GitHub blocked).").apply();
+				return;
+			}
+			if (v.equals(sp.getString("meta_db_ver", ""))) {
+				sp.edit().putString("meta_sync", "ok").apply();
+				return;
+			}
 			File tmp = new File(c.getFilesDir(), "metadata.tmp");
 			saveFromBases(c, "/metadata.json.gz", tmp);
 			boolean valid = false;
@@ -349,10 +467,11 @@ public final class GameMeta {
 				}
 			}
 			if (valid && tmp.renameTo(new File(c.getFilesDir(), "metadata.json.gz"))) {
-				sp.edit().putString("meta_db_ver", v).apply();
+				sp.edit().putString("meta_db_ver", v).putString("meta_sync", "ok").apply();
 				dbRef = null;
 				titleIdx = null;
 			} else {
+				sp.edit().putString("meta_sync", "The database download failed or was incomplete.").apply();
 				//noinspection ResultOfMethodCallIgnored
 				tmp.delete();
 			}
@@ -451,6 +570,7 @@ public final class GameMeta {
 		host.toast("Fetching info in the background…");
 		new Thread(() -> {
 			int ok = 0, total = 0;
+			want(games);
 			JSONObject keepDb = loadDb(ctx.getApplicationContext());
 			try {
 				for (String[] g : games) {

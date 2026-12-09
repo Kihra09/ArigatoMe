@@ -293,6 +293,7 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 
 		GameStats.addPlay(this, gameKey);
 		javax.microedition.lcdui.StateHook.gameStarted();
+		startRewindPoints();
 		try {
 			if (pendingHeap != null) showStateCover(pendingSlot);
 			loadMIDlet();
@@ -1181,6 +1182,38 @@ public class MicroActivity extends AppCompatActivity implements ru.playsoftware.
 		MidletThread.startAfterDestroy = new String[]{appName, appPath, null};
 		hideSoftInput();
 		MidletThread.destroyApp();
+	}
+
+	private static final int REWIND_SLOT = 8;
+	private final android.os.Handler rewindHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+	/** Optional: every few seconds a quiet save is made into a hidden slot, so "Rewind" can step back to it. */
+	private void startRewindPoints() {
+		final int secs = PadPrefs.get(this).getInt("rewind_secs", 0);
+		if (secs <= 0) return;
+		rewindHandler.postDelayed(new Runnable() {
+			@Override
+			public void run() {
+				if (isFinishing()) return;
+				try {
+					if (current instanceof Canvas && !screenMenu.isShowing()) {
+						javax.microedition.lcdui.StateHook.save(MicroActivity.this, stateDir(REWIND_SLOT), slotShot(REWIND_SLOT), (ok, msg) -> {
+						});
+					}
+				} catch (Throwable ignored) {
+				}
+				rewindHandler.postDelayed(this, secs * 1000L);
+			}
+		}, secs * 1000L);
+	}
+
+	/** Goes back to the last rewind point. */
+	void doRewind() {
+		if (!stateDir(REWIND_SLOT).exists()) {
+			screenMessage("Rewind", "No rewind point yet. Turn on Settings > Rewind points, then play for a bit.");
+			return;
+		}
+		doState(false, REWIND_SLOT);
 	}
 
 	boolean autoSaveOn() {

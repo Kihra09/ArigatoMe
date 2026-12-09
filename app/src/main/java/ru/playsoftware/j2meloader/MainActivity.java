@@ -391,7 +391,8 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			for (ru.playsoftware.j2meloader.applist.AppItem a : fl.allItems()) {
 				if (!a.isBuiltin()) gl.add(new String[]{new File(a.getPathExt()).getName(), a.getTitle()});
 			}
-			ru.playsoftware.j2meloader.home.GameMeta.autoRefresh(this, gl);
+			ru.playsoftware.j2meloader.home.GameMeta.autoRefresh(this, gl,
+					p -> screenToast("Game info didn't load: " + p + " Open Games and tap 'Update game info database'."));
 		}, 6000);
 		// the app counts as stable once it has run for a while
 		findViewById(R.id.home_root).postDelayed(() -> preferences.edit().putInt("crash_streak", 0).apply(), 8000);

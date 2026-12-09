@@ -1009,6 +1009,7 @@ final class GameApps {
 					new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> MiniApps.message(c, "Game info", r));
 				}, "meta-check").start();
 			}), weight(1f));
+			acts4.addView(btn("Update game info database", () -> GameMeta.forceUpdate(c, host.games(), host)), weight(1f));
 			col.addView(acts4, new LinearLayout.LayoutParams(-1, -2));
 		}
 

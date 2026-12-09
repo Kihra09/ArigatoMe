@@ -190,3 +190,9 @@ Open
 - Game info: raw.githubusercontent (main) is now tried first, Pages second.
 - New button Games > Check game info connection: shows HTTP status of each source, DB size/version, and how many installed games have a hash / info / cover.
 - UNTESTED.
+
+## update168
+- LIKELY ROOT CAUSE of dead game info: the database now has ~214,000 entries (19 MB text); the app parsed it all in memory (out of memory on phones). Now streamed: only entries with a cover/screenshot plus entries matching installed games (hash/title) are kept.
+- Warning toast if the database could not be loaded; Games > "Update game info database" forces a fresh download and re-lookup and shows the result (or the reason it failed).
+- Rewind (beta): Settings > Rewind points (15/30/60 s) makes quiet saves into a hidden slot; Pause > Rewind loads the last one. It is a save-state restore (restarts the game), not instant, and the game stutters briefly at each point.
+- UNTESTED.
