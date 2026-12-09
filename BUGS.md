@@ -196,3 +196,10 @@ Open
 - Warning toast if the database could not be loaded; Games > "Update game info database" forces a fresh download and re-lookup and shows the result (or the reason it failed).
 - Rewind (beta): Settings > Rewind points (15/30/60 s) makes quiet saves into a hidden slot; Pause > Rewind loads the last one. It is a save-state restore (restarts the game), not instant, and the game stutters briefly at each point.
 - UNTESTED.
+
+## update170
+- Reverted the load-state timing changes from update164 (restore wait, key replay, relaunch delay). They were too aggressive and broke Load state / Rewind. Back to the original waits.
+
+## update171 (includes 170)
+- Screen resolution never decides landscape/portrait now: removed the "Landscape screen" row, the (landscape)/(portrait) labels and the width/height swap when the phone type changes. Orientation is only the game option (Rotation / Rotate screen).
+- Game tools > Layout and controls: Save settings profile... / Load settings profile... (name typed in the phone screen; load restarts the game).

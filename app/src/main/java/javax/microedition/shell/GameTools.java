@@ -192,6 +192,25 @@ final class GameTools {
 				addTool(names, icons, acts, act.getString(R.string.bar_layout_editor), R.drawable.ic_bar_edit_layout, act::startEditControls);
 				addTool(names, icons, acts, act.getString(R.string.bar_next_layout), R.drawable.ic_bar_next_layout, act::cycleLayout);
 				addTool(names, icons, acts, act.getString(R.string.bar_quick_switch), R.drawable.ic_bar_switch, act::quickSwitchPhone);
+				addTool(names, icons, acts, "Save settings profile...", R.drawable.ic_game_layouts, () ->
+						ru.playsoftware.j2meloader.home.MiniApps.input(act, "Profile name", "", false, n -> {
+							act.toast(ru.playsoftware.j2meloader.config.GameProfiles.save(act.gameKey, n)
+									? "Profile saved" : "Could not save the profile");
+							showToolGroup(group, title, az);
+						}));
+				addTool(names, icons, acts, "Load settings profile...", R.drawable.ic_game_layouts, () -> {
+					final java.util.List<String> pn = ru.playsoftware.j2meloader.config.GameProfiles.names();
+					if (pn.isEmpty()) {
+						act.toast("No profiles yet. Save one first.");
+						return;
+					}
+					act.screenMenu("Load profile", pn.toArray(new String[0]), 0, i -> act.screenConfirm("Load profile",
+							"Use \"" + pn.get(i) + "\" for this game? The game restarts.", () -> {
+								if (ru.playsoftware.j2meloader.config.GameProfiles.load(act.gameKey, pn.get(i))) act.relaunch();
+								else act.toast("Could not load the profile");
+							}));
+					act.screenMenu.backAction = () -> showToolGroup(group, title, az);
+				});
 				addTool(names, icons, acts, act.tiltOn ? "Tilt keys: on" : "Tilt keys: off", R.drawable.ic_game_rotation_lock, () -> {
 					act.toggleTilt();
 					showToolGroup(group, title, az);

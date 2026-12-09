@@ -924,14 +924,8 @@ final class SettingsApp extends MiniApps.App {
 					m -> !m.phoneTouch ? "keypad" : (m.phoneLandscape ? "touch_landscape" : "touch"), (m, v) -> {
 						m.phoneTouch = !"keypad".equals(v);
 						m.phoneLandscape = "touch_landscape".equals(v);
-						if ((m.screenWidth > m.screenHeight) != m.phoneLandscape) {
-							int t = m.screenWidth;
-							m.screenWidth = m.screenHeight;
-							m.screenHeight = t;
-						}
 					}));
 			l.add(screenSizeRow("Screen size"));
-			l.add(screenSwitchRow());
 			l.add(row("Reset this phone", () -> "Back to its default settings", () -> act.screenConfirm("Reset this phone",
 					"Put every setting of this phone back to its default?", () -> {
 						ru.playsoftware.j2meloader.config.Profile ph = ru.playsoftware.j2meloader.config.PhoneProfiles.active(getContext());

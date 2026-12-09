@@ -946,12 +946,6 @@ public class PhoneSettingsFragment extends SettingsFragment {
 				case "phone_type": {
 					model.phoneTouch = !"keypad".equals(value);
 					model.phoneLandscape = "touch_landscape".equals(value);
-					boolean wide = model.screenWidth > model.screenHeight;
-					if (wide != model.phoneLandscape) {
-						int t = model.screenWidth;
-						model.screenWidth = model.screenHeight;
-						model.screenHeight = t;
-					}
 					break;
 				}
 				case VkThemes.PREF:

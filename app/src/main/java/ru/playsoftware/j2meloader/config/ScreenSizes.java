@@ -23,7 +23,7 @@ public final class ScreenSizes {
 	public static String label(String base) {
 		String[] wh = base.split("x");
 		int w = Integer.parseInt(wh[0]), h = Integer.parseInt(wh[1]);
-		return w + " x " + h + (switchable(w, h) ? (w > h ? "  (landscape)" : "  (portrait)") : "");
+		return w + " x " + h;
 	}
 
 	/** Asks for "WIDTHxHEIGHT" inside the phone screen; ok gets the two numbers (64..2048). */
@@ -54,6 +54,6 @@ public final class ScreenSizes {
 	}
 
 	public static String text(int w, int h) {
-		return w + " x " + h + (switchable(w, h) ? (w > h ? "  (landscape)" : "  (portrait)") : "");
+		return w + " x " + h;
 	}
 }

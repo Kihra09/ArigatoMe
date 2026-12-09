@@ -2656,7 +2656,7 @@ public class MainActivity extends BaseActivity implements ScreenHost {
 			// Sent by "Load state": start the game again once its old process has ended.
 			final String rname = intent.getStringExtra("relaunch_name");
 			new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-					() -> Config.startApp(this, rname == null ? "" : rname, relaunch, false), 700);
+					() -> Config.startApp(this, rname == null ? "" : rname, relaunch, false), 1600);
 			return;
 		}
 		Uri uri = intent.getData();
