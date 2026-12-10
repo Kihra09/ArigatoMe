@@ -203,3 +203,7 @@ Open
 ## update171 (includes 170)
 - Screen resolution never decides landscape/portrait now: removed the "Landscape screen" row, the (landscape)/(portrait) labels and the width/height swap when the phone type changes. Orientation is only the game option (Rotation / Rotate screen).
 - Game tools > Layout and controls: Save settings profile... / Load settings profile... (name typed in the phone screen; load restarts the game).
+
+## update172
+- Load state: the snapshot only held static fields, so games that keep their state inside the MIDlet object or the game Canvas (most of them) restored nothing. Now the live MIDlet and current screen, with everything they reach, are saved too (state format v4; old slots still load).
+- UNTESTED. If it still fails: Settings > Last crash / adb logcat tag StateHook shows why.

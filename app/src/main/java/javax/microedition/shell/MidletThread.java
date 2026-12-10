@@ -59,6 +59,12 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 	private final MicroLoader microLoader;
 	private final String mainClass;
 	private MIDlet midlet;
+	private static volatile MIDlet liveMidlet;
+
+	/** The running game's MIDlet object (used by save states, which also keep the data inside it). */
+	public static MIDlet liveMidlet() {
+		return liveMidlet;
+	}
 	private final Handler handler;
 	private int state;
 
@@ -239,6 +245,7 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 				}
 				try {
 					midlet = microLoader.loadMIDlet(this.mainClass);
+					liveMidlet = midlet;
 					state = PAUSED;
 				} catch (Throwable t) {
 					throw new RuntimeException("Init midlet failed", t);

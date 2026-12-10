@@ -162,7 +162,8 @@ public final class StateHook {
 				deleteTree(tmp);
 				tmp.mkdirs();
 				StateCodec.Report rep = new StateCodec.Report();
-				byte[] snap = StateCodec.capture(gameClasses(), new StateCodec.DefaultFilter(null), rep);
+				Object[] extras = {javax.microedition.shell.MidletThread.liveMidlet(), a.getCurrent()};
+				byte[] snap = StateCodec.capture(gameClasses(), new StateCodec.DefaultFilter(null), rep, extras);
 				write(new File(tmp, "state.bin"), snap);
 				new File(tmp, "data").mkdirs();
 				copyTree(a.dataDirectory(), new File(tmp, "data"), true);
@@ -231,7 +232,7 @@ public final class StateHook {
 				boolean direct = true;
 				try {
 					Thread.sleep(700L);
-					restoreFrozen(snap);
+					restoreFrozen(a, snap);
 				} catch (Throwable e) {
 					Log.e(TAG, "direct restore failed, replaying keys", e);
 					direct = false;
@@ -253,7 +254,7 @@ public final class StateHook {
 					}
 					replaying = false;
 					Thread.sleep(1200L);
-					restoreFrozen(snap);
+					restoreFrozen(a, snap);
 				}
 				Displayable d2 = a.getCurrent();
 				if (d2 instanceof Canvas) ((Canvas) d2).repaint();
@@ -290,10 +291,11 @@ public final class StateHook {
 		}
 	}
 
-	private static void restoreFrozen(byte[] snap) throws IOException, IllegalAccessException {
+	private static void restoreFrozen(MicroActivity a, byte[] snap) throws IOException, IllegalAccessException {
 		freezeNow(5000L);
 		try {
-			StateCodec.restore(snap, AppClassLoader.getInstance(), new StateCodec.DefaultFilter(null), new StateCodec.Report());
+			Object[] extras = {javax.microedition.shell.MidletThread.liveMidlet(), a.getCurrent()};
+			StateCodec.restore(snap, AppClassLoader.getInstance(), new StateCodec.DefaultFilter(null), new StateCodec.Report(), extras);
 		} finally {
 			thaw();
 		}

@@ -85,13 +85,18 @@ public final class StateCodec {
     }
 
     public static byte[] capture(java.util.List<Class<?>> roots, Filter filter, Report rep) throws IOException {
+        return capture(roots, filter, rep, null);
+    }
+
+    /** Like capture, but also saves the given live objects (the MIDlet, the current screen) with everything they reach. */
+    public static byte[] capture(java.util.List<Class<?>> roots, Filter filter, Report rep, Object[] extras) throws IOException {
         if (rep == null) {
             rep = new Report();
         }
         W w = new W(filter, rep);
         DataOutputStream out = w.out;
         out.writeInt(MAGIC);
-        out.writeInt(3);
+        out.writeInt(extras == null ? 3 : 4);
         out.writeInt(roots.size());
         for (Class<?> c : roots) {
             out.writeUTF(c.getName());
@@ -113,6 +118,12 @@ public final class StateCodec {
                 Field f = fs.get(fi);
                 out.writeUTF(f.getName() + ":" + f.getType().getName());
                 w.value(vals.get(fi), f.getType());
+            }
+        }
+        if (extras != null) {
+            out.writeInt(extras.length);
+            for (Object ex : extras) {
+                w.value(ex, Object.class);
             }
         }
         out.flush();
@@ -331,6 +342,10 @@ public final class StateCodec {
     }
 
     public static void restore(byte[] data, ClassLoader loader, Filter filter, Report rep) throws IllegalAccessException, IOException {
+        restore(data, loader, filter, rep, null);
+    }
+
+    public static void restore(byte[] data, ClassLoader loader, Filter filter, Report rep, Object[] liveExtras) throws IllegalAccessException, IOException {
         Object v;
         Report rep2 = rep == null ? new Report() : rep;
         R r = new R(new DataInputStream(new ByteArrayInputStream(data)), loader, filter);
@@ -338,7 +353,8 @@ public final class StateCodec {
         if (in.readInt() != MAGIC) {
             throw new IOException("bukan file state");
         }
-        if (in.readInt() != 3) {
+        int version = in.readInt();
+        if (version != 3 && version != 4) {
             throw new IOException("versi state tidak cocok");
         }
         int nRoots = in.readInt();
@@ -356,6 +372,13 @@ public final class StateCodec {
                 rootNodes.add(r.parse());
             }
         }
+        java.util.List<Node> extraNodes = new ArrayList<>();
+        if (version == 4) {
+            int ne = in.readInt();
+            for (int i = 0; i < ne; i++) {
+                extraNodes.add(r.parse());
+            }
+        }
         IdentityHashMap<Object, Boolean> used = new IdentityHashMap<>();
         for (int pass = 0; pass < 16; pass++) {
             r.changed = false;
@@ -371,6 +394,9 @@ public final class StateCodec {
                     }
                 }
                 q.add(new Object[]{rootNodes.get(i2), live});
+            }
+            for (int ei = 0; ei < extraNodes.size(); ei++) {
+                q.add(new Object[]{extraNodes.get(ei), liveExtras != null && ei < liveExtras.length ? liveExtras[ei] : null});
             }
             while (!q.isEmpty()) {
                 Object[] p = q.poll();
